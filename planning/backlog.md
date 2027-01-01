@@ -10,9 +10,7 @@ Checked against sources on 2027-01-01: [German Wikipedia on Rungholt](https://de
 
 ### Legend of Rungholt
 
-- [ ] **The sow in the sickbed** (legend): an event in chapter 5. Farmers have put a drunken sow to bed and demand the last rites for her: give them (thalers, but Regret joins the deck), refuse (lose life, Coast +1) or let the sow out (Sea +1, she leaves a relic). With Pastor Hark as companion there could be a fourth choice, because in the legend the priest is warned at night and escapes.
 - [ ] **Midsummer night** (legend): a rare omen for a campaign. Every seven years Rungholt is said to rise unharmed on St John's night, so the market of Rungholt already appears in earlier chapters and sells rare goods, but every purchase adds a burden. Open: unlocked by a chronicle level, or drawn by chance?
-- [ ] **Golden weathercocks in the deep** (Storm, “Eine Halligfahrt”): an event in chapter 3. From the boat you see towers with golden cocks in the green water and hear bells, while the skipper says he has never heard a thing: listen (upgrade a card, Sea +1), dive (lose life, relic) or believe the skipper (heal).
 
 ### Salt, trade and dykes
 
@@ -26,3 +24,6 @@ Checked against sources on 2027-01-01: [German Wikipedia on Rungholt](https://de
 - [ ] **Fifty terps** (find of 2023): researchers mapped 54 terps around Südfall. A long-term goal in the chronicle: every building raised in any campaign puts one more terp on a map of old Rungholt, with a small text or reward at certain numbers.
 
 ## Done and discarded
+
+- [x] **The sow in the sickbed** (legend): an event in chapter 5 → pull request 19
+- [x] **Golden weathercocks in the deep** (Storm, “Eine Halligfahrt”): an event in chapter 3 → pull request 19

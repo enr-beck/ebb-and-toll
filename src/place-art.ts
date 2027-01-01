@@ -80,6 +80,31 @@ const town = (y: number, tone: string) =>
     `M176 ${y}V${y - 22}l12 -12 12 12v-8l10 -12 10 12v10h8V${y - 42}l10 -22 10 22v22l12 -12 12 12v-6l10 -10 10 10v20l10 -8 12 8V${y}z`,
     tone,
   ) + [188, 210, 262, 284].map((x) => p(`M${x - 2} ${y - 14}h4v6h-4z`, GLOW)).join('');
+/* A church tower that shines up through the water, only the cock on top is clear to see */
+const sunkenTower = (x: number, y: number, size: number) =>
+  put(
+    x,
+    y,
+    0,
+    size,
+    `<g opacity=".7">${p('M-9 0V-24H9V0z', '#7fb5a4')}${p('M3 0V-24H9V0z', '#4d8a84')}${p('M-11 -24L0 -42 11 -24z', '#3c7478')}${p('M-3 -10V-17Q0 -21 3 -17V-10z', '#245a62')}</g>` +
+      l('M0 -41V-47', '#a3731f', 1.6) +
+      p(
+        'M-9 -54L-5 -57Q-2 -57 -1 -52Q2 -51 4 -55Q3 -62 10 -62Q7 -59 12 -58Q9 -56 11 -53Q8 -46 2 -45Q-5 -45 -5 -53z',
+        '#f2c14e',
+      ),
+  );
+/* Her head on the pillow, with a nightcap */
+const SOW =
+  p('M252 32L249 22 260 28zM274 30L280 21 282 33z', '#c77f78') +
+  o(266, 42, 17, 14, '#e8a79c') +
+  p('M250 34Q256 20 270 22Q286 22 294 42L286 40Q276 30 250 34z', '#f3ead2') +
+  o(295, 44, 3.4, 3.4, '#e2492f') +
+  o(256, 46, 8, 6, '#d48a80') +
+  o(253, 46, 1.4, 2, '#7a4038') +
+  o(258.5, 46, 1.4, 2, '#7a4038') +
+  l('M259 38q2.500 2 5 0M270 38q2.500 2 5 0', '#3c2a22', 1.8) +
+  l('M258 53q6 3 11 -1', '#7a4038', 1.5);
 const TUNIC = ['#7d8a5a', '#525d3c'] as const;
 const NAVY = ['#4d6f7a', '#2c4650'] as const;
 const RUST = ['#a8543a', '#62301f'] as const;
@@ -314,6 +339,39 @@ const EVENTS: Record<EventId, Picture> = {
     o(212, 55, 3.4, 3.4, '#f0c9d6') +
     o(222, 52, 3.4, 3.4, '#f4e6a6') +
     o(232, 56, 3.4, 3.4, '#e2492f'),
+  sickbed: (hero) =>
+    wide(p('M0 0H160V80H0z', '#4a3327')) +
+    l('M0 22H320M0 46H320M50 0V22M120 22V46M90 46V66M210 0V22', '#614536', 2) +
+    p('M0 66H320V80H0z', '#33231b') +
+    o(118, 38, 46, 34, GLOW, 'opacity=".16"') +
+    facing(166, 66, 0.27, sailor(...TUNIC)) +
+    facing(206, 62, 0.27, sailor(...RUST)) +
+    you(hero) +
+    /* The bed, with its head on the right */
+    p('M286 20Q294 14 300 20V72H286z', WOOD_DARK) +
+    p('M168 56H292V66H168z', WOOD) +
+    p('M162 42H170V74H162z', WOOD_DARK) +
+    p('M246 57Q242 44 258 42H284Q292 48 288 57z', '#c3bda6') +
+    SOW +
+    p('M170 58Q170 42 190 40Q216 30 238 42Q246 48 246 58z', '#5d7f9a') +
+    p('M226 36Q240 40 246 58H236Q236 46 226 36z', '#efe6cc') +
+    l('M188 41Q184 50 186 57M208 36Q206 48 208 57', '#42607a', 2) +
+    put(118, 74, 0, 0.7, table(0, 0)) +
+    p('M116 46H120V60H116z', '#f3ead2') +
+    p('M118 34Q123 41 118 46Q113 41 118 34z', '#ffcf70') +
+    barrel(306, 78, 0.7),
+  sunkenTowers: (hero) =>
+    wide(sky(DAY), p('M0 24H160V80H0z', '#4f9c94'), p('M0 48Q80 40 160 48V80H0z', '#2f7478')) +
+    disc(250, 12, 7) +
+    sunkenTower(178, 80, 0.8) +
+    sunkenTower(222, 92, 1.05) +
+    sunkenTower(268, 80, 0.75) +
+    sunkenTower(300, 84, 0.9) +
+    l('M166 34q8 -3 16 0t16 0M236 30q8 -3 16 0t16 0M276 42q8 -3 16 0t16 0', FOAM, 1.6) +
+    you(hero, 58, 62) +
+    facing(108, 62, 0.28, sailor(...NAVY)) +
+    hull(80, 68, 0.95) +
+    l('M8 76q10 -4 20 0t20 0 20 0 20 0 20 0 20 0 20 0', FOAM, 2),
 };
 
 /* At the end of the chapters 1 to 4 */

@@ -1317,6 +1317,61 @@ const de = {
         { label: 'Die Blumen gießen', hint: 'Heile 20', outcomes: ['Es gehört sich so.'] },
       ],
     },
+    sickbed: {
+      title: 'Ein Kranker im Bett',
+      text: 'Die Bauern haben dich eilig hereingewinkt: Hier liege einer im Sterben und brauche die letzte Ölung. Unter der Decke grunzt es. Die Sau trägt eine Nachthaube und riecht nach Bier. Niemand lacht, alle warten.',
+      choices: [
+        {
+          label: 'Die Ölung geben',
+          hint: '120 Taler, Reue kommt in dein Deck',
+          outcomes: ['Jetzt lachen sie. Sie zahlen gut. Draußen ist es auf einmal sehr still.'],
+        },
+        {
+          label: 'Dich weigern',
+          hint: 'Küste +1, verliere 8 Leben, entferne 1 Karte',
+          outcomes: [
+            'Sie werfen dich die Treppe hinunter. Unten stehst du auf und bist leichter als zuvor.',
+          ],
+        },
+        {
+          label: 'Die Sau freilassen',
+          hint: 'See +1, verliere 14 Leben, erhalte ein Relikt',
+          outcomes: [
+            'Sie rennt durch die Bauern, durch die Tür und dir über den Fuß. Im Bett liegt noch, worauf sie geschlafen hat.',
+          ],
+        },
+        {
+          label: 'Pastor Hark vorlassen',
+          hint: 'Nur mit Pastor Hark: heile 30',
+          outcomes: [
+            '„Die Sau ist gesund“, sagt er. „Um euch steht es schlecht.“ Dann zieht er dich hinaus. Auf diesen Rat hat schon einmal einer gehört und überlebt.',
+          ],
+        },
+      ],
+    },
+    sunkenTowers: {
+      title: 'Goldene Hähne in der Tiefe',
+      text: 'Ein Schiffer nimmt dich über das tiefe Wasser mit. Unter dem Boot steigen Türme aus der grünen Dämmerung, mit goldenen Hähnen auf den Spitzen. Dann läutet es. „Ich hab mein Lebtag nichts gehört“, sagt der Schiffer.',
+      choices: [
+        {
+          label: 'Lauschen',
+          hint: 'See +1, verbessere 1 Karte',
+          outcomes: ['Die Glocken läuten für niemanden. Du hörst trotzdem zu, und sie merken es.'],
+        },
+        {
+          label: 'Hinabtauchen',
+          hint: 'Verliere 12 Leben, erhalte ein Relikt',
+          outcomes: [
+            'Der Hahn dreht sich nach dir um. Du greifst, was darunter liegt, und schwimmst schneller hinauf als hinab.',
+          ],
+        },
+        {
+          label: 'Dem Schiffer glauben',
+          hint: 'Heile 15',
+          outcomes: ['Er teilt sein Brot mit dir. Er kaut sehr laut, solange es läutet.'],
+        },
+      ],
+    },
   },
   turningPoints: [
     {

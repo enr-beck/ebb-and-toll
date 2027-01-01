@@ -330,7 +330,9 @@ export type EventId =
   | 'twoLights'
   | 'market'
   | 'lookout'
-  | 'ownGrave';
+  | 'ownGrave'
+  | 'sickbed'
+  | 'sunkenTowers';
 export const ACHIEVEMENT_IDS = [
   'mudPrince',
   'wrecks',
@@ -2943,6 +2945,59 @@ export const EVENTS: Record<EventId, GameEvent> = {
       {
         take: () => {
           heal(20);
+        },
+      },
+    ],
+  },
+  sickbed: {
+    chapters: [5],
+    choices: [
+      {
+        take: () => {
+          run.thalers += 120;
+          addCard('regret');
+        },
+      },
+      {
+        take: () => {
+          run.coast++;
+          hurt(8);
+          run.tasks.push({ kind: 'remove', count: 1 });
+        },
+      },
+      {
+        take: () => {
+          run.sea++;
+          hurt(14);
+          addRelic(drawRelic());
+        },
+      },
+      {
+        can: () => run.companions.includes('hark'),
+        take: () => {
+          heal(30);
+        },
+      },
+    ],
+  },
+  sunkenTowers: {
+    chapters: [3],
+    choices: [
+      {
+        take: () => {
+          run.sea++;
+          run.tasks.push({ kind: 'upgrade', count: 1 });
+        },
+      },
+      {
+        take: () => {
+          hurt(12);
+          addRelic(drawRelic());
+        },
+      },
+      {
+        take: () => {
+          heal(15);
         },
       },
     ],
