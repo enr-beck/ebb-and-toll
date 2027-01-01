@@ -27,6 +27,13 @@ import {
   type StatusId,
 } from './content.ts';
 import { texts } from './i18n.ts';
+import {
+  campfirePicture,
+  eventPicture,
+  merchantPicture,
+  terpPicture,
+  turningPointPicture,
+} from './place-art.ts';
 import * as rules from './rules.ts';
 import { type CardCopy, type DeckTask, fight, type Offer, run, type Task } from './rules.ts';
 
@@ -494,8 +501,11 @@ function mapHtml() {
 
 /* ---------- Places with text and choices ---------- */
 
-const sheet = (title: string, text: string, more = '') =>
-  `<div class="center"><div class="sheet"><h2>${escape(title)}</h2><div class="prose">${escape(text)}</div>${more}</div></div>`;
+const banner = (drawing: string, size = '320 80') =>
+  drawing &&
+  `<svg class="banner" viewBox="0 0 ${size}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${drawing}</svg>`;
+const sheet = (title: string, text: string, more = '', picture = '') =>
+  `<div class="center"><div class="sheet">${banner(picture)}<h2>${escape(title)}</h2><div class="prose">${escape(text)}</div>${more}</div></div>`;
 const wideSheet = (content: string) =>
   `<div class="center"><div class="sheet wide">${content}</div></div>`;
 const next = (action: string) =>
@@ -519,6 +529,7 @@ const choicesHtml = (action: string, list: ChoiceHtml[]) =>
 function decisionHtml(
   { title, text, choices }: (typeof texts.events)['altar'],
   continueWith: string,
+  picture: string,
 ) {
   const { outcome } = run;
   if (!outcome) {
@@ -526,7 +537,7 @@ function decisionHtml(
       ...at(choices, i),
       possible: !choice.can || choice.can(),
     }));
-    return sheet(title, text, choicesHtml('choose', list));
+    return sheet(title, text, choicesHtml('choose', list), picture);
   }
   const names = run.swapped.map((id) => texts.cards[id].name);
   const told = at(at(choices, outcome.choice).outcomes, outcome.text);
@@ -534,6 +545,7 @@ function decisionHtml(
     title,
     told.replace(/\{(\d)\}/g, (_, i: string) => at(names, Number(i))),
     next(continueWith),
+    picture,
   );
 }
 function campfireHtml() {
@@ -555,6 +567,7 @@ function campfireHtml() {
       },
       { label: t.leave, hint: '', possible: true },
     ]),
+    campfirePicture(run.hero),
   );
 }
 function merchantHtml() {
@@ -576,7 +589,7 @@ function merchantHtml() {
     '',
     !rules.canPayRemoval(),
   );
-  return `<div class="center"><h2>${t.title}</h2><div class="wares">${wares}</div><div class="row">${rules.isOmen('barrenCoast') ? '' : remove}${mainButton('toMap', t.leave)}</div></div>`;
+  return `<div class="center market">${banner(merchantPicture(run.hero))}<h2>${t.title}</h2><div class="wares">${wares}</div><div class="row">${rules.isOmen('barrenCoast') ? '' : remove}${mainButton('toMap', t.leave)}</div></div>`;
 }
 function terpHtml() {
   const { terp: t } = texts;
@@ -591,7 +604,7 @@ function terpHtml() {
       label: `<b><span>${name}</span><span>${isBuilt ? t.built : BUILDINGS[id].cost}</span></b>${escape(text)}`,
     });
   };
-  return wideSheet(`<div class="between"><h2>${t.title}</h2><b class="wood">${icon('wood')} ${t.wood(run.wood)}</b></div><p class="prose">${t.text}</p>
+  return wideSheet(`${banner(terpPicture(run.buildings), '640 96')}<div class="between"><h2>${t.title}</h2><b class="wood">${icon('wood')} ${t.wood(run.wood)}</b></div><p class="prose">${t.text}</p>
     <div class="buildings">${each(keysOf(BUILDINGS), building)}</div>
     <div class="row left">${mainButton('nextChapter', t.leave(at(texts.chapters, run.chapter)))}</div>`);
 }
@@ -614,8 +627,16 @@ function endHtml() {
 const SCREENS: Record<rules.Screen, () => string> = {
   map: mapHtml,
   fight: fightHtml,
-  event: () => (run.event ? decisionHtml(texts.events[run.event], 'toMap') : ''),
-  turningPoint: () => decisionHtml(at(texts.turningPoints, run.chapter - 1), 'toTerp'),
+  event: () =>
+    run.event
+      ? decisionHtml(texts.events[run.event], 'toMap', eventPicture(run.event, run.hero))
+      : '',
+  turningPoint: () =>
+    decisionHtml(
+      at(texts.turningPoints, run.chapter - 1),
+      'toTerp',
+      turningPointPicture(run.chapter, run.hero),
+    ),
   campfire: campfireHtml,
   merchant: merchantHtml,
   terp: terpHtml,

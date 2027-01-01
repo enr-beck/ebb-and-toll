@@ -26,7 +26,7 @@ Out of scope: phones. They only have to stay usable.
 - [x] Neutral cards and burdens
 - [ ] Cards of the wrecker and the ringer
 - [x] Map of the chapter
-- [ ] Places
+- [x] Places
 
 ## Status log
 
@@ -35,6 +35,8 @@ Out of scope: phones. They only have to stay usable.
 - 2027-01-01: Pull request 2 merged. 29 cards drawn in `src/card-art.ts`, all others keep their icon until they get a picture. All checks pass.
 - 2027-01-01: Pull request 3 merged. Neutral cards and burdens drawn. All checks pass.
 - 2027-01-01: Pull request 4 merged. Map drawn as a sea chart in `src/chart.ts`. The dark rectangles came from `opacity` on lines with `non-scaling-stroke`. All checks pass.
+- 2027-01-01: Pull request 5 merged. The reflections floated in the sky under `npm run dev`, fixed in pull request 6.
+- 2027-01-01: Places drawn in `src/place-art.ts`, common drawings moved to `src/things.ts`. All checks pass. Only the cards of the wrecker and the ringer are left.
 
 ## Open items
 

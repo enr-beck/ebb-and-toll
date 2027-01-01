@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Ebb & Toll: The Bells of Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.6] - 2027-01-01 14:46 UTC - Orte mit Bildern
+
+### Neu
+
+- **Jede Begegnung hat ein Bild,** ebenso die Feuerstelle, der Händler und die Entscheidungen am Ende eines Kapitels. Deine Figur ist mit darauf.
+- **Du siehst deine Warft:** Was du baust, steht auf dem Hügel, und freie Bauplätze sind abgesteckt.
+
 ## [0.1.5] - 2027-01-01 14:45 UTC - Spiegelbilder im Wasser
 
 ### Behoben

@@ -2,193 +2,47 @@
    so nothing important is below 66. Cards without a picture here show their icon. */
 import { heroDrawing, l, o, p, spriteDrawing } from './art.ts';
 import type { CardId } from './content.ts';
-
-const STEEL = '#dbe4e2';
-const STEEL_DARK = '#93a5a4';
-const WOOD = '#a8774a';
-const WOOD_DARK = '#6f4a2d';
-const GRASS = '#7f9a4e';
-const GRASS_DARK = '#58723a';
-const EARTH = '#7d6250';
-const EARTH_DARK = '#57433a';
-const SEA = '#3f8f92';
-const SEA_DARK = '#225c64';
-const FOAM = '#eaf6f1';
-const GLOW = '#ffd98a';
-
-/* ---------- Skies and grounds ---------- */
-
-type Sky = readonly [top: string, low: string];
-const EVENING: Sky = ['#c97f63', '#eab48d'];
-const DAY: Sky = ['#7fa6a6', '#bfd2c5'];
-const NIGHT: Sky = ['#1b3742', '#2d5863'];
-const STORM: Sky = ['#3a4c56', '#5f757a'];
-const sky = ([top, low]: Sky) =>
-  p('M0 0H160V80H0z', top) + p('M0 34Q40 24 84 32T160 26V80H0z', low);
-const disc = (x: number, y: number, r: number, fill = '#fff3d2') =>
-  o(x, y, r * 1.8, r * 1.8, fill, 'opacity=".22"') + o(x, y, r, r, fill);
-const mud = (y = 56) =>
-  p(`M0 ${y}Q40 ${y - 6} 84 ${y - 1}T160 ${y - 3}V80H0z`, EARTH) +
-  l(`M10 ${y + 8}Q34 ${y + 4} 56 ${y + 8}M98 ${y + 9}Q124 ${y + 5} 150 ${y + 8}`, EARTH_DARK, 2);
-const sea = (y: number, light = SEA, dark = SEA_DARK) =>
-  p(
-    `M0 ${y}Q10 ${y - 5} 20 ${y}T40 ${y} 60 ${y} 80 ${y} 100 ${y} 120 ${y} 140 ${y} 160 ${y}V80H0z`,
-    light,
-  ) +
-  p(
-    `M0 ${y + 11}Q16 ${y + 6} 32 ${y + 11}T64 ${y + 11} 96 ${y + 11} 128 ${y + 11} 160 ${y + 11}V80H0z`,
-    dark,
-  ) +
-  l(
-    `M0 ${y}Q10 ${y - 5} 20 ${y}T40 ${y} 60 ${y} 80 ${y} 100 ${y} 120 ${y} 140 ${y} 160 ${y}`,
-    FOAM,
-    1.6,
-  );
-const dyke = (top = 40) =>
-  p(`M0 80V${top + 18}Q34 ${top} 70 ${top}H96Q130 ${top + 2} 160 ${top + 24}V80z`, GRASS) +
-  p(`M96 ${top}Q130 ${top + 2} 160 ${top + 24}V80H112Q116 ${top + 18} 96 ${top}z`, GRASS_DARK);
-const tufts = (...places: (readonly [x: number, y: number])[]) =>
-  places
-    .map(([x, y]) => l(`M${x} ${y}l-3 -7M${x} ${y}v-9M${x} ${y}l4 -7`, GRASS_DARK, 1.8))
-    .join('');
-const rain = () =>
-  l(
-    'M14 6l-5 13M40 2l-5 13M66 10l-5 13M96 3l-5 13M124 9l-5 13M150 4l-5 13M26 30l-4 11M138 32l-4 11M108 28l-4 11',
-    '#c3d6d6',
-    1.3,
-    'opacity=".6"',
-  );
-
-/* ---------- Things ---------- */
-
-const put = (x: number, y: number, turn: number, size: number, drawing: string) =>
-  `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size})">${drawing}</g>`;
-/* Points up, its foot is at 0 0 */
-const stake = (height: number, width = 12) => {
-  const w = width / 2;
-  return (
-    p(`M${-w} 0V${-height + w * 1.8}L0 ${-height}L${w} ${-height + w * 1.8}V0z`, WOOD) +
-    p(`M${w * 0.2} 0V${-height + w * 0.5}L${w} ${-height + w * 1.8}V0z`, WOOD_DARK) +
-    p(
-      `M${-w} ${-height + w * 1.8}L0 ${-height}L${w * 0.2} ${-height + w * 0.5}V${-height + w * 1.8}z`,
-      '#d9ae7c',
-    )
-  );
-};
-/* The blade points down and ends at 0 0 */
-const SPADE =
-  l('M0 -24V-62', WOOD_DARK, 4.5) +
-  l('M-7 -63H7', WOOD, 5) +
-  p('M-11 -27H11V-12Q9 -3 0 0Q-9 -3 -11 -12z', STEEL) +
-  p('M2 -27H11V-12Q9 -3 0 0Q4 -12 2 -27z', STEEL_DARK);
-const LANTERN =
-  o(0, 0, 30, 30, GLOW, 'opacity=".16"') +
-  o(0, 0, 20, 20, GLOW, 'opacity=".28"') +
-  l('M-6 -13Q0 -22 6 -13', '#22312f', 2) +
-  p('M-9 -10L-6 -14H6L9 -10z', '#22312f') +
-  p('M-8 -10H8V11H-8z', GLOW) +
-  p('M0 -6Q6 2 0 8Q-6 2 0 -6z', '#fff8e0') +
-  l('M-8 -10V11M8 -10V11', '#22312f', 2) +
-  p('M-10 10H10V14H-10z', '#22312f');
-const SOD =
-  p('M-16 -5H16V9H-16z', EARTH) +
-  p('M4 -5H16V9H8z', EARTH_DARK) +
-  p('M-17 -4L-14 -12 -11 -6 -7 -13 -4 -6 0 -13 3 -6 7 -13 10 -6 14 -12 17 -4z', GRASS);
-const bag = (x: number, y: number) =>
-  p(
-    `M${x - 17} ${y}Q${x - 20} ${y - 13} ${x - 9} ${y - 14}H${x + 9}Q${x + 20} ${y - 13} ${x + 17} ${y}z`,
-    '#d3b98c',
-  ) +
-  p(
-    `M${x + 2} ${y}Q${x + 11} ${y - 6} ${x + 7} ${y - 14}H${x + 9}Q${x + 20} ${y - 13} ${x + 17} ${y}z`,
-    '#a58a5f',
-  ) +
-  l(`M${x - 11} ${y - 9}l5 4M${x - 6} ${y - 9}l-5 4`, '#7b6443', 1.5);
-const house = (x: number, y: number, size: number) =>
-  put(
-    x,
-    y,
-    0,
-    size,
-    p('M-14 0V-12H14V0z', '#a9543c') +
-      p('M-18 -11L-9 -25H9L18 -11z', '#4d3b2e') +
-      p('M9 -25L18 -11H6z', '#37291f') +
-      p('M-9 -9h6v6h-6zM3 -9h6v6h-6z', GLOW),
-  );
-/* Figures are 200 high, with their feet at 190. */
-const figure = (x: number, y: number, size: number, drawing: string, turn = 0) =>
-  put(x, y, turn, size, `<g transform="translate(-100 -190)">${drawing}</g>`);
-const splash = (x: number, y: number, size = 1) =>
-  put(
-    x,
-    y,
-    0,
-    size,
-    p(
-      'M-20 4Q-22 -12 -30 -18Q-16 -16 -11 -6Q-12 -22 -17 -31Q-3 -22 -1 -8Q4 -24 14 -31Q9 -17 11 -7Q18 -17 31 -18Q22 -10 20 4z',
-      FOAM,
-    ) +
-      o(-24, -27, 2.5, 2.5, FOAM) +
-      o(3, -35, 3, 3, FOAM) +
-      o(25, -28, 2, 2, FOAM),
-  );
-const speed = (d: string) => l(d, '#fff', 2.2, 'opacity=".55"');
-
-/* Living people, unlike the drowned among the enemies */
-const sailor = (light: string, dark: string) =>
-  p('M70 190L76 128H126L132 190H108L101 154L92 190Z', '#2c3a40') +
-  p('M56 142Q52 78 100 74Q148 78 144 142Z', light) +
-  p('M144 142H106Q126 110 110 75Q148 80 144 142Z', dark) +
-  l('M62 96Q42 112 48 138', light, 15) +
-  l('M138 96Q160 110 154 138', dark, 15) +
-  o(102, 52, 22, 24, '#e3b590') +
-  p('M80 56Q84 84 104 82Q122 80 124 54Q112 66 102 64Q90 64 80 56Z', '#8a6a4a') +
-  p('M76 46Q76 18 102 18Q130 18 128 46Q102 36 76 46Z', dark) +
-  p('M76 46Q102 36 134 48L132 54Q102 42 76 52Z', light) +
-  o(112, 53, 3, 3.6, '#10201f') +
-  o(98, 53, 3, 3.6, '#10201f');
-
-/* A small cutter, its waterline is at 0 0 */
-const SHIP =
-  l('M0 -8V-50', WOOD_DARK, 3) +
-  p('M3 -48Q28 -34 30 -12H3z', '#f0e8d4') +
-  p('M17 -38Q28 -28 30 -12H18z', '#cdbf9f') +
-  p('M-3 -44V-12H-22z', '#e2492f') +
-  p('M-32 -9H36Q32 6 20 8H-18Q-29 4 -32 -9z', WOOD) +
-  p('M10 -9H36Q32 6 20 8H4z', WOOD_DARK);
-const ANCHOR =
-  `<circle cx="0" cy="-27" r="6" fill="none" stroke="${STEEL}" stroke-width="4"/>` +
-  l('M0 -20V24M-12 -12H12', STEEL, 5) +
-  l('M-24 4Q-20 24 0 25Q20 24 24 4', STEEL, 6) +
-  p('M-31 8L-25 -5 -16 6zM31 8L25 -5 16 6z', STEEL) +
-  l('M2 -20V24Q20 24 24 6', STEEL_DARK, 2);
-/* A small card, for cards about cards */
-const leaf = (x: number, y: number, turn: number, tone = '#2f6f62') =>
-  put(
-    x,
-    y,
-    turn,
-    1,
-    p('M-11 -16H11V16H-11z', '#e9efe9') +
-      p('M-8 -13H8V2H-8z', tone) +
-      l('M-6 7H6M-4 11H4', '#8d9a9a', 1.6),
-  );
-const flame = (size: number) =>
-  put(
-    0,
-    0,
-    0,
-    size,
-    p(
-      'M0 0Q-18 -4 -15 -20Q-13 -28 -6 -32Q-7 -24 -2 -24Q6 -32 0 -46Q20 -32 16 -14Q14 -2 0 0z',
-      '#e2703a',
-    ) + p('M0 -1Q-10 -4 -8 -13Q-6 -19 -1 -21Q0 -15 4 -19Q10 -10 7 -5Q5 -1 0 -1z', '#ffcf70'),
-  );
-const storm = (y: number, fill: string) =>
-  p(
-    `M0 0H160V${y - 6}Q146 ${y + 8} 130 ${y - 3}Q114 ${y + 10} 96 ${y - 2}Q78 ${y + 9} 60 ${y - 3}Q42 ${y + 8} 26 ${y - 2}Q12 ${y + 6} 0 ${y - 4}z`,
-    fill,
-  );
+import {
+  ANCHOR,
+  bag,
+  DAY,
+  disc,
+  dyke,
+  EARTH,
+  EARTH_DARK,
+  EVENING,
+  figure,
+  flame,
+  FOAM,
+  GLOW,
+  GRASS,
+  GRASS_DARK,
+  house,
+  LANTERN,
+  leaf,
+  mud,
+  NIGHT,
+  put,
+  rain,
+  sailor,
+  SEA,
+  sea,
+  SEA_DARK,
+  SHIP,
+  sky,
+  SOD,
+  SPADE,
+  speed,
+  splash,
+  stake,
+  STEEL,
+  STEEL_DARK,
+  STORM,
+  storm,
+  tufts,
+  WOOD,
+  WOOD_DARK,
+} from './things.ts';
 
 /* ---------- Cards ---------- */
 
