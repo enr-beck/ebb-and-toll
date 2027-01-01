@@ -19,6 +19,7 @@ import {
   hull,
   LANTERN,
   leaf,
+  medal,
   book,
   mud,
   NIGHT,
@@ -40,8 +41,6 @@ import {
 
 const scene = (drawing: string) =>
   `<svg class="view" viewBox="0 0 160 80" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${drawing}</svg>`;
-const medal = (ground: string, drawing: string) =>
-  `<svg class="medal" viewBox="0 0 64 64" aria-hidden="true">${p('M0 0H64V64H0z', ground)}${drawing}</svg>`;
 const stars = [
   [14, 12],
   [44, 14],

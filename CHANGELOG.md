@@ -2,6 +2,18 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.16] - 2027-01-01 17:43 UTC - More pictures, less reading
+
+### Added
+
+- Decisions show at a glance what they bring and what they cost. ([#20](https://github.com/enr-beck/ebb-and-toll/pull/20))
+- Every relic, every brew and every building has a picture of its own. ([#20](https://github.com/enr-beck/ebb-and-toll/pull/20))
+- Your companions have faces, on the map and in a fight. ([#20](https://github.com/enr-beck/ebb-and-toll/pull/20))
+
+### Changed
+
+- After a fight, you see your loot instead of only reading about it. ([#20](https://github.com/enr-beck/ebb-and-toll/pull/20))
+
 ## [0.1.15] - 2027-01-01 17:40 UTC - Old legends
 
 ### Added

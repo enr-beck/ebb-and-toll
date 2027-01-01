@@ -44,21 +44,12 @@ import {
   tufts,
   WOOD,
   WOOD_DARK,
+  woman,
 } from './things.ts';
 
 /* ---------- Things only found here ---------- */
 
 const wide = (...drawings: string[]) => `<g transform="scale(2 1)">${drawings.join('')}</g>`;
-const woman = (light: string, dark: string, hair: string) =>
-  p('M52 190Q58 120 80 78H122Q146 120 152 190Z', light) +
-  p('M152 190H108Q126 130 112 78H122Q146 120 152 190Z', dark) +
-  p('M74 96Q62 20 102 16Q142 20 130 96Q102 110 74 96Z', hair) +
-  l('M76 96Q58 116 72 138', light, 14) +
-  l('M128 96Q148 112 140 136', dark, 14) +
-  o(104, 54, 20, 23, '#e3b590') +
-  p('M80 50Q84 28 106 28Q126 30 126 50Q106 36 80 50Z', hair) +
-  o(112, 56, 2.8, 3.4, '#10201f') +
-  o(99, 56, 2.8, 3.4, '#10201f');
 const table = (x: number, y: number) =>
   p(`M${x - 40} ${y - 20}H${x + 40}V${y - 15}H${x - 40}z`, WOOD) +
   l(`M${x - 34} ${y - 15}V${y}M${x + 34} ${y - 15}V${y}`, WOOD_DARK, 4);
@@ -560,6 +551,9 @@ const BUILT: Record<BuildingId, { x: number; y: number; drawing: string }> = {
       l('M-14 -6V-2M-2 -6V-2M10 -6V-2M22 -6V-2', WOOD_DARK, 1.3),
   },
 };
+/* One building on its own, in the same ground as on the terp */
+export const buildingPicture = (id: BuildingId) =>
+  `<svg class="view" viewBox="-80 -64 160 74" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${p('M-200 -90H200V20H-200z', '#eab48d')}${p('M-200 -90H200V-40Q100 -50 0 -42T-200 -46z', '#c97f63')}${id === 'sluice' || id === 'boardwalk' || id === 'boathouse' ? p('M-200 -3H200V20H-200z', SEA) + l('M-200 -3H200', FOAM, 1.6) : p('M-200 1Q0 -8 200 1V20H-200z', GRASS)}${BUILT[id].drawing}</svg>`;
 /* The sites that are still free are marked out faintly. */
 export const terpPicture = (built: readonly BuildingId[]) => {
   const site = ({ x, y }: { x: number; y: number }) =>
