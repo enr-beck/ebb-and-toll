@@ -24,7 +24,7 @@ Out of scope: phones. They only have to stay usable.
 - [x] Fight and tides
 - [x] Cards of the warden, strike and guard
 - [x] Neutral cards and burdens
-- [ ] Cards of the wrecker and the ringer
+- [x] Cards of the wrecker and the ringer
 - [x] Map of the chapter
 - [x] Places
 
@@ -37,6 +37,7 @@ Out of scope: phones. They only have to stay usable.
 - 2027-01-01: Pull request 4 merged. Map drawn as a sea chart in `src/chart.ts`. The dark rectangles came from `opacity` on lines with `non-scaling-stroke`. All checks pass.
 - 2027-01-01: Pull request 5 merged. The reflections floated in the sky under `npm run dev`, fixed in pull request 6.
 - 2027-01-01: Places drawn in `src/place-art.ts`, common drawings moved to `src/things.ts`. All checks pass. Only the cards of the wrecker and the ringer are left.
+- 2027-01-01: Pull request 7 merged. Cards of the wrecker and the ringer drawn in files of their own. Every card has a picture, so cards no longer have an icon. All checks pass. Phase done.
 
 ## Open items
 

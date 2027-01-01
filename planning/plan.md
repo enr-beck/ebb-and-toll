@@ -21,4 +21,4 @@ One file per phase, created with the skill `new-phase`. Small changes need none.
 
 | No. | File | Goal | Status |
 |---|---|---|---|
-| 001 | [phase-001-look.md](phase-001-look.md) | A livelier look: fights, cards, map, places | in progress |
+| 001 | [phase-001-look.md](phase-001-look.md) | A livelier look: fights, cards, map, places | done |

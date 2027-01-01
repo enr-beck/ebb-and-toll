@@ -568,7 +568,7 @@ header .round:hover {
 .card.burden .card-art {
   --shape: polygon(0 0, 100% 0, 100% 84%, 84% 96%, 66% 84%, 50% 98%, 34% 84%, 16% 96%, 0 84%);
 }
-.card-art svg:not(.icon) {
+.card-art svg {
   width: 100%;
   height: 100%;
   display: block;

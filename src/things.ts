@@ -188,3 +188,67 @@ export const storm = (y: number, fill: string) =>
     `M0 0H160V${y - 6}Q146 ${y + 8} 130 ${y - 3}Q114 ${y + 10} 96 ${y - 2}Q78 ${y + 9} 60 ${y - 3}Q42 ${y + 8} 26 ${y - 2}Q12 ${y + 6} 0 ${y - 4}z`,
     fill,
   );
+
+export const mirrored = (x: number, drawing: string) =>
+  `<g transform="translate(${2 * x} 0) scale(-1 1)">${drawing}</g>`;
+/* Looks to the left */
+export const facing = (x: number, y: number, size: number, drawing: string) =>
+  mirrored(x, figure(x, y, size, drawing));
+export const crate = (x: number, y: number, size = 1) =>
+  put(
+    x,
+    y,
+    0,
+    size,
+    p('M-20 -22H20V0H-20z', WOOD) +
+      p('M8 -22H20V0H8z', WOOD_DARK) +
+      l('M-20 -11H20', '#4f3420', 2) +
+      p('M-22 -22L-16 -36H24L20 -22z', '#8b6039'),
+  );
+export const barrel = (x: number, y: number, size = 1) =>
+  put(
+    x,
+    y,
+    0,
+    size,
+    p('M-12 0Q-17 -14 -12 -28H12Q17 -14 12 0z', WOOD) +
+      p('M4 0Q9 -14 4 -28H12Q17 -14 12 0z', WOOD_DARK) +
+      l('M-14 -8H14M-14 -20H14', '#3c4a4a', 2.4),
+  );
+export const coin = (x: number, y: number) =>
+  o(x, y, 3.6, 3.6, '#a3731f') + o(x - 0.5, y - 0.5, 2.6, 2.6, '#e8b84a');
+export const bottle = (x: number, y: number, tone: string) =>
+  p(
+    `M${x - 4} ${y}V${y - 10}L${x - 1.5} ${y - 14}V${y - 19}H${x + 1.5}V${y - 14}L${x + 4} ${y - 10}V${y}z`,
+    tone,
+  );
+export const book = (x: number, y: number, size = 1) =>
+  put(
+    x,
+    y,
+    0,
+    size,
+    p('M-26 2L-24 -14Q-10 -20 0 -12Q10 -20 24 -14L26 2Q10 -4 0 4Q-10 -4 -26 2z', '#7a3526') +
+      p('M-22 -2L-21 -16Q-9 -21 0 -13Q9 -21 21 -16L22 -2Q9 -7 0 1Q-9 -7 -22 -2z', '#f1e8cf') +
+      l('M0 -13V1M-16 -12Q-9 -14 -5 -11M-16 -7Q-9 -9 -5 -6M5 -11Q10 -14 16 -12', '#7b6443', 1.3),
+  );
+export const bell = (x: number, y: number, size: number) =>
+  put(
+    x,
+    y,
+    0,
+    size,
+    p('M0 -40Q20 -38 21 -14Q22 -2 30 4H-30Q-22 -2 -21 -14Q-20 -38 0 -40z', '#d0a34d') +
+      p('M0 -40Q20 -38 21 -14Q22 -2 30 4H4Q12 -14 0 -40z', '#93702c') +
+      o(0, 8, 5, 5, '#5b4318'),
+  );
+export const hull = (x: number, y: number, size: number) =>
+  put(
+    x,
+    y,
+    0,
+    size,
+    p('M-60 -30Q-50 6 -10 8H30Q58 4 70 -38Q40 -22 0 -22 -40 -22 -60 -30z', '#6b4a33') +
+      p('M70 -38Q58 4 30 8H10Q40 -4 44 -26Q58 -30 70 -38z', '#452e1f') +
+      l('M-46 -16Q0 -6 52 -18M-34 -2Q0 4 40 -4', '#452e1f', 2),
+  );

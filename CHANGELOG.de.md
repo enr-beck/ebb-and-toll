@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Ebb & Toll: The Bells of Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.7] - 2027-01-01 14:55 UTC - Bilder auf jeder Karte
+
+### Neu
+
+- **Die Karten der Strandräuberin und der Glöcknerin haben Bilder,** damit hat jetzt jede Karte im Spiel eines.
+
 ## [0.1.6] - 2027-01-01 14:46 UTC - Orte mit Bildern
 
 ### Neu
