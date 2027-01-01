@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Ebb & Toll: The Bells of Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.8] - 2027-01-01 14:56 UTC - Rahmen nach Seltenheit
+
+### Geändert
+
+- **Der Rahmen einer Karte zeigt, wie selten sie ist:** Grau ist gewöhnlich, Blau ungewöhnlich und Gold selten. Er ist breiter und besser zu sehen.
+- Der Kreis mit den Kosten hat die Farbe der Figur, zu der die Karte gehört. Kostet eine Karte weniger als sonst, hat der Kreis einen hellen Rand.
+
 ## [0.1.7] - 2027-01-01 14:55 UTC - Bilder auf jeder Karte
 
 ### Neu

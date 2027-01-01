@@ -17,7 +17,7 @@ Out of scope: phones. They only have to stay usable.
 - **One pull request per part**, in the order above, because most of the playing time is spent in fights.
 - **The tide is one number in CSS:** `--tide` on the stage goes from 0 to 1. The stage is drawn again after every move, and this way the figures still sink in smoothly.
 - **Moving layers are elements of their own** that are only shifted, so that the browser does not have to paint the landscape again and again.
-- **Cards tell their type twice:** by the lower edge of the picture (a point for attacks, a bowl for skills, a flat base for powers) and by a coloured icon. A gem shows the rarity, and rare cards have a golden frame.
+- **Cards tell their type twice:** by the lower edge of the picture (a point for attacks, a bowl for skills, a flat base for powers) and by a coloured icon. The frame and a gem show the rarity (grey, blue, gold), the circle with the cost shows the hero. Enrico asked for this, because a frame in the colour of the hero was mistaken for a rarity.
 
 ## Work packages
 
