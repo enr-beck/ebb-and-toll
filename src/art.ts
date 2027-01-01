@@ -1,10 +1,10 @@
 /* All drawings, as SVG. The light comes from the top left. In sprites, a is the light colour and b the dark one. */
 import type { HeroId } from './content.ts';
 
-const p = (d: string, fill: string, more = '') => `<path d="${d}" fill="${fill}" ${more}/>`;
-const o = (x: number, y: number, rx: number, ry: number, fill: string, more = '') =>
+export const p = (d: string, fill: string, more = '') => `<path d="${d}" fill="${fill}" ${more}/>`;
+export const o = (x: number, y: number, rx: number, ry: number, fill: string, more = '') =>
   `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${more}/>`;
-const l = (d: string, stroke: string, width: number, more = '') =>
+export const l = (d: string, stroke: string, width: number, more = '') =>
   `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
 const SHINE = 'rgba(255,255,255,.28)';
 const DARK = '#10201f';
@@ -451,6 +451,10 @@ const figure = (drawing: string) =>
   `<svg viewBox="0 -8 200 202" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${drawing}</svg>`;
 export const sprite = (id: SpriteId, [light, dark]: readonly [string, string]) =>
   figure(SPRITES[id](light, dark));
+/* Only what is in the picture, for larger pictures */
+export const spriteDrawing = (id: SpriteId, [light, dark]: readonly [string, string]) =>
+  SPRITES[id](light, dark);
+export const heroDrawing = (id: HeroId) => HEROES[id]();
 export const hero = (id: HeroId) => figure(HEROES[id]());
 
 /* Icons for cards, relics and places, 32 x 32, in the colour of the text */
