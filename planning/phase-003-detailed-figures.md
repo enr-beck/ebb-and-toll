@@ -22,14 +22,15 @@ Out of scope: pictures of cards, relics and places, except that heroes and enemi
 - [x] Chapter 1: three heroes, crab, worm, bird, jellyfish, ghost, human, mud, the mud flats
 - [x] Chapter 2: rat, ox, eel, rider, wave and the marsh
 - [x] Chapter 3: clam, ray, kraken, figurehead, diver and the wrecks
-- [ ] Chapter 4: tree, wisp, stag, wolf, monk and the forest
-- [ ] Chapter 5: organ, bell, Rungholt and the start screen
-- [ ] Pictures for the link preview and the website still right
+- [x] Chapter 4: tree, wisp, stag, wolf, monk and the forest
+- [x] Chapter 5: organ, bell, Rungholt and the start screen
+- [x] Pictures for the link preview and the website still right
 
 ## Status log
 
 - 2027-01-01: Phase created, three levels drafted, Enrico chose the second. Chapter 1 done.
 - 2027-01-01: Chapters 2 and 3 done.
+- 2027-01-01: Chapters 4 and 5 and the start screen done.
 
 ## Open items
 

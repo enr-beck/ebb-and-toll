@@ -541,6 +541,441 @@ const wreckGround = (c: Colours) =>
     ],
     CROW,
   );
+/* The sunken forest of the fourth chapter */
+const STUMP =
+  o(0, 1, 28, 5, '#141c17', 'opacity=".45"') +
+  p('M-18 0Q-10 -10 -12 -26H12Q10 -10 20 0z', '#4b4132') +
+  p('M4 -26H12Q10 -10 20 0H8Q2 -12 4 -26z', '#332b20') +
+  o(0, -26, 12, 4, '#a08a64') +
+  o(0, -26, 6, 2, '#6f5d40') +
+  p('M-16 -4Q-26 -6 -26 -12Q-18 -16 -12 -10z', '#c98a5a');
+const TOADSTOOLS =
+  l('M-6 0V-9M6 0V-14', '#d9d2bf', 3) +
+  p('M-14 -8Q-12 -18 -6 -18Q0 -18 2 -8zM-3 -12Q-1 -25 6 -25Q14 -25 15 -12z', '#a5533c') +
+  o(-8, -13, 1.5, 1.2, '#f0dcc4') +
+  o(4, -19, 1.8, 1.4, '#f0dcc4') +
+  o(10, -16, 1.5, 1.2, '#f0dcc4');
+const FERN = l(
+  'M0 0Q-10 -20 -26 -24M0 0Q-4 -26 -12 -38M0 0Q4 -26 14 -38M0 0Q10 -20 28 -22M-8 -14l-8 2M-14 -19l-6 5M-5 -22l-9 -2M-8 -30l-9 0M6 -22l9 -2M10 -30l8 1M9 -14l8 3M16 -18l6 5',
+  '#5d7a4c',
+  2.4,
+);
+const LIGHT_IN_THE_BOG =
+  o(0, 0, 22, 22, '#c9f0d8', 'opacity=".12"') +
+  o(0, 0, 10, 10, '#c9f0d8', 'opacity=".25"') +
+  p('M0 -9Q7 -1 4 5Q0 9 -4 5Q-7 0 0 -9z', '#dcfbe8');
+const forestSky = () =>
+  cloudColours('#c3d1b4', '#7a947f') +
+  cloud([260, 210, 1.3], 0.35, '#4d6a5a') +
+  cloud([1300, 190, 1.2], 0.35, '#4d6a5a') +
+  cloud([820, 330, 0.9], 0.3, '#4d6a5a') +
+  // Trees so far away that the mist swallows them
+  l(
+    'M20 520V300M110 520V270M170 520V330M270 520V290M390 520V310M450 520V350M600 520V330M680 520V370M780 520V360M860 520V340M960 520V370M1030 520V320M1150 520V300M1210 520V350M1310 520V290M1380 520V330M1470 520V300M1580 520V280',
+    '#7f9a80',
+    11,
+    'opacity=".4"',
+  ) +
+  l(
+    'M110 350L80 320M110 380L140 340M270 360L300 330M270 390L238 360M390 380L364 356M600 400L628 372M860 400L832 376M1030 390L1060 362M1150 380L1120 350M1310 370L1342 336M1310 400L1280 372M1470 380L1500 350M1580 360L1552 332',
+    '#7f9a80',
+    6,
+    'opacity=".4"',
+  );
+const forestHorizon = (c: Colours) =>
+  [60, 190, 330, 520, 900, 1090, 1250, 1400, 1540]
+    .map((x, i) => {
+      const high = 210 + ((i * 73) % 170);
+      const near = i % 2;
+      const top = 540 - high;
+      const trunk = `M${x} 540Q${x + 14} ${540 - high / 2} ${x - 4} ${top}`;
+      const boughs = `M${x + 4} ${540 - high * 0.55}L${x + 60} ${540 - high * 0.85}M${x + 2} ${540 - high * 0.7}L${x - 50} ${540 - high * 0.95}`;
+      const twigs = `M${x + 60} ${540 - high * 0.85}l18 -6M${x + 60} ${540 - high * 0.85}l4 -20M${x - 50} ${540 - high * 0.95}l-16 -2M${x - 50} ${540 - high * 0.95}l-4 -18M${x - 4} ${top}l-12 -18M${x - 4} ${top}l10 -20M${x + 34} ${540 - high * 0.71}l16 2M${x - 26} ${540 - high * 0.83}l-14 6`;
+      return (
+        l(trunk + boughs, near ? c[3] : c[2], near ? 24 : 15) +
+        l(twigs, near ? c[3] : c[2], near ? 7 : 5) +
+        // Roots, a light edge, and moss that hangs down
+        l(
+          `M${x - 4} 536Q${x - 20} 538 ${x - 34} 548M${x + 4} 536Q${x + 22} 538 ${x + 36} 547`,
+          near ? c[3] : c[2],
+          near ? 11 : 7,
+        ) +
+        l(
+          `M${x - (near ? 9 : 5)} 530Q${x + (near ? 4 : 8)} ${540 - high / 2} ${x - (near ? 12 : 9)} ${top + 6}`,
+          near ? '#587363' : '#82998a',
+          near ? 3 : 2.4,
+          'opacity=".8"',
+        ) +
+        l(
+          `M${x + 26} ${552 - high * 0.67}v26M${x + 44} ${552 - high * 0.77}v34M${x - 20} ${552 - high * 0.79}v28M${x - 36} ${552 - high * 0.87}v20`,
+          near ? '#6b8a5c' : '#6f8d74',
+          near ? 4 : 3,
+          'opacity=".75"',
+        ) +
+        (near ? o(x + 2, 540 - high * 0.4, 5, 8, '#1d2c25') : '')
+      );
+    })
+    .join('') +
+  // A fallen trunk
+  l('M640 506L830 488', c[3], 20) +
+  l('M644 500L826 483', '#587363', 3, 'opacity=".8"') +
+  l('M700 498L690 466M760 492L776 462', c[3], 7) +
+  o(834, 488, 6, 10, '#8a7a5c');
+const forestGround = (c: Colours) =>
+  // Dark pools with duckweed
+  p(
+    'M180 574Q270 560 370 566Q420 576 360 586Q250 594 180 574zM1180 640Q1290 622 1420 632Q1480 644 1400 658Q1270 668 1180 640z',
+    '#1f2f2a',
+    'opacity=".8"',
+  ) +
+  l('M200 573Q280 563 360 568M1204 638Q1300 626 1410 634', '#a9bf9f', 2, 'opacity=".6"') +
+  scatter(34, 61, (random, i) => {
+    const [x, y, width] = i % 2 ? [290, 576, 130] : [1310, 645, 190];
+    return o(
+      Math.round(x + (random() - 0.5) * width),
+      Math.round(y + (random() - 0.5) * 12),
+      4,
+      1.8,
+      '#7d9a5c',
+    );
+  }) +
+  l(
+    scatter(100, 67, (random) => {
+      const y = Math.round(536 + random() * 300);
+      const x = Math.round(random() * 1580);
+      const size = Math.round(6 + (y - 530) * 0.06);
+      return isWet(x, y)
+        ? ''
+        : `M${x} ${y}q${-size / 2} ${-size * 0.6} ${-size * 0.8} ${-size}M${x} ${y}v${-size * 1.3}M${x} ${y}q${size / 2} ${-size * 0.6} ${size * 0.9} ${-size * 0.9}`;
+    }),
+    c[5],
+    2.2,
+    'opacity=".9"',
+  ) +
+  // Roots across the ground
+  l(
+    'M0 650Q80 630 160 648T320 640M1090 560Q1160 548 1240 562T1390 556M1440 720Q1500 700 1600 712',
+    '#332b20',
+    7,
+    'opacity=".7"',
+  ) +
+  l(
+    'M0 647Q80 627 160 645T320 637M1090 557Q1160 545 1240 559T1390 553',
+    '#75664a',
+    1.8,
+    'opacity=".8"',
+  ) +
+  all(
+    [
+      [130, 600, 1],
+      [450, 584, 0.75],
+      [1130, 600, 0.85],
+      [1500, 620, 1.2],
+    ],
+    STUMP,
+  ) +
+  all(
+    [
+      [186, 612, 0.9],
+      [420, 694, 1.1],
+      [1164, 612, 0.8],
+      [1450, 690, 1.2],
+    ],
+    TOADSTOOLS,
+  ) +
+  all(
+    [
+      [60, 590, 1],
+      [350, 612, 1.1],
+      [1090, 586, 0.8],
+      [1240, 606, 1],
+      [1560, 600, 1.2],
+      [250, 700, 1.3],
+      [1350, 712, 1.3],
+    ],
+    FERN,
+  ) +
+  all(
+    [
+      [300, 540, 0.8],
+      [1290, 600, 0.9],
+      [690, 556, 0.6],
+      [1470, 560, 0.7],
+    ],
+    LIGHT_IN_THE_BOG,
+  );
+/* Roots and ferns in both corners */
+const forestFront = () =>
+  p('M0 900V760Q110 744 200 800T370 900zM1600 900V752Q1490 738 1400 796T1220 900z', '#18221c') +
+  l('M0 740Q60 720 110 770T230 830M1600 730Q1540 712 1480 768T1360 830', '#211d16', 20) +
+  l('M0 733Q60 713 112 762M1600 723Q1540 705 1484 758', '#57503a', 2.6) +
+  grass(-10, 810, 210, 90, 9) +
+  grass(1400, 810, 210, 90, 15) +
+  all(
+    [
+      [150, 790, 2.2],
+      [1450, 786, 2.3],
+    ],
+    FERN,
+  );
+
+/* Rungholt at night, in the fifth chapter and on the start screen */
+const stars = (seed: number, left: number) =>
+  scatter(46, seed, (random) => {
+    const x = Math.round(left + random() * (1590 - left));
+    const y = Math.round(10 + random() * 300);
+    const r = random() > 0.8 ? 2.2 : 1.3;
+    return o(x, y, r, r, '#f4f1dc', `opacity="${random() > 0.5 ? 0.75 : 0.4}"`);
+  });
+const craters = (x: number, y: number) =>
+  p(
+    `M${x - 24} ${y - 22}q12 -12 22 -2q4 12 -8 16q-14 0 -14 -14zM${x + 6} ${y + 6}q14 -6 22 4q2 14 -12 16q-14 -6 -10 -20zM${x - 30} ${y + 12}q8 -4 12 4q-2 10 -10 8q-6 -6 -2 -12z`,
+    '#d9cfae',
+    'opacity=".5"',
+  ) + p(`M${x + 10} ${y - 32}q8 -2 10 6q-4 6 -10 2z`, '#d9cfae', 'opacity=".4"');
+/* Gabled houses, narrow and tall as in an old trading town, with their feet at 520 */
+const TOWN_HOUSES = ['#264d5a', '#2c5866', '#214552'] as const;
+const townHouse = (x: number, width: number, high: number, i: number) => {
+  const top = 520 - high;
+  const middle = x + width / 2;
+  const windows = Array.from({ length: Math.max(1, Math.floor((high - 30) / 34)) }, (_, row) =>
+    [0.3, 0.7]
+      .map((share, side) => {
+        const lit = (i * 3 + row * 2 + side) % 4 === 0;
+        const at = Math.round(x + width * share - 5);
+        return p(`M${at} ${top + 16 + row * 34}h10v15h-10z`, lit ? '#ffe1a0' : '#15323d');
+      })
+      .join(''),
+  ).join('');
+  // Every other house has a stepped gable
+  const step = width / 8;
+  const gable =
+    i % 2
+      ? `M${x} ${top}v-14h${step}v-14h${step}v-14h${step}v-12h${step * 2}v12h${step}v14h${step}v14h${step}v14z`
+      : `M${x - 4} ${top}L${middle} ${top - width * 0.72}L${x + width + 4} ${top}z`;
+  return (
+    p(`M${x} 520V${top}H${x + width}V520z`, TOWN_HOUSES[i % 3] ?? '#264d5a') +
+    p(gable, i % 2 ? (TOWN_HOUSES[i % 3] ?? '#264d5a') : '#1a3a46') +
+    l(
+      i % 2 ? `M${x} ${top - 14}V520` : `M${x - 4} ${top}L${middle} ${top - width * 0.72}`,
+      '#5d8f96',
+      2,
+      'opacity=".7"',
+    ) +
+    p(`M${x + width * 0.72} 520V${top}H${x + width}V520z`, '#122b35', 'opacity=".4"') +
+    windows +
+    o(middle, top - 14, 4, 4, i % 3 ? '#15323d' : '#ffe1a0')
+  );
+};
+const town = (houses: readonly (readonly [x: number, width: number, high: number])[]) =>
+  houses.map(([x, width, high], i) => townHouse(x, width, high, i)).join('');
+/* The bell tower with its stones, its clock and the bell */
+const tower = (c: Colours) =>
+  belfry(c) +
+  p('M782 520V250l18 0l10 10v260z', '#264d5a', 'opacity=".55"') +
+  l('M690 380H810M690 440H810M686 262H814', '#6ea3a0', 3, 'opacity=".55"') +
+  l(
+    'M698 400h16M730 412h18M764 400h16M702 424h14M744 430h16M700 460h18M736 472h16M772 458h16M704 490h14M752 496h18M700 340h12M790 344h12M702 362h16',
+    '#2f5f6b',
+    3,
+  ) +
+  p('M741 520V478Q750 466 759 478V520z', '#15323d') +
+  o(750, 404, 15, 15, '#15323d') +
+  o(750, 404, 12, 12, '#d9cfae') +
+  l('M750 404V395M750 404L756 408', '#15323d', 2) +
+  p('M704 452h9v16h-9zM788 404h9v16h-9z', '#ffe1a0') +
+  l('M694 244L748 100', '#6ea3a0', 2.6, 'opacity=".7"') +
+  l('M724 184L770 178M712 214L790 208', '#1a3a46', 3) +
+  l('M750 90V58M741 68H759', '#d8a850', 4) +
+  o(750, 326, 44, 48, '#ffd98a', 'opacity=".12"') +
+  p('M743 300q-9 5 -11 20l4 1q2 -14 7 -21z', '#ffe9b8');
+const rungholtSky = () =>
+  cloudColours('#7ba3a6', '#2f5360') +
+  stars(71, 0) +
+  cloud([230, 320, 1.1], 0.4, '#1f3d49') +
+  cloud([560, 180, 0.9], 0.35, '#1f3d49') +
+  cloud([1180, 180, 1.2], 0.4, '#1f3d49') +
+  cloud([1480, 300, 1], 0.4, '#1f3d49');
+const BATS = l(
+  'M0 0q4 -6 8 -1q4 -5 8 1M30 -16q3 -5 6 -1q3 -4 6 1M44 8q3 -5 6 -1q3 -4 6 1',
+  '#122b35',
+  3,
+);
+const rungholtHorizon = (c: Colours) =>
+  // Roofs far behind, then the houses on both sides of the tower
+  p(
+    'M0 520V410l40-34 40 34v-26l50-40 46 40v40l60-44 50 44v-30l56-44 60 44v40l60-40 56 40v92zM980 520v-96l50-40 50 40v-36l60-46 54 46v36l60-42 60 42v-44l50-38 56 38v44l60-44 60 44v96z',
+    c[2],
+    'opacity=".55"',
+  ) +
+  town([
+    [6, 62, 108],
+    [74, 54, 132],
+    [134, 66, 96],
+    [206, 56, 146],
+    [268, 64, 112],
+    [338, 54, 128],
+    [398, 68, 92],
+    [472, 52, 118],
+  ]) +
+  town([
+    [1004, 58, 104],
+    [1068, 66, 134],
+    [1140, 54, 98],
+    [1200, 64, 150],
+    [1270, 58, 116],
+    [1334, 68, 138],
+    [1408, 54, 100],
+    [1468, 62, 128],
+    [1536, 60, 110],
+  ]) +
+  // The town wall and its gate
+  p(
+    'M0 520V500H14V492H28V500H42V492H56V500H70V492H84V500H98V492H112V500H126V492H140V500H640V520z',
+    '#1a3a46',
+    'opacity=".8"',
+  ) +
+  p('M560 520V470Q590 440 620 470V520z', '#2c5866') +
+  p('M574 520V482Q590 466 606 482V520z', '#122b35') +
+  tower(c) +
+  at([850, 210, 1.2], BATS) +
+  at([600, 260, 1], BATS);
+const PLANKED_BOAT =
+  o(0, 2, 60, 7, '#0d1f22', 'opacity=".4"') +
+  p('M-58 -18Q-40 2 -20 2H26Q46 0 60 -22Q20 -14 -58 -18z', '#33454a') +
+  p('M26 2Q46 0 60 -22Q40 -17 20 -16Q34 -8 26 2z', '#22343a') +
+  l('M-56 -18Q0 -13 58 -22M-44 -8Q0 -4 46 -10', '#6ea3a0', 2, 'opacity=".7"') +
+  l('M-14 -15V-52L10 -15', '#33454a', 4);
+/* Cobbles of a street that leads into the mud */
+const cobbles = (count: number, seed: number) =>
+  scatter(count, seed, (random) => {
+    const y = Math.round(536 + random() * 260);
+    const x = Math.round(random() * 1590);
+    const size = 5 + (y - 530) * 0.035;
+    return isWet(x, y)
+      ? ''
+      : o(x, y + 2, Math.round(size * 1.2), Math.round(size * 0.5), '#1d2c2d', 'opacity=".6"') +
+          o(
+            x,
+            y,
+            Math.round(size * 1.1),
+            Math.round(size * 0.5),
+            random() > 0.5 ? '#5f7473' : '#526665',
+          );
+  });
+const moonlight = (middle: number, seed: number) =>
+  l(
+    scatter(26, seed, (random) => {
+      const y = Math.round(534 + random() * 220);
+      return `M${Math.round(middle + (random() - 0.5) * (60 + (y - 530) * 0.7))} ${y}h${Math.round(10 + random() * 36)}`;
+    }),
+    '#dfeee0',
+    2.2,
+    'opacity=".4"',
+  );
+const LAMP_POST =
+  o(0, 0, 12, 3, '#0d1f22', 'opacity=".5"') +
+  l('M0 0V-64', '#1a2c31', 5) +
+  o(0, -74, 30, 30, '#ffd98a', 'opacity=".14"') +
+  p('M-8 -66H8L10 -84H-10z', '#1a2c31') +
+  p('M-5 -68H5L7 -82H-7z', '#ffe1a0') +
+  p('M-12 -84H12L0 -94z', '#1a2c31');
+const ruin =
+  p('M0 0V-60L12 -54L20 -66L34 -48L48 -52V0z', '#3f5557') +
+  p('M34 -48L48 -52V0H34z', '#2c4043') +
+  p('M12 0V-26Q20 -36 28 -26V0z', '#1b2c2f') +
+  l('M2 -20H10M30 -18H46M4 -38H18M30 -36H46', '#2c4043', 2) +
+  l('M1 -2V-58', '#6ea3a0', 2, 'opacity=".6"');
+const rungholtGround = (c: Colours) =>
+  cobbles(70, 83) +
+  ripples(70, 31, c[5]) +
+  puddle('M1120 640Q1230 624 1330 634Q1380 646 1300 656Q1190 664 1120 640z') +
+  puddle('M110 742Q200 728 300 736Q330 748 260 758Q150 764 110 742z') +
+  moonlight(420, 47) +
+  all(
+    [
+      [330, 556, 0.8],
+      [1180, 560, 0.85],
+      [1500, 590, 1.15],
+      [90, 590, 1.1],
+    ],
+    LAMP_POST,
+  ) +
+  at([1300, 580, 1], ruin) +
+  at([190, 590, 1.1], ruin) +
+  at([1430, 690, 1.1], PLANKED_BOAT) +
+  p('M980 590L1040 580L1043 587L983 597zM440 690L500 704L497 711L437 697z', '#4b4a44') +
+  all(
+    [
+      [400, 720, 1],
+      [1140, 700, 0.9],
+      [1360, 742, 1],
+    ],
+    SHELL,
+  );
+/* Broken walls in both corners */
+const rungholtFront = () =>
+  p(
+    'M0 900V728H46V744H84V724H120V764H158V782H206V820Q260 836 320 900zM1600 900V716H1560V738H1516V720H1478V762H1438V784H1396V824Q1330 840 1260 900z',
+    '#14262b',
+  ) +
+  l(
+    'M0 760H84M0 796H120M40 728V760M84 760V796M30 796V830M0 830H180M120 796V830M1600 752H1516M1600 790H1478M1552 752V790M1516 790V826M1600 826H1420',
+    '#243d43',
+    3,
+  ) +
+  l('M2 728H46M84 724H120M1560 716H1598M1478 720H1516', '#4f7478', 2.4) +
+  grass(0, 830, 200, 60, 19) +
+  grass(1410, 830, 190, 60, 27);
+/* The title of the game is on the left, so most of what there is to see is on the right. */
+const startSky = () =>
+  cloudColours('#7ba3a6', '#2f5360') +
+  stars(73, 0) +
+  cloud([1000, 300, 0.8], 0.35, '#1f3d49') +
+  cloud([1380, 200, 1.1], 0.4, '#1f3d49') +
+  cloud([820, 130, 0.9], 0.3, '#1f3d49');
+const startHorizon = (c: Colours) =>
+  p(
+    'M830 520v-70l48-38 50 38v-26l40-30 40 30v96zM1170 520v-90l52-40 52 40v-50l46-38 50 38v46l60-44 58 44v-30l56-42 56 42v104z',
+    c[2],
+    'opacity=".5"',
+  ) +
+  town([
+    [852, 54, 82],
+    [912, 62, 104],
+    [1196, 60, 112],
+    [1262, 56, 136],
+    [1324, 66, 104],
+    [1396, 54, 142],
+    [1456, 64, 116],
+    [1526, 58, 130],
+  ]) +
+  p('M980 520V500H1400V520z', '#1a3a46', 'opacity=".7"') +
+  `<g transform="translate(330 0)">${tower(c)}</g>` +
+  at([1180, 220, 1.2], BATS) +
+  at([1330, 270, 1], BATS);
+const startGround = (c: Colours) =>
+  cobbles(50, 89) +
+  ripples(80, 37, c[5]) +
+  puddle('M1120 640Q1230 624 1330 634Q1380 646 1300 656Q1190 664 1120 640z') +
+  all(
+    [
+      [1180, 560, 0.85],
+      [1500, 590, 1.15],
+      [900, 548, 0.7],
+    ],
+    LAMP_POST,
+  ) +
+  at([1330, 580, 1], ruin) +
+  at([1400, 690, 1.1], PLANKED_BOAT) +
+  all(
+    [
+      [400, 720, 1],
+      [1140, 700, 0.9],
+    ],
+    SHELL,
+  );
+
 /* Beams of another wreck, close by */
 const wreckFront = () =>
   p('M0 900V780Q120 760 220 812T380 900zM1600 900V772Q1480 756 1390 806T1220 900z', '#221b1d') +
@@ -576,55 +1011,25 @@ const LANDSCAPES: Landscape[] = [
   },
   {
     colours: ['#21352f', '#a9bf9f', '#587363', '#31493d', '#424c37', '#2c3427'],
-    horizon: (c) =>
-      [60, 190, 330, 520, 900, 1090, 1250, 1400, 1540]
-        .map((x, i) => {
-          const height = 210 + ((i * 73) % 170);
-          return l(
-            `M${x} 540Q${x + 14} ${540 - height / 2} ${x - 4} ${540 - height}M${x + 4} ${540 - height * 0.55}L${x + 60} ${540 - height * 0.85}M${x + 2} ${540 - height * 0.7}L${x - 50} ${540 - height * 0.95}`,
-            i % 2 ? c[3] : c[2],
-            i % 2 ? 24 : 15,
-          );
-        })
-        .join(''),
+    horizon: forestHorizon,
+    sky: forestSky,
+    ground: forestGround,
+    front: forestFront,
   },
   {
     colours: NIGHT_COLOURS,
-    horizon: (c) =>
-      p(
-        'M0 520V430l60-46 60 46v-30l44-36 44 36v60l70-50 60 50v-70l50-40 50 40v50l40-30 60 30v110zM1000 520v-80l60-46 60 46v-40l52-40 52 40v50l60-46 70 46v-60l46-36 50 36v110l90-60h60v130z',
-        c[3],
-      ) +
-      belfry(c) +
-      [
-        [90, 450],
-        [300, 440],
-        [1080, 446],
-        [1330, 430],
-        [1420, 452],
-      ]
-        .map(([x, y]) => p(`M${x} ${y}h14v20h-14z`, '#ffe1a0'))
-        .join(''),
+    horizon: rungholtHorizon,
+    sky: rungholtSky,
+    ground: rungholtGround,
+    front: rungholtFront,
   },
   /* The start screen: Rungholt again, but with the title on the left, so the tower is on the right */
   {
     colours: NIGHT_COLOURS,
-    horizon: (c) =>
-      p(
-        'M850 520v-56l44-34 44 34v-26l36-30 36 30v82zM1196 520V434l52-42 52 42v-54l46-38 46 38v60l54-44 60 48v-32l44-36 50 40v98z',
-        c[3],
-      ) +
-      `<g transform="translate(330 0)">${belfry(c)}</g>` +
-      [
-        [888, 462],
-        [966, 452],
-        [1240, 446],
-        [1338, 408],
-        [1450, 458],
-        [1546, 446],
-      ]
-        .map(([x, y]) => p(`M${x} ${y}h14v20h-14z`, '#ffe1a0'))
-        .join(''),
+    horizon: startHorizon,
+    sky: startSky,
+    ground: startGround,
+    front: rungholtFront,
   },
 ];
 /* Where the sun or the moon stands, on a picture of 1600 x 900 */
@@ -662,7 +1067,9 @@ export function scene(chapter: number, lightX?: number) {
     `<radialGradient id="halo"><stop offset="0" stop-color="${light}" stop-opacity=".55"/><stop offset=".3" stop-color="${light}" stop-opacity=".2"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></radialGradient></defs>` +
     '<rect width="1600" height="900" fill="url(#sky)"/>' +
     o(x, y, r * 6, r * 6, 'url(#halo)', `opacity="${strength}"`) +
-    o(x, y, r, r, light, `opacity="${strength * 0.9}"`);
+    o(x, y, r, r, light, `opacity="${strength * 0.9}"`) +
+    // From the fourth chapter on, this is the moon
+    (chapter > 3 ? craters(x, y) : '');
   const clouds =
     p(
       'M0 150Q200 96 420 138T860 128 1280 140 1600 150V196Q1400 176 1180 204T700 190 300 206 0 196z',

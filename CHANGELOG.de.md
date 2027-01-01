@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.27] - 2027-01-01 20:51 UTC - Der Wald und Rungholt im Detail
+
+### Geändert
+
+- Die Gegner des vierten und fünften Kapitels haben viel mehr Details
+- Im versunkenen Wald gibt es Moos, Pilze und Lichter im Moor, in Rungholt Giebelhäuser, Straßenlaternen und eine Turmuhr, auch auf der Startseite
+
 ## [0.1.26] - 2027-01-01 20:45 UTC - Halligen und Wracks im Detail
 
 ### Geändert
