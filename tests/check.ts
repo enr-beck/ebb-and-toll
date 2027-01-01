@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { ADDRESS, SERVER } from '../src/address.ts';
+import { scene, START_SCENE } from '../src/art.ts';
 import {
   CARDS,
   type CardId,
@@ -333,6 +334,13 @@ for (const [language, texts] of Object.entries(LANGUAGES)) {
       `${JSON.stringify(choice.signs)} does not fit ${String(choice.take)}`,
     );
   }
+}
+
+/* ---------- Landscapes: the website needs the moon in another place, the game does not ---------- */
+{
+  const halo = (svg: string) => /<ellipse[^>]*#halo[^>]*>/.exec(svg)?.[0] ?? '';
+  assert.match(halo(scene(START_SCENE)), /cx="620"/);
+  assert.match(halo(scene(START_SCENE, 820)), /cx="820"/);
 }
 
 /* ---------- Styles: the build merges `translate` and the like into `transform`, in the wrong order ---------- */

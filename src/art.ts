@@ -663,12 +663,13 @@ const landscapeSvg = (content: string, classes = '') =>
 const drifting = (classes: string, content: string) =>
   `<svg class="${classes}" viewBox="0 0 3200 900" preserveAspectRatio="none" aria-hidden="true">${content}<g transform="translate(1600 0)">${content}</g></svg>`;
 
-/* From back to front: sky, clouds, land, mist. Only clouds and mist move. */
-export function scene(chapter: number) {
+/* From back to front: sky, clouds, land, mist. Only clouds and mist move. With lightX, the sun or the moon stands elsewhere. */
+export function scene(chapter: number, lightX?: number) {
   const landscape = LANDSCAPES[chapter - 1];
   if (!landscape) return '';
   const { colours: c, horizon } = landscape;
-  const [x, y, r] = LIGHTS[chapter - 1] ?? [1010, 210, 54];
+  const [usualX, y, r] = LIGHTS[chapter - 1] ?? [1010, 210, 54];
+  const x = lightX ?? usualX;
   const light = chapter === 3 ? '#ffe0b8' : '#fff8e2';
   const strength = chapter === 2 ? 0.4 : 1;
   const sky =

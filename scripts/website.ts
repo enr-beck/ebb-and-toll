@@ -79,9 +79,14 @@ const game = await save(
     { width: 800, height: 500 },
   ),
 );
+/* The website writes the name of the game over the left half, in the colour of the moon. So it stands between the name and the tower. */
 const coast = await save(
   'scene',
-  await draw(`<div class="scene">${night}</div>`, { width: 1920, height: 1080 }, 1),
+  await draw(
+    `<div class="scene">${scene(START_SCENE, 820)}</div>`,
+    { width: 1920, height: 1080 },
+    1,
+  ),
 );
 const party = await save(
   'party',
