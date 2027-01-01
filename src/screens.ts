@@ -292,11 +292,14 @@ const lifeHtml = (life: number, max: number, block: number) =>
 const blockHtml = (block: number) =>
   block ? `<div class="block-badge" ${tipFor(texts.terms.block)}>${block}</div>` : '';
 
+/* In the water, the figure sinks in, and its reflection shows. */
+const standing = (figure: string) =>
+  `<div class="reflection">${figure}</div><div class="ripples"><i></i><i></i></div><div class="body">${figure}</div><div class="foam"></div>`;
 function enemyHtml(enemy: rules.Enemy) {
   const kind = ENEMIES[enemy.id];
   const { name } = texts.enemies[enemy.id];
   return `<div class="figure ${kind.rank ? 'big' : ''} ${ui.selected !== null ? 'targetable' : ''}" data-key="${enemy.key}" data-do="target" data-value="${enemy.key}">
-    ${intentHtml(enemy)}<div class="picture" ${tip(name, enemyTraits(enemy))}>${sprite(kind.sprite, kind.colours)}${blockHtml(enemy.block)}</div>
+    ${intentHtml(enemy)}<div class="picture" ${tip(name, enemyTraits(enemy))}>${standing(sprite(kind.sprite, kind.colours))}${blockHtml(enemy.block)}</div>
     ${lifeHtml(enemy.life, enemy.maxLife, enemy.block)}<div class="figure-name">${escape(name)}</div><div class="status">${statusHtml(enemy.status)}</div></div>`;
 }
 function playerHtml() {
@@ -326,7 +329,7 @@ function playerHtml() {
     });
   });
   return `<div class="figure hero" data-key="player">${resources && `<div class="resources">${resources}</div>`}<div class="companions">${companions}</div>
-    <div class="picture">${heroFigure(run.hero)}${blockHtml(fight.block)}</div>${lifeHtml(run.life, run.maxLife, fight.block)}
+    <div class="picture">${standing(heroFigure(run.hero))}${blockHtml(fight.block)}</div>${lifeHtml(run.life, run.maxLife, fight.block)}
     <div class="figure-name">${texts.heroes[run.hero].name}</div><div class="status">${statusHtml(fight.status)}</div></div>`;
 }
 function handHtml() {

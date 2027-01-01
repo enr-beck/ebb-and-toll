@@ -86,7 +86,12 @@ p {
   flex: none;
 }
 
-/* Landscape and tide */
+/* Landscape and tide. --tide goes from 0 at ebb to 1 at flood. */
+@property --tide {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 #scene,
 #scene svg,
 #water {
@@ -95,27 +100,149 @@ p {
   width: 100%;
   height: 100%;
 }
+#scene {
+  overflow: hidden;
+}
+#scene .clouds,
+#scene .mist {
+  width: 200%;
+  animation: drift 190s linear infinite;
+  will-change: transform;
+}
+#scene .mist {
+  animation-duration: 120s;
+  animation-direction: reverse;
+}
+@keyframes drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
 #water {
   top: 56%;
   height: 60%;
   transform: translateY(88%);
-  transition: transform 1.3s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Slops over a little when it comes in */
+  transition: transform 1.4s cubic-bezier(0.3, 1.25, 0.5, 1);
 }
 #water::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(#6fb0ab, var(--sea) 12%, #15454d 70%);
-  opacity: 0.86;
+  background: linear-gradient(
+    color-mix(in srgb, var(--sky, #6fb0ab) 45%, #5fa8a4),
+    color-mix(in srgb, var(--sky, #6fb0ab) 12%, var(--sea)) 16%,
+    #15454d 70%
+  );
+  opacity: 0.9;
 }
-#water svg {
+.crest {
   position: absolute;
-  inset: -17px 0 auto;
-  height: 18px;
-  width: 100%;
+  left: 0;
+  top: -17px;
+  width: 200%;
+  height: 60px;
+  color: transparent;
+  animation: drift 46s linear infinite;
+  will-change: transform;
+}
+.crest:first-child {
+  height: 50px;
+  top: -8px;
+}
+.crest:nth-child(3) {
+  top: 11%;
+  height: 90px;
+  animation-duration: 34s;
+  animation-direction: reverse;
+}
+.crest:nth-child(4) {
+  top: 26%;
+  height: 130px;
+  animation-duration: 26s;
+}
+/* The reflection of the sun or the moon, below where the landscape shows it */
+.glitter {
+  position: absolute;
+  left: calc(50% + var(--light-x, 0) * max(100vw, 177.78vh));
+  top: 6px;
+  width: 0;
+}
+.glitter i {
+  display: block;
+  height: 4px;
+  margin-bottom: 9px;
+  border-radius: 50%;
+  background: #fff6dc;
+  opacity: 0.55;
+  animation: glitter 2.6s ease-in-out infinite alternate;
+}
+.glitter i:nth-child(1) {
+  width: 70px;
+  margin-left: -35px;
+  animation-delay: -0s;
+}
+.glitter i:nth-child(2) {
+  width: 104px;
+  margin-left: -46px;
+  animation-delay: -0.7s;
+}
+.glitter i:nth-child(3) {
+  width: 84px;
+  margin-left: -52px;
+  animation-delay: -1.4s;
+}
+.glitter i:nth-child(4) {
+  width: 130px;
+  margin-left: -57px;
+  animation-delay: -2.1s;
+}
+.glitter i:nth-child(5) {
+  width: 96px;
+  margin-left: -52px;
+  animation-delay: -0.4s;
+}
+.glitter i:nth-child(6) {
+  width: 150px;
+  margin-left: -65px;
+  animation-delay: -1.1s;
+}
+.glitter i:nth-child(7) {
+  width: 110px;
+  margin-left: -67px;
+  animation-delay: -1.8s;
+}
+.glitter i:nth-child(8) {
+  width: 80px;
+  margin-left: -32px;
+  animation-delay: -0.2s;
+}
+.glitter i:nth-child(9) {
+  width: 54px;
+  margin-left: -31px;
+  animation-delay: -0.9s;
+}
+@keyframes glitter {
+  to {
+    opacity: 0.15;
+    transform: scaleX(0.6) translateX(8px);
+  }
+}
+#stage {
+  --tide: 0;
+  transition: --tide 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+body.flood #stage {
+  --tide: 1;
 }
 body.flood #water {
   transform: none;
+}
+/* Behind a page, the landscape rests */
+body.dim #scene svg,
+body.dim #water *,
+body:not(.flood) #water * {
+  animation-play-state: paused;
 }
 body.dim #scene::after,
 body:has(#changelog:not([hidden])) #scene::after {
@@ -536,6 +663,7 @@ button.card:hover:not(:disabled) {
   overflow: visible;
   position: relative;
 }
+/* The shadow on the mud */
 .figure .picture::before {
   content: '';
   position: absolute;
@@ -544,19 +672,68 @@ button.card:hover:not(:disabled) {
   height: 16px;
   border-radius: 50%;
   background: rgba(8, 28, 32, 0.42);
+  opacity: calc(1 - var(--tide));
 }
-body.flood .figure .picture::after {
-  content: '';
+/* Cuts off what is under water, along the front edge of the foam */
+.body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(-60% -40% 0 -40% round 0 0 50% 50% / 0 0 9px 9px);
+}
+.body svg {
+  translate: 0 calc(var(--tide) * 15%);
+}
+body:not(.flood) .body {
+  clip-path: none;
+}
+.reflection {
   position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: calc(var(--tide) * 0.3);
+  transform: scaleY(-0.6);
+  transform-origin: 50% 0;
+  translate: 0 -100%;
+  filter: blur(1.5px);
+}
+.ripples i,
+.foam {
+  position: absolute;
+  left: 2%;
   bottom: -9px;
   width: 96%;
-  height: 24px;
+  height: 22px;
   border-radius: 50%;
-  background: rgba(67, 138, 139, 0.72);
-  box-shadow: inset 0 3px 0 rgba(232, 247, 241, 0.7);
+  opacity: var(--tide);
 }
-.hero .picture svg,
-.enemies .picture svg {
+.ripples i {
+  border: 2px solid rgba(232, 247, 241, 0.6);
+  animation: ripple 3.6s ease-out infinite;
+}
+.ripples i + i {
+  animation-delay: -1.8s;
+}
+@keyframes ripple {
+  from {
+    transform: scale(0.75);
+  }
+  to {
+    transform: scale(1.35);
+    border-color: transparent;
+  }
+}
+/* Above the reflection */
+.figure > :not(.picture) {
+  position: relative;
+  z-index: 1;
+}
+.foam {
+  border-bottom: 3px solid rgba(240, 250, 246, 0.85);
+}
+.figure .picture svg {
   animation: breathe 3.4s ease-in-out infinite;
   transform-origin: 50% 100%;
 }
@@ -676,23 +853,65 @@ body.flood .figure .picture::after {
   filter: drop-shadow(0 0 16px #fff);
 }
 .figure.hit .picture {
-  animation: hit 0.3s;
+  animation: hit 0.38s;
 }
 .figure.lunge .picture {
   animation: lunge 0.35s;
 }
+/* Enemies are thrown to the right, the hero to the left */
+.hero {
+  --away: -1;
+}
 @keyframes hit {
-  30% {
-    transform: translateX(9px) rotate(2deg);
-    filter: brightness(2);
+  12% {
+    filter: brightness(3) saturate(0.3);
   }
-  60% {
-    transform: translateX(-5px);
+  30% {
+    transform: translateX(calc(var(--away, 1) * 22px)) rotate(calc(var(--away, 1) * 5deg));
+    filter: brightness(1.6);
+  }
+  65% {
+    transform: translateX(calc(var(--away, 1) * -5px));
   }
 }
 @keyframes lunge {
-  45% {
-    transform: translateX(-42px);
+  25% {
+    transform: translateX(14px) rotate(3deg);
+  }
+  55% {
+    transform: translateX(-64px) rotate(-4deg);
+  }
+}
+#stage.light {
+  animation: shake 0.5s;
+  --shake: 3px;
+}
+#stage.heavy {
+  animation: shake-hard 0.4s;
+  --shake: 8px;
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateY(var(--shake));
+  }
+  40%,
+  80% {
+    transform: translateY(calc(var(--shake) * -1));
+  }
+}
+@keyframes shake-hard {
+  15% {
+    transform: translate(calc(var(--shake) * -1), 3px);
+  }
+  35% {
+    transform: translate(var(--shake), -4px);
+  }
+  60% {
+    transform: translate(-4px, 2px);
+  }
+  80% {
+    transform: translate(3px, 0);
   }
 }
 .bottom {
@@ -856,6 +1075,71 @@ body.flood .figure .picture::after {
     0 0 8px #0008;
   animation: rise 1s forwards;
   white-space: nowrap;
+}
+.impact {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  rotate: var(--turn);
+  animation: impact 0.35s ease-out forwards;
+}
+@keyframes impact {
+  from {
+    transform: scale(0.2);
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+.drop {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: #5b473a;
+  animation: drop 0.75s forwards;
+}
+body.flood .drop {
+  background: #d9f3ee;
+}
+@keyframes drop {
+  45% {
+    transform: translate(calc(var(--dx) * 0.55), var(--up));
+    animation-timing-function: ease-in;
+  }
+  to {
+    transform: translate(var(--dx), 46px) scale(0.5);
+    opacity: 0;
+  }
+}
+.defeated {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  animation: go-down 1.1s ease-in forwards;
+}
+.defeated svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes go-down {
+  20% {
+    filter: brightness(1.8);
+    transform: rotate(4deg);
+    opacity: 1;
+  }
+  to {
+    filter: brightness(0.5);
+    transform: translateY(90px) rotate(14deg);
+    opacity: 0;
+  }
 }
 #effects .damage {
   color: #ff8468;
@@ -1643,6 +1927,8 @@ body:has(#game:not([hidden])) #update {
   *::after {
     animation-duration: 0.01s !important;
     animation-delay: 0s !important;
+    /* Otherwise what moves all the time would flicker */
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01s !important;
   }
   #effects span {
