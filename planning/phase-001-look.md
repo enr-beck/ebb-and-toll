@@ -25,7 +25,7 @@ Out of scope: phones. They only have to stay usable.
 - [x] Cards of the warden, strike and guard
 - [x] Neutral cards and burdens
 - [ ] Cards of the wrecker and the ringer
-- [ ] Map of the chapter
+- [x] Map of the chapter
 - [ ] Places
 
 ## Status log
@@ -34,6 +34,7 @@ Out of scope: phones. They only have to stay usable.
 - 2027-01-01: Fight and tides drawn and checked in all five chapters on the PC. All checks pass.
 - 2027-01-01: Pull request 2 merged. 29 cards drawn in `src/card-art.ts`, all others keep their icon until they get a picture. All checks pass.
 - 2027-01-01: Pull request 3 merged. Neutral cards and burdens drawn. All checks pass.
+- 2027-01-01: Pull request 4 merged. Map drawn as a sea chart in `src/chart.ts`. The dark rectangles came from `opacity` on lines with `non-scaling-stroke`. All checks pass.
 
 ## Open items
 

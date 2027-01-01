@@ -2,6 +2,16 @@
 
 Was sich für Spieler in Ebb & Toll: The Bells of Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.4] - 2027-01-01 14:36 UTC - Die Seekarte
+
+### Geändert
+
+- **Die Karte ist jetzt eine gezeichnete Seekarte,** mit Sandbänken, Kompassrose und anderen Landmarken in jedem Kapitel. Dein bisheriger Weg ist eine rote Linie.
+
+### Behoben
+
+- Die dunklen Rechtecke hinter den Wegen auf der Karte sind weg.
+
 ## [0.1.3] - 2027-01-01 14:32 UTC - Bilder für die neutralen Karten
 
 ### Neu
