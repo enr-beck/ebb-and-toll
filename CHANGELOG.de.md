@@ -2,12 +2,22 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
-## [0.1.30] - 2027-01-01 22:52 UTC - Ein wahrer Kern
+## [0.1.31] - 2027-01-01 23:34 UTC - Ein wahrer Kern
 
 ### Neu
 
 - „Wahrer Kern“ erzählt dir, was an Orten, Gegnern und Relikten im Spiel echte Geschichte ist und was Sage, von der Flut von 1362 bis zum Klabautermann
 - Die Chronik sammelt jeden wahren Kern, der dir begegnet ist
+
+## [0.1.30] - 2027-01-01 22:48 UTC - Möwen über dem Meer
+
+### Neu
+
+- Ab und zu ruft in der Ferne eine Möwe über dem Meeresrauschen
+
+### Behoben
+
+- Das Meeresrauschen schwillt ohne kurze Unterbrechungen an und ab
 
 ## [0.1.29] - 2027-01-01 22:42 UTC - Das Meer ist überall zu hören
 
