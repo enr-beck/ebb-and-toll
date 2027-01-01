@@ -79,7 +79,7 @@ test('the figures stand in the water at flood, and on the mud at ebb', async ({ 
     rules.fight.flood = flood;
     await openRun(page);
     await expect.poll(tide).toBe(flood ? 1 : 0);
-    await expect(page.locator('.hero .reflection')).toHaveCSS('opacity', flood ? '0.3' : '0');
+    await expect(page.locator('.hero .reflection')).toHaveCSS('opacity', flood ? '0.55' : '0');
   }
 });
 

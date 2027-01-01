@@ -36,7 +36,8 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/rules.ts` | The rules: campaign, map, fights, rewards |
 | `src/content.ts` | Heroes, cards, relics, enemies, events and everything else, with values and effects but without texts |
 | `src/game.ts`, `src/screens.ts` | The game on the page: input and animations, and the HTML of every screen |
-| `src/art.ts`, `src/sound.ts` | All pictures as SVG, and all sounds, made in the browser |
+| `src/art.ts`, `src/card-art.ts` | All pictures as SVG, those on the cards in a file of their own |
+| `src/sound.ts` | All sounds, made in the browser |
 | `src/chronicle.ts` | What stays from campaign to campaign, checking saved data, and the code for taking it along |
 | `src/lang/`, `src/i18n.ts` | All texts, one file per language, and the choice of language |
 | `src/store.ts` | What the browser remembers |

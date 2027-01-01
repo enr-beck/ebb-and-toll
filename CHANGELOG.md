@@ -2,6 +2,17 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.2] - 2027-01-01 14:26 UTC - Pictures for the Dyke Warden
+
+### Added
+
+- **Every card of the first hero has a picture of its own,** and so do Strike and Guard. The other cards follow. ([#3](https://github.com/enr-beck/ebb-and-toll/pull/3))
+
+### Changed
+
+- **Easier to tell apart:** attacks, skills and powers differ in the edge of their picture and in their colour. A gem shows how rare a card is, and rare cards have a golden frame. ([#3](https://github.com/enr-beck/ebb-and-toll/pull/3))
+- **Clearer reflections:** at flood, you can see better who is mirrored in the water. ([#3](https://github.com/enr-beck/ebb-and-toll/pull/3))
+
 ## [0.1.1] - 2027-01-01 14:08 UTC - A living sea
 
 ### Changed

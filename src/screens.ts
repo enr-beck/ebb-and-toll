@@ -1,6 +1,7 @@
 /* Everything the game shows, as HTML made from the campaign. What a click on data-do="…" does is in
    src/game.ts. Texts and numbers are all our own, nothing comes from outside. */
 import { hero as heroFigure, icon, type IconId, sprite } from './art.ts';
+import { CARD_ART } from './card-art.ts';
 import { chronicle, isRunning, isUnlocked, level } from './chronicle.ts';
 import {
   ACHIEVEMENT_IDS,
@@ -8,6 +9,7 @@ import {
   type BrewId,
   type BuildingId,
   BUILDINGS,
+  type CardId,
   CARDS,
   CHAPTERS,
   COMPANIONS,
@@ -151,6 +153,18 @@ interface CardOptions {
   style?: string;
   tip?: string;
 }
+const TYPE_ICONS: Record<(typeof CARDS)[CardId]['type'], IconId> = {
+  attack: 'blade',
+  skill: 'shield',
+  power: 'fire',
+  burden: 'sack',
+};
+function cardPicture(id: CardId) {
+  const drawing = CARD_ART[id];
+  return drawing
+    ? `<svg viewBox="0 0 160 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${drawing}</svg>`
+    : icon(CARDS[id].icon);
+}
 function cardHtml(copy: Offer & { free?: boolean }, options: CardOptions = {}) {
   const card = CARDS[copy.id];
   const cost = rules.costOf(copy);
@@ -158,12 +172,13 @@ function cardHtml(copy: Offer & { free?: boolean }, options: CardOptions = {}) {
   const action = options.do
     ? `type="button" data-do="${options.do}" data-value="${options.value ?? ''}"`
     : '';
-  return `<${tag} class="card ${card.class} ${copy.upgraded ? 'upgraded' : ''} ${options.classes ?? ''}" style="${options.style ?? ''}" data-card="${copy.id}" ${action} ${options.tip ?? tipOf(cardTerms(copy))}>
+  return `<${tag} class="card ${card.class} ${card.type} rare-${card.rarity} ${copy.upgraded ? 'upgraded' : ''} ${options.classes ?? ''}" style="${options.style ?? ''}" data-card="${copy.id}" ${action} ${options.tip ?? tipOf(cardTerms(copy))}>
     ${card.cost >= 0 ? `<span class="cost ${cost < card.cost ? 'cheaper' : ''}">${cost}</span>` : ''}
     <span class="card-name">${escape(texts.cards[copy.id].name)}${copy.upgraded ? '+' : ''}</span>
-    <span class="card-art">${icon(card.icon)}</span>
+    <span class="card-art">${cardPicture(copy.id)}</span>
+    <i class="gem"></i>
     <span class="card-text"><span>${cardText(copy, options.live ?? false)}</span></span>
-    <span class="card-type rarity-${card.rarity}"><i></i>${texts.card[card.type]}</span></${tag}>`;
+    <span class="card-type ">${icon(TYPE_ICONS[card.type])}${texts.card[card.type]}</span></${tag}>`;
 }
 
 /* ---------- Relics, brews and status ---------- */

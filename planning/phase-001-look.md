@@ -17,11 +17,13 @@ Out of scope: phones. They only have to stay usable.
 - **One pull request per part**, in the order above, because most of the playing time is spent in fights.
 - **The tide is one number in CSS:** `--tide` on the stage goes from 0 to 1. The stage is drawn again after every move, and this way the figures still sink in smoothly.
 - **Moving layers are elements of their own** that are only shifted, so that the browser does not have to paint the landscape again and again.
+- **Cards tell their type twice:** by the lower edge of the picture (a point for attacks, a bowl for skills, a flat base for powers) and by a coloured icon. A gem shows the rarity, and rare cards have a golden frame.
 
 ## Work packages
 
 - [x] Fight and tides
-- [ ] Cards
+- [x] Cards of the warden, strike and guard
+- [ ] Cards of the other heroes and the neutral ones
 - [ ] Map of the chapter
 - [ ] Places
 
@@ -29,6 +31,7 @@ Out of scope: phones. They only have to stay usable.
 
 - 2027-01-01: Phase created, order agreed with Enrico.
 - 2027-01-01: Fight and tides drawn and checked in all five chapters on the PC. All checks pass.
+- 2027-01-01: Pull request 2 merged. 29 cards drawn in `src/card-art.ts`, all others keep their icon until they get a picture. All checks pass.
 
 ## Open items
 
