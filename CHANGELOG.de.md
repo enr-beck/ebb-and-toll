@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.33] - 2027-01-01 23:56 UTC - Mehr zum wahren Kern
+
+### Neu
+
+- Jeder wahre Kern hat hinter „Mehr dazu“ einen längeren Text mit Quellen
+- Die Chronik zeigt die großen Sturmfluten von 1362 bis 1962 auf einer Zeitleiste, die sich mit dem füllt, was dir begegnet
+
 ## [0.1.32] - 2027-01-01 23:43 UTC - Alte Bilder, neu gezeichnet
 
 ### Neu

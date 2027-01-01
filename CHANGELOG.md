@@ -2,6 +2,13 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.33] - 2027-01-01 23:56 UTC - More behind the truth
+
+### Added
+
+- Every grain of truth has a longer text with its sources behind “Read more” ([#40](https://github.com/enr-beck/ebb-and-toll/pull/40))
+- The chronicle shows the great storm floods from 1362 to 1962 on a timeline that fills with what you come across ([#40](https://github.com/enr-beck/ebb-and-toll/pull/40))
+
 ## [0.1.32] - 2027-01-01 23:43 UTC - Old pictures, drawn anew
 
 ### Added

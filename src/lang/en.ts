@@ -145,7 +145,13 @@ const en: Texts = {
       'The frame shows how rare a card is, the colour around the cost its class. Press and hold a card to read both.',
     calling: 'In a fight, tap the button above your hero. It costs no energy.',
   },
-  truth: { title: 'Grain of truth', history: 'History', legend: 'Legend' },
+  truth: {
+    title: 'Grain of truth',
+    history: 'History',
+    legend: 'Legend',
+    more: 'Read more',
+    sources: 'Sources',
+  },
   understood: 'Got it',
   places: {
     fight: { name: 'Fight', text: 'Thalers, driftwood and a card.' },
@@ -362,6 +368,8 @@ const en: Texts = {
     truths: (n, all) => `Grain of truth, ${n} of ${all}`,
     truthsIntro:
       'Much in the game was real, or people have been telling it for a long time. What you come across is collected here.',
+    floods: 'The great storm floods',
+    unfoundFlood: 'Not discovered yet',
     truthsLeft: (n) => `${n} more to discover.`,
     heroes: 'Classes',
     hero: (wins, storm) => `${wins} ${wins === 1 ? 'win' : 'wins'}, storm level ${storm} open`,
@@ -1471,74 +1479,114 @@ const en: Texts = {
     flood1362: {
       name: 'The Flood of 1362',
       text: 'The Grote Mandränke, the great drowning, is said to have struck the North Sea coast around 16 January 1362. Large parts of North Frisia were lost, Rungholt among them. Nobody knows how many people died: the high numbers come from much later chronicles.',
+      more: 'Even the year is disputed. There are no reports from North Frisia from that time, and later chroniclers also named 1300, 1338 or 1354. Only the day mostly stayed the same: that of Saint Marcellus. That is why it is also called St Marcellus’ flood.\nThe land had been weakened before. Draining it and digging peat had made it sink, older floods had deepened the tidal channels, and after the plague of 1350 there were too few people for the dykes. The first halligen formed from what was left of the land.',
     },
     rungholt: {
       name: 'Rungholt',
       text: 'Rungholt really existed. In the mudflats near Hallig Südfall, researchers found terps, a dyke with a harbour and goods from far away, even pottery from Spain. In 2023 they discovered the foundations of a large church there, about 40 by 15 metres.',
+      more: 'Two documents in Hamburg bear the name: a will from 1345 and an agreement with Hamburg merchants from 1 May 1361, only months before the flood. Rungholt was no golden city. It lived on cattle, farming, salt and trade, and researchers now estimate 1,000 to 1,300 people.\nThey search at low tide, with instruments that look into the ground and with drill cores. By 2024 they had counted 64 terps. Time is short, because the currents wear the traces away.',
     },
     terps: {
       name: 'Terps',
       text: 'Terps are mounds that people have raised. On the halligen, the houses still stand on them today. When the land floods, only the terps rise out of the water, and that happens many times every year.',
+      more: 'Germany still has ten halligen, and only about 230 people live there. Hooge has ten terps, while on Oland all the houses stand on a single one.\nThe flood of 1962 changed life on them. Afterwards the terps were reinforced, and new houses were given a shelter that is meant to stand even if the waves break the walls. Today the terps rise with the sea: on Hooge they are being raised one after another.',
     },
     freshWater: {
       name: 'Fresh Water on a Hallig',
       text: 'Fresh water was precious on the halligen. People collected rain: for the cattle in a pond on the terp, the Fething, and in a cistern, the Sod. Hallig Hooge has only had drinking water from the mainland since 1968.',
+      more: 'The Fething was three to four metres deep and collected whatever came from the sky and the roofs. The Sod was a pit shaped like a bottle, lined with turf or bricks. A wooden lid kept the salt water out.\nAgainst a severe flood the lid was no help. In 1825 the sea ran into the ponds and wells on Hooge, and many animals that had survived the flood died afterwards for lack of fresh water.',
     },
     spadeLaw: {
       name: 'The Law of the Spade',
       text: '“Who will not dyke must depart” was the law for a long time. Those who could no longer maintain their stretch of the dyke stuck a spade into it. Whoever pulled it out got the land, and with it the duty to keep up the dyke.',
+      more: 'Nobody could give up from one day to the next. Around Bremen, the court summoned a defaulter nine times before the spade stood in the dyke. As late as 1754 a great spade court was held there. Only in the 19th century did everybody pay into a common fund, instead of each mending a stretch of their own.\nThe dyke inspection has remained: every autumn people walk along the dyke, and all faults have to be mended before the winter storms.',
     },
     saltPeat: {
       name: 'Salt from Peat',
       text: 'The witch is made up, the salt is not: in the Middle Ages, people in North Frisia won it from peat. To do so they dug away the land, which came to lie lower and lower. Researchers see this as one reason why the flood of 1362 took so much of it.',
+      more: 'The sea had flooded old bogs, and the peat soaked up its salt. People dug it out and burned it. The salt stayed behind in the ash.\nResearchers found the traces of this mostly around the northern halligen. Near Rungholt, people rather dug the peat away to reach the fertile soil beneath. The result was the same: in the end the land lay hardly higher than high tide and depended on its dykes.',
     },
     bogBodies: {
       name: 'Bog Bodies',
       text: 'There is no oxygen in a bog, and its acids tan the skin. That is why the dead are sometimes preserved there for more than two thousand years. The “Windeby Girl” from Schleswig-Holstein lived about 1,900 years ago and, as it later turned out, was male.',
+      more: 'More than 700 bog bodies are known from Europe, most of them from the Netherlands, northern Germany and Denmark. Some were strangled or stabbed, as a punishment, as a sacrifice or in a murder. Others were probably just buried there.\nPeat cutters found the body of Windeby in 1952. For a long time it was taken for an executed adulteress. Today we know that it was a boy of about 14 who had often gone hungry. He probably died of a severe infection of the jaw.',
     },
     strand: {
       name: 'The Island of Strand',
       text: 'The wolf is made up, but the island of Strand was real. In the night to 12 October 1634, the Burchardi flood tore it apart, and more than 6,000 people drowned there alone. Nordstrand and Pellworm are what is left of it.',
+      more: 'The engineer Jan Leeghwater lived through that night and wrote it down. With his son he fled across the dyke to a manor on higher ground, where 38 people sought shelter. In the morning the huts all around were gone, with everyone who had been inside.\nOn Strand the dykes broke in 44 places. The land lay so low that the water no longer drained away. Those who could not rebuild their dyke lost their soil, and the duke gave it to investors from the Netherlands. The first new polder was made in 1654.',
     },
     whaling: {
       name: 'Whaling',
       text: 'Many men from the North Frisian islands once went whaling. Matthias Petersen from Föhr is said to have caught 373 whales in the 17th century. With the bones that the ships brought home, people on the islands built fences and archways.',
+      more: 'Matthias Petersen went to sea at about twelve and commanded a ship of his own at about twenty. On his last voyage in 1702, French privateers seized it. Freedom cost 8,000 Reichsthalers. In the same year two of his sons died in a fight with a French privateer.\nHis gravestone stands in Süderende on Föhr. It tells his life in Latin, and its coat of arms shows Fortune and a whale. In the church hang two chandeliers that he donated with his brother.',
     },
     bells: {
       name: 'The Bells beneath the Sea',
       text: 'When the sea is calm, they say, you can hear the bells of Rungholt. Every seven years, on St John’s night, the city is even said to rise unharmed. The towers with the golden weathercocks come from Theodor Storm’s “Eine Halligfahrt”, and there, too, the boatman has never heard the bells.',
+      more: 'Sunken places whose bells still ring appear in other legends too, such as Vineta in the Baltic Sea.\nWhat is certain is that Rungholt had churches. The largest lay on a terp in the middle, was about as long as the church of Breklum on the mainland and probably had a tower. It was found by instruments, not by ear: all that is left are traces in the ground.',
     },
     sow: {
       name: 'The Sow in the Sickbed',
       text: 'Drunken farmers in Rungholt, the legend says, put a sow to bed and tried to force a priest to give her the last rites. As a punishment, the sea swallowed the city. It was only written down some three hundred years after the flood.',
+      more: 'The priest, the story goes on, fled to the church and prayed. That night a dream warned him, and he left the island just in time.\nAnton Heimreich wrote the story down in the 17th century, when the flood of 1634 was still fresh in everyone’s mind. It was probably not new: in the Middle Ages, the monk Caesarius of Heisterbach had already told almost the same, but about a much older flood.',
     },
     blankeHans: {
       name: 'Blanke Hans',
       text: 'This is what people on the coast call the stormy North Sea. A dyke reeve is said to have shouted “Defy us now, blanke Hans” at it when his new dyke was finished. Soon after, the dyke broke in the flood of 1634. Liliencron’s ballad about Rungholt made the name famous.',
+      more: 'Nobody knows exactly where the name comes from. “Blank” may mean the white of the spray, or “naked”, and almost everybody used to be called Hans.\nThe boasting dyke reeve is said to have come from Risum. Anton Heimreich wrote the story down in his “Nordfriesische Chronik” of 1666, more than thirty years after the flood. Whether the words were ever spoken can no longer be checked.',
     },
     whiteHorse: {
       name: 'The Rider on the White Horse',
       text: 'This is a novella by Theodor Storm from 1888. In it, the dyke reeve Hauke Haien rides into the flood after a dyke has broken, and has haunted the dyke ever since. Storm took up a legend that he had read in his youth.',
+      more: 'It was Storm’s last novella. Hauke Haien, the son of a small farmer, would rather calculate than talk, and builds a new dyke to his own plans. The village believes that he is in league with the devil, and that his white horse is a skeleton come back to life.\nThere was a real model too: Hans Momsen, who taught himself mathematics and became a land surveyor and dyke bailiff. The legend that Storm had read as a boy, by the way, he never found again.',
     },
     gonger: {
       name: 'The Gonger',
       text: 'On Sylt and Amrum people used to say: whoever dies at sea comes home at night in the clothes they died in. They put out the light and leave a trail of salt water, until the family remembers them. Karl Müllenhoff included the gonger in his collection of legends in 1845.',
+      more: 'The drowned are not the only ones who find no rest. Those who had been murdered without guilt, who had blasphemed or cursed themselves, or who had secretly moved boundary stones became gongers too.\nThe drowned, however, mean no harm. They come to report their death, and lie down at night on the blanket of someone asleep. The name is related to the German word “Wiedergänger”, one who walks again.',
     },
     nisPuk: {
       name: 'Nis Puk',
       text: 'The house goblin with the red cap is known in North Frisia and southern Denmark. He lives in the house or the barn and expects porridge with butter. In one legend he thinks the butter is missing and kills the cow in a rage.',
+      more: 'The butter was only at the very bottom of the bowl. When Nis Puk finds it, he is sorry. He takes the dead cow on his back, carries it to another farm where one just like it stands, and swaps the two.\nHe sweeps, threshes and feeds the cattle, and he likes to steal the hay for it from the neighbours. There is hardly a way to get rid of him: when the family moves house, he is already sitting in the broom on the last wagon.',
     },
     ekke: {
       name: 'Ekke Nekkepenn',
       text: 'Ekke Nekkepenn is a merman from the legends of Sylt. He wants to marry Inge from Rantum, and she only goes free if she finds out his name. Christian Peter Hansen made him known in 1858, and probably invented part of him.',
+      more: 'Inge hears the name because Ekke Nekkepenn sings it himself for joy, inside a hill near Hörnum. It is no accident that this recalls Rumpelstiltskin: Hansen combined that tale with a legend about a merman.\nEkke has his wife Rahn grind salt at the bottom of the sea. This makes a whirlpool that drags ships into the deep. Theodor Storm knew the name too, and gave it to a man of fire in “The Rain Maiden”.',
     },
     klabautermann: {
       name: 'The Klabautermann',
       text: 'Sailors told of a little ship’s spirit who stops leaks and pumps water out of the hold. Still, nobody wanted to see him: he only shows himself when the ship is lost.',
+      more: 'This is how people explained where he came from: if a child that had died unbaptised was buried under a tree, its soul passed into the wood. When a ship was built from it, the soul sailed along as a Klabautermann.\nHis name probably comes from caulking, the sealing of the planks. Heinrich Heine heard of him on the island of Norderney. One captain, people said there, kept a place free for him in his cabin and offered him the best food.',
     },
     willOTheWisp: {
       name: 'Will-o’-the-Wisps',
       text: 'People took lights over the bog for the souls of the dead, or for goblins that lure wanderers to their doom. Today they are mostly thought to be marsh gas that rises in bubbles and catches fire.',
+      more: 'How the gas catches fire was a riddle for a long time. In 2025, researchers around Richard Zare of Stanford University filmed tiny flashes between gas bubbles rising in water. They make the methane glow with a cool, blue and violet light, without any spark from outside.\nSome will-o’-the-wisps may also just have been a glow-worm or a shining mushroom.',
+    },
+  },
+  floods: {
+    1362: {
+      name: 'The first Grote Mandränke',
+      text: 'It is said to have taken Rungholt and large parts of North Frisia.',
+    },
+    1634: {
+      name: 'The Burchardi flood',
+      text: 'It tore the island of Strand apart. Nordstrand and Pellworm were left.',
+    },
+    1717: {
+      name: 'The Christmas flood',
+      text: 'In the night to 25 December, dykes broke from the Netherlands to Denmark. Around 13,000 people drowned.',
+    },
+    1825: {
+      name: 'The Hallig flood',
+      text: '74 people drowned on the halligen. Of 339 houses, only 27 could still be lived in.',
+    },
+    1962: {
+      name: 'The flood of Hamburg',
+      text: '315 people died in Hamburg. On the halligen, shelters were built afterwards.',
     },
   },
   /* Below the pictures drawn after old originals */

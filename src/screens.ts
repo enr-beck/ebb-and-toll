@@ -15,6 +15,7 @@ import {
   CARDS,
   COMPANIONS,
   ENEMIES,
+  FLOODS,
   type EndingId,
   HEROES,
   type HeroId,
@@ -33,6 +34,7 @@ import {
   type StatusId,
   type TruthId,
   type TruthPlace,
+  SOURCES,
   TRUTHS,
 } from './content.ts';
 import { texts } from './i18n.ts';
@@ -258,6 +260,16 @@ function originalHtml(id: TruthId | IsleId) {
 }
 const truthSign = (kind: 'history' | 'legend') =>
   kind === 'history' ? token('book', 'help') : token('ghost', 'lasting');
+/* The longer text, closed until somebody wants it. Halligen have none. */
+function moreHtml(id: TruthId | IsleId) {
+  if (isIsle(id)) return '';
+  const { more, sources } = texts.truth;
+  const links = SOURCES[id].map(
+    (url) =>
+      `<a href="${url}" target="_blank" rel="noopener">${new URL(url).hostname.replace('www.', '')}</a>`,
+  );
+  return `<details class="more"><summary>${more}</summary>${each(texts.truths[id].more.split('\n'), (part) => `<p>${escape(part)}</p>`)}<p class="sources">${sources}: ${links.join(', ')}</p></details>`;
+}
 const truthButtons = (ids: readonly (TruthId | IsleId)[]) =>
   ids.length
     ? `<div class="truths">${each(ids, (id) =>
@@ -287,7 +299,7 @@ function truthHtml() {
   return sheet(
     name,
     text,
-    `<div class="row left">${mainButton('close', texts.common.close)}</div>`,
+    `${moreHtml(ui.truth)}<div class="row left">${mainButton('close', texts.common.close)}</div>`,
     '',
     `<p class="truth-kind">${truthSign(kind)} ${texts.truth.title}: <b>${texts.truth[kind]}</b></p>${originalHtml(ui.truth)}`,
   );
@@ -1044,9 +1056,15 @@ function chronicleHtml() {
     truthIds.filter((id) => truths.includes(id)),
     (id) => {
       const { name, text, kind } = truthOf(id);
-      return `<div class="signed">${originalHtml(id)}${truthSign(kind)}<span><b>${escape(name)}</b><small>${texts.truth[kind]}</small>${escape(text)}</span></div>`;
+      return `<div class="signed">${originalHtml(id)}${truthSign(kind)}<span><b>${escape(name)}</b><small>${texts.truth[kind]}</small>${escape(text)}${moreHtml(id)}</span></div>`;
     },
   );
+  const floodEntries = each(FLOODS, ({ year, by }) => {
+    const { name, text } = texts.floods[year];
+    return by.some((id: TruthId) => truths.includes(id))
+      ? `<li><b>${year}</b><span><b>${escape(name)}</b>${escape(text)}</span></li>`
+      : `<li class="missing"><b>${year}</b><span>${t.unfoundFlood}</span></li>`;
+  });
   const heroEntries = each(keysOf(HEROES), (id) =>
     entry(isUnlocked(id), texts.heroes[id].name, t.hero(wins[id], storms[id]), portrait(id)),
   );
@@ -1065,6 +1083,7 @@ function chronicleHtml() {
     <div class="progress"><i style="width:${progress}%"></i></div>
     <h3>${t.endings}</h3><div class="entries told">${endingEntries}</div><h3>${t.isles(isles.length, isleIds.length)}</h3><div class="entries told">${isleEntries}</div>
     <h3>${t.truths(truths.length, truthIds.length)}</h3><p>${t.truthsIntro}${missing ? ` ${t.truthsLeft(missing)}` : ''}</p>${truthEntries && `<div class="entries truths-found">${truthEntries}</div>`}
+    <h3>${t.floods}</h3><ol class="timeline">${floodEntries}</ol>
     <h3>${t.heroes}</h3><div class="entries medals">${heroEntries}</div>
     <h3>${t.achievements(achievements.length, ACHIEVEMENT_IDS.length)}</h3><div class="entries medals">${achievementEntries}</div>
     <div class="row left">${mainButton('close', texts.common.close)}</div>`,
