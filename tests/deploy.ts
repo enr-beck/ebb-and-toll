@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
-import { ADDRESS } from '../src/address.ts';
+import { SERVER } from '../src/address.ts';
 
 const script = (name: string) => path.join(import.meta.dirname, '../deploy', name);
 const work = mkdtempSync(path.join(tmpdir(), 'game-deploy-'));
@@ -38,7 +38,7 @@ async function checkCaddy(caddy: string) {
     env: { ...env, PRINT: 'site' },
     encoding: 'utf8',
   });
-  const host = new URL(ADDRESS).host;
+  const host = new URL(SERVER).host;
   assert.ok(site.startsWith(`${host} {`), 'server and game agree on the address');
   const file = path.join(work, 'Caddyfile');
   const local = site.replace(host, `http://localhost:${PORT}`);
