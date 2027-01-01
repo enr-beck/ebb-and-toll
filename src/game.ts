@@ -333,10 +333,17 @@ function checkPlayable(card: rules.CardCopy) {
 }
 function playCard(index: number): Result {
   const card = fight.hand[index];
-  if (!canAct() || !card || !checkPlayable(card)) return 'drawn';
+  if (!canAct() || !card) return 'drawn';
+  if (!(isTap && ui.selected !== index) && !checkPlayable(card)) return 'drawn';
   const { marked } = ui;
-  if (CARDS[card.id].aimed && marked !== null) return move(() => rules.play(index, marked));
-  if (CARDS[card.id].aimed && rules.living().length > 1) {
+  const { aimed } = CARDS[card.id];
+  /* Cards overlap on phones, so the first tap shows the whole card and only the second plays it */
+  if (isTap && ui.selected !== index) {
+    ui.selected = index;
+    return;
+  }
+  if (aimed && marked !== null) return move(() => rules.play(index, marked));
+  if (aimed && rules.living().length > 1) {
     ui.selected = ui.selected === index ? null : index;
     return;
   }
@@ -365,6 +372,8 @@ interface Drag {
 let drag: Drag | null = null;
 /* The browser also reports a click when the card is let go. */
 let ignoreClick = false;
+/* Whether the last press came from a finger, which cannot hover */
+let isTap = false;
 
 const isOver = (element: Element, { clientX: x, clientY: y }: PointerEvent) => {
   const { left, right, top, bottom } = element.getBoundingClientRect();
@@ -413,6 +422,7 @@ function dragCard(e: PointerEvent) {
   const { clientX: x, clientY: y } = e;
   if (!drag.home) {
     if (Math.hypot(x - drag.from[0], y - drag.from[1]) < CLICK_REACH) return;
+    endHold();
     drag.home = liftCard(drag);
     if (!drag.home) {
       drag = null;
@@ -640,7 +650,11 @@ const ACTIONS: Record<string, (value: string) => Result> = {
   target: (value) => {
     const { selected } = ui;
     const key = Number(value);
-    if (selected !== null) return move(() => rules.play(selected, key));
+    if (selected !== null) {
+      const card = fight.hand[selected];
+      if (!card || !checkPlayable(card)) return 'drawn';
+      return move(() => rules.play(selected, key));
+    }
     if (!canAct()) return 'drawn';
     ui.marked = ui.marked === key ? null : key;
     return 'keepScroll';
@@ -705,14 +719,26 @@ function pressDigit(index: number) {
 
 /* Next to what it explains, where there is room */
 function showTip({ target }: Event) {
-  if (drag?.home) return;
+  /* A tap on a button does something, so its tooltip only comes when it is held */
+  if (drag?.home || (isTap && target instanceof Element && target.closest('[data-do]'))) return;
+  showTipAt(target);
+}
+function showTipAt(target: EventTarget | null) {
   const element = target instanceof Element ? target.closest<HTMLElement>('[data-tip]') : null;
   const box = $('tip');
   box.hidden = !element?.dataset.tip;
   if (!element?.dataset.tip) return;
   box.innerHTML = element.dataset.tip;
-  const { left, right, top } = element.getBoundingClientRect();
+  const { left, right, top, bottom } = element.getBoundingClientRect();
   const { offsetWidth: width, offsetHeight: height } = box;
+  /* Above or below the finger, which would cover it */
+  if (isTap) {
+    const middle = (left + right - width) / 2;
+    box.style.left = `${Math.max(8, Math.min(innerWidth - width - 8, middle))}px`;
+    const above = top - height - 10;
+    box.style.top = `${above >= 8 ? above : Math.min(innerHeight - height - 8, bottom + 10)}px`;
+    return;
+  }
   let x = right + 10;
   if (x + width > innerWidth - 8) x = left - width - 10;
   if (x < 8) x = Math.min(innerWidth - width - 8, Math.max(8, left));
@@ -720,12 +746,34 @@ function showTip({ target }: Event) {
   box.style.top = `${Math.max(8, Math.min(innerHeight - height - 8, top))}px`;
 }
 
+/* Holding something shows the tooltip that a mouse shows when it hovers */
+const HOLD_TIME = 420;
+let hold = 0;
+function startHold({ target, pointerType }: PointerEvent) {
+  clearTimeout(hold);
+  isTap = pointerType === 'touch';
+  if (!isTap) return;
+  $('tip').hidden = true;
+  hold = window.setTimeout(() => {
+    if (drag?.home || !(target instanceof Element) || !target.closest('[data-tip]')) return;
+    drag = null;
+    ignoreClick = true;
+    showTipAt(target);
+  }, HOLD_TIME);
+}
+function endHold() {
+  clearTimeout(hold);
+}
+
 /* goHome draws the start screen, which src/main.ts knows. */
 export function prepareGame(goHome: () => void) {
   onHome = goHome;
   loadAll();
   $('water').innerHTML = water();
+  document.addEventListener('pointerdown', startHold);
   document.addEventListener('pointerdown', pressCard);
+  document.addEventListener('pointerup', endHold);
+  document.addEventListener('pointercancel', endHold);
   document.addEventListener('pointermove', dragCard);
   document.addEventListener('pointerup', dropCard);
   document.addEventListener('pointercancel', () => {
@@ -745,6 +793,10 @@ export function prepareGame(goHome: () => void) {
     if (drag?.home) {
       e.preventDefault();
       dropCard();
+      return;
+    }
+    if (isTap && e.target instanceof Element && e.target.closest('[data-tip]')) {
+      e.preventDefault();
       return;
     }
     if (!isChoosing() || !canAct()) return;

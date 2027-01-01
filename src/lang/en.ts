@@ -130,6 +130,21 @@ const en: Texts = {
     call: 'Your companion helps when you call: click the glowing button above your hero. It costs no energy. Afterwards they rest for a few turns, so feel free to call early.',
     terp: 'You come here after every chapter. Each building is paid for with driftwood. What you do not spend, you keep for the next time.',
   },
+  touch: {
+    drink: 'Tap to drink.',
+    readyTip: { name: 'Ready', text: 'Tap to call. Costs no energy.' },
+    playing:
+      'Cards cost energy. Tap a card to read it, then an enemy or the card again. You can also drag it onto an enemy or into the field.',
+    relic:
+      'A relic works by itself until the campaign ends. Your relics are at the top. Tap one to read what it does. For cards, brews and enemies, press and hold.',
+    call: 'Your companion helps when you call: tap the glowing button above your hero. It costs no energy. Afterwards they rest for a few turns, so feel free to call early.',
+    changeCompanion: 'tap to switch',
+    addCompanion: 'tap to take along',
+    upgradeHint: 'You see the cards as they will be. Press and hold one to read how it is now.',
+    cardsIntro:
+      'The frame shows how rare a card is, the colour around the cost its class. Press and hold a card to read both.',
+    calling: 'In a fight, tap the button above your hero. It costs no energy.',
+  },
   understood: 'Got it',
   places: {
     fight: { name: 'Fight', text: 'Thalers, driftwood and a card.' },

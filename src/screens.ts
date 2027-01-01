@@ -187,10 +187,14 @@ export function currentLesson(): LessonId | null {
   };
   return keysOf(isDue).find((id) => isDue[id] && !chronicle.lessons.includes(id)) ?? null;
 }
+/* Without a mouse there is nothing to hover or to click with */
+const isTouch = () => matchMedia('(hover: none)').matches;
+const lessonText = (id: LessonId) =>
+  isTouch() && (id === 'relic' || id === 'call') ? texts.touch[id] : texts.lessons[id];
 const lessonHtml = (...ids: LessonId[]) => {
   const id = currentLesson();
   return id && ids.includes(id)
-    ? `<div class="lesson" role="note">${icon('lantern')}<p>${escape(texts.lessons[id])}</p>${mainButton('learn', texts.understood, id)}</div>`
+    ? `<div class="lesson" role="note">${icon('lantern')}<p>${escape(lessonText(id))}</p>${mainButton('learn', texts.understood, id)}</div>`
     : '';
 };
 
@@ -328,7 +332,7 @@ const statusHtml = (status: rules.Status) =>
     if (!value) return '';
     const { name } = texts.status[id];
     const number = value === 1 && WITHOUT_ONE.includes(id) ? '' : ` ${value}`;
-    return `<span class="${rules.HARMFUL.includes(id) ? 'bad' : ''}" ${tipFor(statusTerm(id))}>${statusSign(id)}${name}${number}</span>`;
+    return `<span class="${rules.HARMFUL.includes(id) ? 'bad' : ''}" ${tipFor(statusTerm(id))}>${statusSign(id)}<em>${name}</em>${number}</span>`;
   });
 
 /* ---------- Bar at the top ---------- */
@@ -342,7 +346,7 @@ function barHtml() {
   );
   const brews = each(run.brews, (id, i) => {
     const { name, text } = texts.brews[id];
-    const hint = rules.inFight() ? bar.drink : bar.onlyInFight;
+    const hint = rules.inFight() ? (isTouch() ? texts.touch : bar).drink : bar.onlyInFight;
     return button({
       do: 'drink',
       value: i,
@@ -355,7 +359,7 @@ function barHtml() {
   return `<header><span class="chapter">${run.chapter}. ${at(texts.chapters, run.chapter - 1)}</span>
     ${stat(bar.life, 'heart', `${run.life}/${run.maxLife}`)}${stat(bar.thalers, 'coin', run.thalers)}${stat(bar.wood, 'wood', run.wood)}
     <span class="stat lanterns" ${tipFor(bar.lanterns)}>${lanterns.join('')}</span>
-    ${button({ do: 'open', value: 'deck', classes: 'stat', label: icon('cards') + bar.deck(run.deck.length) })}
+    ${button({ do: 'open', value: 'deck', classes: 'stat', label: `${icon('cards')}<span class="wordy">${bar.deck(run.deck.length)}</span><span class="brief" data-count="${run.deck.length}"></span>` })}
     ${button({ do: 'open', value: 'settings', classes: 'stat', label: icon('menu'), more: `aria-label="${texts.common.menu}"` })}</header>
     <div class="relics">${each(run.relics, relicHtml)}<span class="gap"></span>${brews}</div>`;
 }
@@ -424,10 +428,15 @@ const blockHtml = (block: number) =>
 /* In the water, the figure sinks in, and its reflection shows. */
 const standing = (figure: string) =>
   `<div class="reflection">${figure}</div><div class="ripples"><i></i><i></i></div><div class="body">${figure}</div><div class="foam"></div>`;
+/* Whether a card waits for the enemy that it is meant for */
+function isAiming() {
+  const card = ui.selected === null ? undefined : fight.hand[ui.selected];
+  return !!card && CARDS[card.id].aimed;
+}
 function enemyHtml(enemy: rules.Enemy) {
   const kind = ENEMIES[enemy.id];
   const { name } = texts.enemies[enemy.id];
-  return `<div class="figure ${kind.rank ? 'big' : ''} ${ui.selected !== null ? 'targetable' : ''} ${ui.marked === enemy.key ? 'marked' : ''}" data-key="${enemy.key}" data-do="target" data-value="${enemy.key}">
+  return `<div class="figure ${kind.rank ? 'big' : ''} ${isAiming() ? 'targetable' : ''} ${ui.marked === enemy.key ? 'marked' : ''}" data-key="${enemy.key}" data-do="target" data-value="${enemy.key}">
     ${intentHtml(enemy)}<div class="picture" ${tip(name, enemyTraits(enemy))}>${standing(sprite(kind.sprite, kind.colours))}${blockHtml(enemy.block)}</div>
     ${lifeHtml(enemy.life, enemy.maxLife, enemy.block)}<div class="figure-name">${escape(name)}</div><div class="status">${statusHtml(enemy.status)}</div></div>`;
 }
@@ -452,12 +461,12 @@ function playerHtml() {
     return button({
       do: 'call',
       value: id,
-      label: `${companionPicture(id)}${firstName}<small>${left ? texts.fight.resting(left) : texts.fight.ready}</small>`,
+      label: `${companionPicture(id)}<em>${firstName}</em><small>${left ? texts.fight.resting(left) : texts.fight.ready}</small>`,
       disabled: left > 0,
-      more: tipOf([
+      more: `aria-label="${escape(name)}" ${tipOf([
         { name, text: `${text} ${texts.fight.pause(pause)}` },
-        left ? texts.fight.restingTip(left) : texts.fight.readyTip,
-      ]),
+        left ? texts.fight.restingTip(left) : (isTouch() ? texts.touch : texts.fight).readyTip,
+      ])}`,
     });
   });
   return `<div class="figure hero" data-key="player">${resources && `<div class="resources">${resources}</div>`}<div class="companions">${companions}</div>
@@ -492,7 +501,7 @@ function fightHtml() {
     button({ do: 'open', value: name, classes: 'pile', label: `${label} ${count}` });
   const hint =
     chronicle.hints < hints.length
-      ? `<div class="hint"><span>${at(hints, chronicle.hints)}</span>${mainButton('hint', chronicle.hints < hints.length - 1 ? texts.common.next : texts.understood)}</div>`
+      ? `<div class="hint"><span>${isTouch() && chronicle.hints === 1 ? texts.touch.playing : at(hints, chronicle.hints)}</span>${mainButton('hint', chronicle.hints < hints.length - 1 ? texts.common.next : texts.understood)}</div>`
       : lessonHtml('call');
   return `<div class="battle">
     <div class="tide-bar" ${tipFor(t.tide)}>${icon('wave')}<b>${rules.isFlood() ? texts.card.flood : texts.card.ebb}</b><span class="dots">${'<i></i>'.repeat(Math.max(0, fight.tideLeft))}</span>${rules.canOpenSluice() ? plainButton('sluice', t.sluice) : ''}</div>
@@ -603,7 +612,7 @@ function mapHtml() {
   const along = run.companions.length;
   const room = rules.companionRoom();
   const canChange = run.companionsMet.length > along;
-  const companionsNow = `${t.companionsAlong(along, room)}${canChange ? `, ${along < room ? t.addCompanion : t.changeCompanion}` : ''}.`;
+  const companionsNow = `${t.companionsAlong(along, room)}${canChange ? `, ${(isTouch() ? texts.touch : t)[along < room ? 'addCompanion' : 'changeCompanion']}` : ''}.`;
   const buildings = run.buildings.map(
     (id) => `<span ${tipFor(texts.buildings[id])}>${texts.buildings[id].name}</span>`,
   );
@@ -971,6 +980,9 @@ function rulebookHtml() {
   const places = each(PLACES, (kind) =>
     entry(texts.places[kind], token(kind, kind === 'monster' ? 'harm' : 'plain')),
   );
+  const companionRules = t.companionRules.map((rule, i) =>
+    isTouch() && i === 1 ? { ...rule, text: texts.touch.calling } : rule,
+  );
   const fightSigns = [
     token('cards'),
     token('stack'),
@@ -991,8 +1003,8 @@ function rulebookHtml() {
   return wideSheet(
     `<div class="between top"><h2>${t.title}</h2>${close}</div><p class="prose">${t.goal}</p>
     ${section(t.fight, list([...t.turn, terms.block, t.tide, t.brews], fightSigns))}
-    ${section(t.cards, rarities + classes + entry(t.forAll, swatch('cost-only')) + types + list([terms.fades, t.upgraded], [token('fades'), token('upgrade', 'help')]), t.cardsIntro)}
-    ${section(t.companions, list(t.companionRules, [companionPicture('nisPuk'), token('hand', 'lasting'), token('moon')]))}
+    ${section(t.cards, rarities + classes + entry(t.forAll, swatch('cost-only')) + types + list([terms.fades, t.upgraded], [token('fades'), token('upgrade', 'help')]), (isTouch() ? texts.touch : t).cardsIntro)}
+    ${section(t.companions, list(companionRules, [companionPicture('nisPuk'), token('hand', 'lasting'), token('moon')]))}
     ${section(t.places, places + entry(t.terp, token('house', 'help')))}
     ${section(t.supplies, list([bar.life, bar.lanterns, bar.thalers, bar.wood, t.relics, terms.loot, terms.chime], supplySigns))}
     ${section(
@@ -1057,7 +1069,7 @@ function deckTaskHtml({
       tip: isUpgrade ? `<div><b>${texts.card.now}</b> ${before}</div>` : undefined,
     });
   });
-  return `<div class="center"><h2>${count > 1 ? t.left(t[kind], count) : t[kind]}</h2>${isUpgrade ? `<p>${t.upgradeHint}</p>` : ''}
+  return `<div class="center"><h2>${count > 1 ? t.left(t[kind], count) : t[kind]}</h2>${isUpgrade ? `<p>${(isTouch() ? texts.touch : t).upgradeHint}</p>` : ''}
     <div class="deck ${deckSize(list)}">${cards || `<p>${t.none}</p>`}</div>${required && cards ? '' : plainButton('skip', texts.common.skip)}</div>`;
 }
 function taskHtml(task: Task) {

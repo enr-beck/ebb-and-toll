@@ -170,6 +170,23 @@ const de = {
     call: 'Dein Gefährte hilft, wenn du ihn rufst: Klicke auf den leuchtenden Knopf über deiner Figur. Das kostet keine Energie. Danach braucht er ein paar Runden Pause, also ruf ihn ruhig früh.',
     terp: 'Nach jedem Kapitel kommst du hierher. Jedes Gebäude bezahlst du mit Treibholz. Was du nicht ausgibst, behältst du für das nächste Mal.',
   } satisfies Record<LessonId, string>,
+  /* Instead of the texts of the same name where a finger takes the place of the mouse */
+  touch: {
+    drink: 'Antippen zum Trinken.',
+    readyTip: { name: 'Bereit', text: 'Antippen zum Rufen. Kostet keine Energie.' },
+    playing:
+      'Karten kosten Energie. Tippe eine Karte an, um sie zu lesen, und dann einen Gegner oder noch einmal die Karte. Du kannst sie auch auf einen Gegner oder ins Feld ziehen.',
+    relic:
+      'Ein Relikt wirkt von selbst, bis die Kampagne endet. Deine Relikte liegen oben. Tippe eines an, um zu lesen, was es tut. Karten, Tränke und Gegner hältst du dafür gedrückt.',
+    call: 'Dein Gefährte hilft, wenn du ihn rufst: Tippe auf den leuchtenden Knopf über deiner Figur. Das kostet keine Energie. Danach braucht er ein paar Runden Pause, also ruf ihn ruhig früh.',
+    changeCompanion: 'zum Wechseln antippen',
+    addCompanion: 'zum Mitnehmen antippen',
+    upgradeHint:
+      'Du siehst die Karten so, wie sie danach sind. Halte eine gedrückt, um den jetzigen Stand zu lesen.',
+    cardsIntro:
+      'Der Rahmen zeigt, wie selten eine Karte ist, die Farbe um die Kosten ihre Klasse. Halte eine Karte gedrückt, um beides zu lesen.',
+    calling: 'Im Kampf tippst du auf den Knopf über deiner Figur. Das kostet keine Energie.',
+  },
   understood: 'Verstanden',
   places: {
     fight: { name: 'Kampf', text: 'Taler, Treibholz und eine Karte.' },

@@ -5,6 +5,8 @@ import * as rules from '../../src/rules.ts';
 import { expectToFit, KEY, watchErrors } from './helpers.ts';
 
 const { de, en } = LANGUAGES;
+/* On a phone, some texts speak of tapping instead of clicking */
+const isPhone = () => test.info().project.name === 'phone';
 const action = (page: Page, name: string) => page.locator(`[data-do="${name}"]:not([disabled])`);
 
 test.beforeEach(({ page }) => {
@@ -247,7 +249,7 @@ test('a hidden hallig is a detour that stays in the chronicle', async ({ page })
 });
 
 test('a large window shows everything larger, but still without scrolling', async ({ page }) => {
-  test.skip(test.info().project.name === 'phone', 'Only for large windows');
+  test.skip(isPhone(), 'Only for large windows');
   await page.addInitScript(
     (key) => localStorage.setItem(key, '{"hints":99,"lessons":["terp"]}'),
     KEY + 'chronicle',
@@ -281,6 +283,10 @@ test('a large window shows everything larger, but still without scrolling', asyn
     }
     /* The hand leaves the button free, and a dragged card stays under the mouse */
     const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
+    /* Waits until the cards have flown in, then reads where they lie without the mouse */
+    await page.locator('.hand .card').last().hover();
+    await page.mouse.move(900, 300);
+    await page.waitForTimeout(250);
     const last = await box('.hand .card:last-child');
     expect(last.x + last.width).toBeLessThan((await box('.turn .btn')).x + 20);
     await page.mouse.move(last.x + last.width / 2, last.y + 90);
@@ -291,6 +297,50 @@ test('a large window shows everything larger, but still without scrolling', asyn
     expect(Math.abs(dragged.x + dragged.width / 2 - 1300)).toBeLessThan(4);
     await page.mouse.up();
   }
+});
+
+test('on a phone, the first tap shows a card and the second plays it', async ({ page }) => {
+  test.skip(!isPhone(), 'Only with a finger');
+  await openFight(page, 'strike', 'guard', 'strike');
+  const cards = page.locator('.hand .card');
+  const tap = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .tap({ position: { x: 14, y: 30 } });
+
+  await tap('.hand [data-card="guard"]');
+  await expect(page.locator('.hand .selected')).toHaveAttribute('data-card', 'guard');
+  await expect(page.locator('.targetable')).toHaveCount(0);
+  await tap('.hand .selected');
+  await expect(cards).toHaveCount(2);
+  await expect(page.locator('.hero .block-badge')).toBeVisible();
+
+  await tap('.hand [data-card="strike"]');
+  await expect(page.locator('.targetable')).toHaveCount(2);
+  await page.locator('.enemies .figure').nth(1).tap();
+  await expect(cards).toHaveCount(1);
+  await expect(page.locator('.enemies .life').nth(1)).not.toHaveText('30 / 30');
+
+  /* Holding a card only explains it */
+  const box = (await cards.first().boundingBox())!;
+  const session = await page.context().newCDPSession(page);
+  const touchPoints = [{ x: box.x + 20, y: box.y + 40 }];
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+  await expect(page.locator('#tip')).toBeVisible();
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(page.locator('#tip')).toBeVisible();
+  await expect(page.locator('.selected')).toHaveCount(0);
+  await expect(cards).toHaveCount(1);
+});
+
+test('a phone on its side shows the whole fight', async ({ page }) => {
+  test.skip(!isPhone(), 'Only for phones');
+  await page.setViewportSize({ width: 740, height: 340 });
+  await openFight(page, 'strike', 'guard', 'strike', 'guard', 'strike');
+  for (const selector of ['.orb', '.turn .btn', '.hero .picture', '.enemies .life', '.intent'])
+    await expect(page.locator(selector).first(), selector).toBeInViewport({ ratio: 0.95 });
+  await expectToFit(page);
 });
 
 test('each hint appears once, when it is needed', async ({ page }) => {
@@ -306,7 +356,7 @@ test('each hint appears once, when it is needed', async ({ page }) => {
   await expect(lesson).toHaveCount(0);
 
   await page.locator('.place.open').first().click();
-  await expect(lesson).toContainText(de.lessons.call);
+  await expect(lesson).toContainText((isPhone() ? de.touch : de.lessons).call);
   await expectToFit(page);
   /* Doing it counts as having understood it */
   await action(page, 'call').click();
@@ -325,7 +375,7 @@ test('a reward explains relics first, then cards', async ({ page }) => {
   rules.run.tasks = [{ kind: 'reward', source: 'fight', lines: [], relics: ['amber'], cards }];
   await openRun(page);
   const lesson = page.locator('.lesson');
-  await expect(lesson).toContainText(de.lessons.relic);
+  await expect(lesson).toContainText((isPhone() ? de.touch : de.lessons).relic);
   await action(page, 'learn').click();
   await expect(lesson).toContainText(de.lessons.cards);
   await expectToFit(page);
@@ -342,7 +392,8 @@ test('companions show who comes along and how to switch', async ({ page }) => {
   await openRun(page);
   const { map } = de;
   const along = page.locator('.along');
-  await expect(along).toHaveText(`${map.companionsAlong(1, 1)}, ${map.changeCompanion}.`);
+  const { changeCompanion } = isPhone() ? de.touch : map;
+  await expect(along).toHaveText(`${map.companionsAlong(1, 1)}, ${changeCompanion}.`);
   const chosen = page.locator('.side [data-do="takeAlong"].on');
   await expect(chosen).toContainText(de.companions.ole.name);
   await page.locator('[data-do="takeAlong"][data-value="nisPuk"]').click();
