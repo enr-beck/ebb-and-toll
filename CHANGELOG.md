@@ -2,6 +2,12 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.23] - 2027-01-01 20:05 UTC - Intents closer to the enemies
+
+### Changed
+
+- What an enemy intends floats right above its head and stands out from the sun ([#29](https://github.com/enr-beck/ebb-and-toll/pull/29))
+
 ## [0.1.22] - 2027-01-01 19:54 UTC - Made for phones
 
 ### Added

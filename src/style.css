@@ -837,11 +837,21 @@ header .round {
   width: var(--figure);
   height: 100%;
 }
-.figure .picture {
-  position: relative;
+.figure > .picture,
+.stand {
   width: 100%;
   flex: 0 1 var(--figure);
   min-height: 60px;
+}
+/* The picture of an enemy with its intent, which floats right above the head */
+.stand {
+  container-type: size;
+}
+.stand .picture {
+  height: 100%;
+}
+.figure .picture {
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -849,7 +859,7 @@ header .round {
 .figure.big {
   width: var(--big-figure);
 }
-.figure.big .picture {
+.figure.big .stand {
   flex-basis: var(--big-figure);
 }
 .figure .picture svg {
@@ -944,6 +954,15 @@ body:not(.flood) .body {
   }
 }
 .intent {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  /* The drawing is 200 x 202 and as large as its picture allows. At flood it sinks in. */
+  bottom: calc(min(101cqw, 100cqh) * var(--tall) - var(--tide) * 15cqh + var(--gap, 10px));
+  transform: translateX(-50%);
+  box-shadow:
+    0 0 0 2px var(--deep),
+    0 3px 10px rgba(8, 28, 32, 0.45);
   display: flex;
   align-items: center;
   gap: 5px;
@@ -953,7 +972,6 @@ body:not(.flood) .body {
   padding: 2px 9px;
   font-weight: 800;
   font-size: 19px;
-  margin-bottom: 8px;
   white-space: nowrap;
   min-height: 32px;
 }
@@ -1051,6 +1069,8 @@ body:not(.flood) .body {
   }
 }
 .enemies .figure {
+  /* Room for the intent above the tallest ones */
+  padding-top: 42px;
   cursor: pointer;
 }
 .figure.marked .picture {
@@ -2679,10 +2699,11 @@ body:has(#game:not([hidden])) #update {
     width: auto;
     max-width: 180px;
   }
-  .figure .picture {
+  .figure > .picture,
+  .stand {
     flex-basis: 110px;
   }
-  .figure.big .picture {
+  .figure.big .stand {
     flex-basis: 220px;
   }
   .companions {
@@ -2701,6 +2722,7 @@ body:has(#game:not([hidden])) #update {
     width: 92%;
   }
   .intent {
+    --gap: 5px;
     font-size: 15px;
     padding: 2px 5px;
     gap: 2px;
@@ -2967,8 +2989,8 @@ body:has(#game:not([hidden])) #update {
   .figure-name {
     display: none;
   }
-  .battle .intent {
-    margin-bottom: 2px;
+  .enemies .figure {
+    padding-top: 36px;
   }
 }
 /* A phone on its side: everything in one low row at the top, and the hand partly below the edge */
@@ -3023,12 +3045,16 @@ body:has(#game:not([hidden])) #update {
   .figure-name {
     display: none;
   }
-  .figure .picture {
+  .figure > .picture,
+  .stand {
     min-height: 40px;
   }
+  .enemies .figure {
+    padding-top: 30px;
+  }
   .intent {
+    --gap: 4px;
     min-height: 26px;
-    margin-bottom: 2px;
     padding: 0 6px;
     font-size: 16px;
   }
