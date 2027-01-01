@@ -2,6 +2,12 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.15] - 2027-01-01 17:40 UTC - Old legends
+
+### Added
+
+- In the wreck field and in Rungholt, you can come across two new events from the old legends of the town. ([#19](https://github.com/enr-beck/ebb-and-toll/pull/19))
+
 ## [0.1.14] - 2027-01-01 17:11 UTC - A German subtitle
 
 ### Changed

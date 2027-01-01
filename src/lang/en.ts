@@ -1247,6 +1247,61 @@ const en: Texts = {
         },
       ],
     },
+    sickbed: {
+      title: 'A patient in bed',
+      text: 'The farmers have waved you in, in a hurry: someone is dying here and needs the last rites. Something grunts under the blanket. The sow wears a nightcap and smells of beer. Nobody laughs, everybody waits.',
+      choices: [
+        {
+          label: 'Give the last rites',
+          hint: '120 thalers, Regret joins your deck',
+          outcomes: ['Now they laugh. They pay well. Outside, it is suddenly very quiet.'],
+        },
+        {
+          label: 'Refuse',
+          hint: 'Coast +1, lose 8 life, remove 1 card',
+          outcomes: [
+            'They throw you down the stairs. At the bottom you get up, lighter than before.',
+          ],
+        },
+        {
+          label: 'Let the sow out',
+          hint: 'Sea +1, lose 14 life, gain a relic',
+          outcomes: [
+            'She runs through the farmers, through the door and over your foot. What she was sleeping on is still in the bed.',
+          ],
+        },
+        {
+          label: 'Let Pastor Hark see her',
+          hint: 'Only with Pastor Hark: heal 30',
+          outcomes: [
+            '“The sow is well,” he says. “You are the ones in a bad way.” Then he pulls you outside. Someone took that advice once before, and lived.',
+          ],
+        },
+      ],
+    },
+    sunkenTowers: {
+      title: 'Golden cocks in the deep',
+      text: 'A skipper takes you across the deep water. Below the boat, towers rise from the green twilight, with golden cocks on their tips. Then bells ring. “Never heard a thing in all my days,” says the skipper.',
+      choices: [
+        {
+          label: 'Listen',
+          hint: 'Sea +1, upgrade 1 card',
+          outcomes: ['The bells ring for nobody. You listen all the same, and they notice.'],
+        },
+        {
+          label: 'Dive down',
+          hint: 'Lose 12 life, gain a relic',
+          outcomes: [
+            'The cock turns to look at you. You grab what lies beneath it and swim up faster than you swam down.',
+          ],
+        },
+        {
+          label: 'Believe the skipper',
+          hint: 'Heal 15',
+          outcomes: ['He shares his bread with you. He chews very loudly for as long as it rings.'],
+        },
+      ],
+    },
   },
   turningPoints: [
     {
