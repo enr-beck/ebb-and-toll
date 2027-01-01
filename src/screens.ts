@@ -899,11 +899,11 @@ const pileHtml = (title: string, cards: readonly CardCopy[]) =>
 
 function settingsHtml() {
   const { settings: t } = texts;
-  const { sound, fast } = chronicle;
+  const { sound, backgroundSound, fast } = chronicle;
   return sheet(
     t.title,
     '',
-    `<div class="row left">${plainButton('sound', `${icon(sound ? 'soundOn' : 'soundOff')} ${t.sound(sound)}`)}${plainButton('speed', t.speed(fast))}${plainButton('hints', t.hints)}${plainButton('open', texts.rulebook.title, 'rules')}</div>
+    `<div class="row left">${plainButton('sound', `${icon(sound ? 'soundOn' : 'soundOff')} ${t.sound(sound)}`)}${plainButton('backgroundSound', t.backgroundSound(backgroundSound))}${plainButton('speed', t.speed(fast))}${plainButton('hints', t.hints)}${plainButton('open', texts.rulebook.title, 'rules')}</div>
     <h3>${t.save}</h3><p>${t.saveText}</p><textarea id="code" spellcheck="false" aria-label="${t.code}" placeholder="${t.paste}"></textarea>
     <div class="row left">${plainButton('createCode', t.create)}${plainButton('loadCode', t.load)}</div>
     <div class="row left">${mainButton('close', texts.common.close)}${ui.page === 'campaign' && isRunning() ? plainButton('home', t.home) + plainButton('open', t.giveUp, 'giveUp') : ''}</div>`,

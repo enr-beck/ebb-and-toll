@@ -272,6 +272,7 @@ for (const hero of Object.keys(HEROES) as HeroId[])
     achievements: ['mudPrince'],
     isles: ['biike'],
     sound: false,
+    backgroundSound: true,
     lessons: ['cards', 'terp'],
   };
   assert.deepEqual(readChronicle(used), used);

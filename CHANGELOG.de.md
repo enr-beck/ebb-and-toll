@@ -2,6 +2,17 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.29] - 2027-01-01 22:42 UTC - Das Meer ist überall zu hören
+
+### Neu
+
+- Mit dem Schalter „Musik im Hintergrund“ in den Einstellungen läuft der Ton weiter, auch wenn ein anderer Tab, ein anderes Fenster oder eine andere App vorne ist
+
+### Geändert
+
+- Das Meer ist schon auf der Startseite und in allen Menüs zu hören. Blockiert der Browser es zuerst, beginnt es beim ersten Klicken, Tippen oder Tastendruck
+- Alle Töne pausieren, solange das Spiel im Hintergrund ist, und gehen danach an derselben Stelle weiter
+
 ## [0.1.28] - 2027-01-01 22:37 UTC - Warft, Feuerstelle und Ereignisse im Detail
 
 ### Geändert

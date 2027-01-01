@@ -3,7 +3,7 @@ import { chooseHero, drawScene, openDialog, prepareGame, resume } from './game.t
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
 import { startServiceWorker, version } from './pwa.ts';
 import { run } from './rules.ts';
-import { useSound } from './sound.ts';
+import { startSound } from './sound.ts';
 import { $, show } from './view.ts';
 import { drawUnread } from './whats-new.ts';
 
@@ -30,14 +30,8 @@ function goHome() {
 
 fillLanguageMenu($('language', HTMLSelectElement), drawStart);
 prepareGame(goHome);
-$('play').onclick = () => {
-  useSound(chronicle.sound);
-  chooseHero();
-};
-$('resume').onclick = () => {
-  useSound(chronicle.sound);
-  resume();
-};
+$('play').onclick = chooseHero;
+$('resume').onclick = resume;
 $('open-chronicle').onclick = () => openDialog('chronicle');
 $('open-rules').onclick = () => openDialog('rules');
 $('open-settings').onclick = () => openDialog('settings');
@@ -46,5 +40,8 @@ useLanguage(chosenLanguage());
 drawStart();
 drawScene();
 startServiceWorker();
+void softCapSplash.done.then(() => {
+  startSound(chronicle);
+});
 /* Anything that opens by itself, makes sounds or runs against the clock at the start has to wait for the
    intro: softCapSplash.done.then(…). See the README of soft-cap-brand. */
