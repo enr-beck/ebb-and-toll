@@ -3,10 +3,11 @@ name: CI
 # Checks every push, except those that only change Markdown files other than the changelogs. On main,
 # exactly the build that was checked is then published, see "Publishing" in README.md. It takes these settings
 # (Settings → Secrets and variables → Actions). Without GAME_HOST, the game is only on GitHub Pages,
-# and without GitHub Pages it is only checked.
+# and without GitHub Pages it is only checked. Without WEBSITE_TOKEN, softcapgames.com fetches its page at night.
 #   variable GAME_HOST         address of the server
 #   secret   GAME_SSH_KEY      private key of the user deploy-ebb-and-toll
 #   secret   GAME_KNOWN_HOSTS  host key of the server
+#   secret   WEBSITE_TOKEN     may start the update of softcapgames.com
 on:
   push:
     branches: ['**']
@@ -83,6 +84,9 @@ jobs:
           path: test-results
           if-no-files-found: ignore
           retention-days: 7
+      # Published with the game. softcapgames.com fetches it for the page about the game, see the job "website"
+      - name: Prepare texts and pictures for the website
+        run: npm run website
       - name: Save build for GitHub Pages
         if: github.ref == 'refs/heads/main' && github.event.repository.has_pages
         uses: actions/upload-pages-artifact@v5
@@ -152,3 +156,24 @@ jobs:
         run: |
           commit="[${GITHUB_SHA::7}]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)"
           echo "Published: <$URL>, commit $commit" >> "$GITHUB_STEP_SUMMARY"
+
+  # softcapgames.com fetches the page about the game right away instead of at night. Without WEBSITE_TOKEN, nothing happens here.
+  website:
+    if: ${{ !cancelled() && (needs.server.result == 'success' || needs.deploy.result == 'success') }}
+    needs: [server, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Start the update of the website
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::WEBSITE_TOKEN is not set, softcapgames.com fetches the page at night"
+            exit 0
+          fi
+          # Prints the address of the run it started
+          run=$(gh workflow run ci.yml --repo enr-beck/softcapgames-website --ref main -f game="${GITHUB_REPOSITORY#*/}")
+          echo "$run"
+          echo "Website deployment: [run in softcapgames-website](${run:-https://github.com/enr-beck/softcapgames-website/actions})" >> "$GITHUB_STEP_SUMMARY"

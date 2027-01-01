@@ -26,6 +26,7 @@ npm run dev
 | `npm run test:deploy` | Checks publishing on the server, also with Caddy if `CADDY` is the path to it. Needs Linux |
 | `npm run icons` | Draws the app icons again from `scripts/icon.svg` |
 | `npm run preview-image` | Draws `public/preview.png` again, the picture for links to the game |
+| `npm run website` | Puts texts and pictures for softcapgames.com into `dist`, after `npm run build` |
 | `npm run format` | Formats the code |
 
 Every push is checked. On `main`, the checked build is then published, see [Publishing](#publishing). The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
@@ -50,6 +51,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/pwa.ts`, `src/service-worker.ts` | Installable app, offline copy and notice about new versions |
 | `src/address.ts` | Addresses of the game, imprint and privacy notice |
 | `public/softcap-splash.js` | The intro of Soft Cap Games, an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
+| `scripts/website.ts`, `scripts/website-texts.ts` | Pictures and texts for the page about the game on softcapgames.com |
 | `deploy/` | Setup of the server, and publishing there |
 | `planning/` | Goal and phases, backlog, known problems of the environment |
 
@@ -60,6 +62,8 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 ## Publishing
 
 For now, players find the game on GitHub Pages. It moves to our own server once the subdomain is available.
+
+Along with the game, CI publishes `website/`: texts, pictures and highlights for the page about the game on [softcapgames.com](https://www.softcapgames.com/), which fetches them every night. With the secret `WEBSITE_TOKEN`, CI also starts that right after publishing, see [there](https://github.com/enr-beck/softcapgames-website#pages-of-the-games).
 
 **GitHub Pages:** switch it on once, under Settings → Pages → Source: GitHub Actions, or with
 

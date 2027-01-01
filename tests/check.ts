@@ -4,7 +4,16 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { ADDRESS, SERVER } from '../src/address.ts';
 import { CARDS, type CardId, ENEMIES, type HeroId, HEROES } from '../src/content.ts';
 import { readChronicle, readRun } from '../src/chronicle.ts';
-import { entryHtml, HEADING, KINDS, newer, parseChangelog } from '../src/changelog.ts';
+import {
+  entryHtml,
+  HEADING,
+  HIGHLIGHT,
+  highlights,
+  KINDS,
+  newer,
+  parseChangelog,
+} from '../src/changelog.ts';
+import { texts } from '../scripts/website-texts.ts';
 import { preferredLanguage } from '../src/i18n.ts';
 import { LANGUAGES } from '../src/lang/index.ts';
 import * as rules from '../src/rules.ts';
@@ -185,7 +194,8 @@ for (const [language, texts] of Object.entries(LANGUAGES)) {
         );
       else if (line.startsWith('### '))
         assert.ok(names.includes(line.slice(4)), `${file}: unknown group "${line}"`);
-      else assert.match(line, /^(- \S.*)?$/, `${file}: neither a heading nor an entry`);
+      else if (line !== HIGHLIGHT || file !== 'CHANGELOG.md')
+        assert.match(line, /^(- \S.*)?$/, `${file}: neither a heading nor an entry`);
 
     const versions = parseChangelog(text);
     assert.equal(versions.at(-1)!.version, '0.1.0', `${file}: the first version`);
@@ -243,6 +253,36 @@ for (const [language, texts] of Object.entries(LANGUAGES)) {
 
   assert.ok(newer('0.1.10', '0.1.9') && newer('0.2.0', '0.1.99'));
   assert.ok(!newer('0.1.9', '0.1.10') && !newer('0.1.9', '0.1.9'));
+}
+
+/* ---------- The page on softcapgames.com ---------- */
+{
+  const [en, de] = ['CHANGELOG.md', 'CHANGELOG.de.md'].map(read) as [string, string];
+  const shown = highlights(en, de);
+  assert.equal(shown.length, 3);
+  assert.ok(shown.every(({ title, text }) => title && text && !text.includes('**')));
+  assert.deepEqual(
+    highlights(en, en).map(({ time }) => time),
+    shown.map(({ time }) => time),
+  );
+  const part = (version: string, mark: string) =>
+    `## [${version}] - 2027-01-01 10:00 UTC - Title\n${mark}\n### Added\n- **Entry** ${version}\n`;
+  const marked = part('0.1.2', '') + part('0.1.1', HIGHLIGHT);
+  assert.deepEqual(highlights(marked, marked), [
+    { time: '2027-01-01T10:00Z', title: 'Title', text: 'Entry 0.1.1' },
+  ]);
+
+  /* Cards and lists next to each other should be about equally long */
+  for (const { facts, features, heroes } of Object.values(texts)) {
+    assert.ok(facts.every((fact) => /^[^\d]|^[1-9]/.test(fact)));
+    for (const group of [
+      Object.values(features).map(({ text }) => text),
+      Object.values(heroes.about),
+    ]) {
+      const lengths = group.map((text) => text.length);
+      assert.ok(Math.max(...lengths) - Math.min(...lengths) < 30, group.join('\n'));
+    }
+  }
 }
 
 /* ---------- Styles: the build merges `translate` and the like into `transform`, in the wrong order ---------- */
