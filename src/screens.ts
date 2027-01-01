@@ -5,9 +5,9 @@ import { CARD_ART } from './card-art.ts';
 import { bank, chartBackground, chartMark } from './chart.ts';
 import { chronicle, isRunning, isUnlocked, level } from './chronicle.ts';
 import { achievementPicture, endingPicture, heroPicture, portrait } from './chronicle-art.ts';
+import { brewPicture, companionPicture, lootPicture, relicPicture } from './item-art.ts';
 import {
   ACHIEVEMENT_IDS,
-  BREWS,
   type BrewId,
   type BuildingId,
   BUILDINGS,
@@ -25,10 +25,13 @@ import {
   type OmenId,
   type RelicId,
   RELICS,
+  type SignId,
+  type Signs,
   type StatusId,
 } from './content.ts';
 import { texts } from './i18n.ts';
 import {
+  buildingPicture,
   campfirePicture,
   eventPicture,
   merchantPicture,
@@ -233,7 +236,7 @@ function cardHtml(copy: Offer & { free?: boolean }, options: CardOptions = {}) {
 /* ---------- Relics, brews and status ---------- */
 
 const relicHtml = (id: RelicId) =>
-  `<span class="relic rarity-${RELICS[id].rarity}" tabindex="0" ${tipFor(texts.relics[id])}>${icon(RELICS[id].icon)}</span>`;
+  `<span class="relic rarity-${RELICS[id].rarity}" tabindex="0" ${tipFor(texts.relics[id])}>${relicPicture(id)}</span>`;
 const itemHtml = ({ name, text }: Named, image: string, options: Omit<Button, 'label'> = {}) =>
   button({
     ...options,
@@ -243,15 +246,11 @@ const itemHtml = ({ name, text }: Named, image: string, options: Omit<Button, 'l
 const relicItem = (id: RelicId, options?: Omit<Button, 'label'>) =>
   itemHtml(
     texts.relics[id],
-    `<span class="rarity-${RELICS[id].rarity}">${icon(RELICS[id].icon)}</span>`,
+    `<span class="rarity-${RELICS[id].rarity}">${relicPicture(id)}</span>`,
     options,
   );
 const brewItem = (id: BrewId, options?: Omit<Button, 'label'>) =>
-  itemHtml(
-    texts.brews[id],
-    `<span style="color:${BREWS[id].colour}">${icon('bottle')}</span>`,
-    options,
-  );
+  itemHtml(texts.brews[id], brewPicture(id), options);
 /* With only one of these, the number says nothing. */
 const WITHOUT_ONE: readonly StatusId[] = [
   'goldenRing',
@@ -283,10 +282,10 @@ function barHtml() {
     return button({
       do: 'drink',
       value: i,
-      label: icon('bottle'),
+      label: brewPicture(id),
       classes: 'brew',
       disabled: !rules.inFight(),
-      more: `style="color:${BREWS[id].colour}" aria-label="${escape(name)}" ${tip(name, `${text} ${hint}`)}`,
+      more: `aria-label="${escape(name)}" ${tip(name, `${text} ${hint}`)}`,
     });
   });
   return `<header><span class="chapter">${run.chapter}. ${at(texts.chapters, run.chapter - 1)}</span>
@@ -381,13 +380,13 @@ function playerHtml() {
       : '');
   const companions = each(run.companions, (id) => {
     const { name, text } = texts.companions[id];
-    const { pause, icon: image } = COMPANIONS[id];
+    const { pause } = COMPANIONS[id];
     const left = fight.cooldowns[id] ?? 0;
     const [firstName = name] = name.split(/[ ,]/);
     return button({
       do: 'call',
       value: id,
-      label: `${icon(image)}${firstName}<small>${left ? texts.fight.resting(left) : texts.fight.ready}</small>`,
+      label: `${companionPicture(id)}${firstName}<small>${left ? texts.fight.resting(left) : texts.fight.ready}</small>`,
       disabled: left > 0,
       more: tipOf([
         { name, text: `${text} ${texts.fight.pause(pause)}` },
@@ -515,7 +514,7 @@ function mapHtml() {
     return button({
       do: 'takeAlong',
       value: id,
-      label: `<span class="between"><b>${escape(name)}</b>${isAlong ? `<small>${t.along}</small>` : ''}</span>${escape(text)}`,
+      label: `${companionPicture(id)}<span><span class="between"><b>${escape(name)}</b>${isAlong ? `<small>${t.along}</small>` : ''}</span>${escape(text)}</span>`,
       classes: isAlong ? 'on' : '',
       more: tip(name, about),
     });
@@ -560,18 +559,55 @@ const wideSheet = (content: string) =>
 const next = (action: string) =>
   `<div class="row left">${mainButton(action, texts.common.next)}</div>`;
 
+const SIGN_ICONS: Record<SignId, IconId> = {
+  life: 'heart',
+  maxLife: 'maxLife',
+  thalers: 'coin',
+  wood: 'wood',
+  coast: 'dyke',
+  sea: 'wave',
+  shards: 'shard',
+  relic: 'relic',
+  brew: 'bottle',
+  card: 'card',
+  upgrade: 'upgrade',
+  remove: 'remove',
+  double: 'double',
+  burden: 'sack',
+  luck: 'dice',
+};
+/* What a decision brings at a glance. The text beside it says the same, so screen readers skip it. */
+function signsHtml({ companion, ...signs }: Signs) {
+  const list = each(keysOf(SIGN_ICONS), (id) => {
+    const amount = signs[id];
+    if (amount === undefined) return '';
+    const isLoss = id === 'burden' || amount === '-' || Number(amount) < 0;
+    const isOpen = amount === '?' || id === 'luck';
+    /* One card or relic needs no number */
+    const isPlain = id === 'luck' || (amount === 1 && id !== 'coast' && id !== 'sea');
+    const number =
+      typeof amount === 'string'
+        ? amount.replace('-', '−')
+        : `${amount < 0 ? '−' : '+'}${Math.abs(amount)}`;
+    return `<span class="sign ${isOpen ? 'open' : isLoss ? 'loss' : 'gain'}">${icon(SIGN_ICONS[id])}${isPlain ? '' : number}</span>`;
+  });
+  return list || companion
+    ? `<span class="signs" aria-hidden="true">${list}${companion ? companionPicture(companion) : ''}</span>`
+    : '';
+}
 interface ChoiceHtml {
   label: string;
+  signs: Signs;
   hint: string;
   possible: boolean;
 }
 const choicesHtml = (action: string, list: ChoiceHtml[]) =>
-  `<div class="choices">${each(list, ({ label, hint, possible }, i) =>
+  `<div class="choices">${each(list, ({ label, hint, possible, signs }, i) =>
     button({
       do: action,
       value: i,
       disabled: !possible,
-      label: `<b>${escape(label)}</b>${hint && `<small>${escape(hint)}</small>`}`,
+      label: `<span><b>${escape(label)}</b>${hint && `<small>${escape(hint)}</small>`}</span>${signsHtml(signs)}`,
     }),
   )}</div>`;
 
@@ -584,6 +620,7 @@ function decisionHtml(
   if (!outcome) {
     const list = rules.currentChoices().map((choice, i) => ({
       ...at(choices, i),
+      signs: choice.signs,
       possible: !choice.can || choice.can(),
     }));
     return sheet(title, text, choicesHtml('choose', list), picture);
@@ -607,14 +644,16 @@ function campfireHtml() {
       {
         label: t.rest,
         hint: rules.canRest() ? t.restHint(amount) : t.noRest,
+        signs: rules.canRest() ? { life: amount } : {},
         possible: rules.canRest(),
       },
       {
         label: t.sharpen,
         hint: t.sharpenHint,
+        signs: { upgrade: 1 },
         possible: rules.cardsFor('upgrade').length > 0,
       },
-      { label: t.leave, hint: '', possible: true },
+      { label: t.leave, hint: '', signs: {}, possible: true },
     ]),
     campfirePicture(run.hero),
   );
@@ -650,7 +689,7 @@ function terpHtml() {
       value: id,
       disabled: !rules.canBuild(id),
       classes: isBuilt ? 'built' : '',
-      label: `<b><span>${name}</span><span>${isBuilt ? t.built : BUILDINGS[id].cost}</span></b>${escape(text)}`,
+      label: `${buildingPicture(id)}<b><span>${name}</span><span>${isBuilt ? t.built : `${icon('wood')} ${BUILDINGS[id].cost}`}</span></b>${escape(text)}`,
     });
   };
   return wideSheet(`${banner(terpPicture(run.buildings), '640 96')}<div class="between"><h2>${t.title}</h2><b class="wood">${icon('wood')} ${t.wood(run.wood)}</b></div><p class="prose">${t.text}</p>${lessonHtml('terp')}
@@ -855,7 +894,9 @@ const offersHtml = (cards: readonly Offer[]) =>
 function rewardHtml({ source, lines, relics, cards }: Extract<Task, { kind: 'reward' }>) {
   const { rewards: t } = texts;
   const line = (reward: rules.RewardLine) =>
-    `<span>${escape(reward.kind === 'brew' ? texts.brews[reward.brew].name : t[reward.kind](reward.amount))}</span>`;
+    reward.kind === 'brew'
+      ? `<span>${brewPicture(reward.brew)}${escape(texts.brews[reward.brew].name)}</span>`
+      : `<span>${lootPicture(reward.kind)}${escape(t[reward.kind](reward.amount))}</span>`;
   const relicList = each(relics, (id) =>
     id ? relicItem(id, { more: 'tabindex="-1"' }) : `<span>${t.noRelic}</span>`,
   );

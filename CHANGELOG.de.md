@@ -2,6 +2,22 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.16] - 2027-01-01 17:43 UTC - Mehr Bilder, weniger Lesen
+
+### Neu
+
+- Entscheidungen zeigen auf einen Blick, was sie bringen und was sie kosten.
+- Jedes Relikt, jeder Trank und jedes Gebäude hat ein eigenes Bild.
+- Deine Gefährten haben Gesichter, auf der Karte und im Kampf.
+
+### Geändert
+
+- Nach einem Kampf siehst du deine Beute, statt nur davon zu lesen.
+
+### Behoben
+
+- Auf deiner Warft stehen die Gebäude auf dem Boden, statt über dem Hang zu schweben.
+
 ## [0.1.15] - 2027-01-01 17:40 UTC - Alte Sagen
 
 ### Neu

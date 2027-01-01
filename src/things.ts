@@ -146,6 +146,16 @@ export const sailor = (light: string, dark: string) =>
   p('M76 46Q102 36 134 48L132 54Q102 42 76 52Z', light) +
   o(112, 53, 3, 3.6, '#10201f') +
   o(98, 53, 3, 3.6, '#10201f');
+export const woman = (light: string, dark: string, hair: string) =>
+  p('M52 190Q58 120 80 78H122Q146 120 152 190Z', light) +
+  p('M152 190H108Q126 130 112 78H122Q146 120 152 190Z', dark) +
+  p('M74 96Q62 20 102 16Q142 20 130 96Q102 110 74 96Z', hair) +
+  l('M76 96Q58 116 72 138', light, 14) +
+  l('M128 96Q148 112 140 136', dark, 14) +
+  o(104, 54, 20, 23, '#e3b590') +
+  p('M80 50Q84 28 106 28Q126 30 126 50Q106 36 80 50Z', hair) +
+  o(112, 56, 2.8, 3.4, '#10201f') +
+  o(99, 56, 2.8, 3.4, '#10201f');
 
 /* A small cutter, its waterline is at 0 0 */
 export const SHIP =
@@ -252,3 +262,6 @@ export const hull = (x: number, y: number, size: number) =>
       p('M70 -38Q58 4 30 8H10Q40 -4 44 -26Q58 -30 70 -38z', '#452e1f') +
       l('M-46 -16Q0 -6 52 -18M-34 -2Q0 4 40 -4', '#452e1f', 2),
   );
+/* Round, 64 x 64, for the chronicle and the companions */
+export const medal = (ground: string, drawing: string) =>
+  `<svg class="medal" viewBox="0 0 64 64" aria-hidden="true">${p('M0 0H64V64H0z', ground)}${drawing}</svg>`;

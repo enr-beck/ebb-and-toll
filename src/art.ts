@@ -500,6 +500,16 @@ const ICONS = {
   cards: 'M4 7l13-4 7 20-13 5zM19 3l8 2-1 18z',
   soundOn: 'M3 11h6l8-7v24l-8-7H3zM20 10q6 6 0 12zM24 6q10 10 0 20z',
   soundOff: 'M3 11h6l8-7v24l-8-7H3zM20 12l2-2 8 8-2 2zM28 10l2 2-8 8-2-2z',
+  /* What a decision brings. Cards with an arrow, a minus, a plus */
+  maxLife:
+    'M16 28Q2 18 3 10q1-6 6-6 5 0 7 5 2-5 7-5 5 0 6 6 1 8-13 18zM14 10v4h-4v4h4v4h4v-4h4v-4h-4v-4z',
+  card: 'M7 2h18v28H7zM10 5v11h12V5zM10 20h12v2H10zM10 24h8v2h-8z',
+  upgrade: 'M7 2h18v28H7zM16 7l-7 9h4v9h6v-9h4z',
+  remove: 'M7 2h18v28H7zM11 14v4h10v-4z',
+  double: 'M3 2h16v5h-3V5H6v17h4v3H3zM12 8h17v22H12z',
+  relic: 'M10 3h12l8 9-14 18L2 12zM11 6l-4 5h6zM19 11h6l-4-5zM13 14H8l7 10zM19 14l-2 10 7-10z',
+  shard: 'M12 3q9-2 12 8l-5 4 4 5-6 4 2 6H4q5-5 5-14 0-8 3-13z',
+  dice: 'M4 4h24v24H4zM10 7a3 3 0 100 6 3 3 0 000-6zM22 7a3 3 0 100 6 3 3 0 000-6zM16 13a3 3 0 100 6 3 3 0 000-6zM10 19a3 3 0 100 6 3 3 0 000-6zM22 19a3 3 0 100 6 3 3 0 000-6z',
   menu: 'M3 6h26v4H3zM3 14h26v4H3zM3 22h26v4H3z',
   help: 'M10 11q0-8 7-8t7 7q0 4-4 6-2 1-2 4h-4q0-6 4-8 2-1 2-3 0-2-3-2t-3 4zM14 23h4v5h-4z',
 };

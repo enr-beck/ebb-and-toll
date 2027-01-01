@@ -1,6 +1,6 @@
 /* Everything there is to find in the game: cards, relics, enemies, events and so on, without their texts,
    which are in src/lang/. What they do is written with the functions of src/rules.ts. */
-import type { IconId, SpriteId } from './art.ts';
+import type { SpriteId } from './art.ts';
 import {
   addBrew,
   addCard,
@@ -1727,7 +1727,6 @@ export const CARDS: Record<CardId, Card> = {
 export interface Relic {
   rarity: Rarity;
   level?: number;
-  icon: IconId;
   fightStart?: () => void;
   turnStart?: () => void;
   turnEnd?: () => void;
@@ -1741,7 +1740,6 @@ export interface Relic {
 export const RELICS: Record<RelicId, Relic> = {
   heirloomSpade: {
     rarity: 0,
-    icon: 'spade',
     fightStart: () => {
       gainBlock(8);
       gain('stakes', 1);
@@ -1749,7 +1747,6 @@ export const RELICS: Record<RelicId, Relic> = {
   },
   wreckersLamp: {
     rarity: 0,
-    icon: 'lantern',
     fightStart: () => {
       gainLoot(2);
       gain('foresight', 1);
@@ -1758,46 +1755,41 @@ export const RELICS: Record<RelicId, Relic> = {
   },
   tuningFork: {
     rarity: 0,
-    icon: 'note',
     fightStart: () => {
       gainChime(3);
       gainBlock(5);
     },
   },
-  amber: { rarity: 1, icon: 'stone', won: () => heal(4) },
-  horseshoe: { rarity: 1, icon: 'hook', fightStart: () => gain('strength', 1) },
-  whalebone: { rarity: 1, icon: 'hook', fightStart: () => gain('footing', 1) },
-  conch: { rarity: 1, icon: 'note', fightStart: () => affectAll('breach', 1) },
+  amber: { rarity: 1, won: () => heal(4) },
+  horseshoe: { rarity: 1, fightStart: () => gain('strength', 1) },
+  whalebone: { rarity: 1, fightStart: () => gain('footing', 1) },
+  conch: { rarity: 1, fightStart: () => affectAll('breach', 1) },
   potOfTar: {
     rarity: 1,
-    icon: 'bottle',
     turnStart: () => {
       if (fight.turn % 3 === 0) gainBlock(8);
     },
   },
   seaChest: {
     rarity: 1,
-    icon: 'sack',
     gained: () => {
       run.thalers += 120;
     },
   },
-  shipsBiscuit: { rarity: 1, icon: 'stone', gained: () => changeMaxLife(10) },
-  tideClock: { rarity: 1, icon: 'eye', tideTurned: () => gainBlock(4) },
-  gullFeather: { rarity: 1, icon: 'bird', fightStart: () => gain('foresight', 2) },
-  rustyNail: { rarity: 1, icon: 'stakes', fightStart: () => gain('stakes', 3) },
-  saltBarrel: { rarity: 1, icon: 'salt', fightStart: () => affectAll('salt', 3) },
-  ironHand: { rarity: 2, icon: 'hammer' },
+  shipsBiscuit: { rarity: 1, gained: () => changeMaxLife(10) },
+  tideClock: { rarity: 1, tideTurned: () => gainBlock(4) },
+  gullFeather: { rarity: 1, fightStart: () => gain('foresight', 2) },
+  rustyNail: { rarity: 1, fightStart: () => gain('stakes', 3) },
+  saltBarrel: { rarity: 1, fightStart: () => affectAll('salt', 3) },
+  ironHand: { rarity: 2 },
   foghorn: {
     rarity: 2,
-    icon: 'storm',
     tideTurned: () => {
       if (isFlood()) affectAll('numb', 1);
     },
   },
   sandpiper: {
     rarity: 2,
-    icon: 'bird',
     tideTurned: () => {
       if (isEbb()) {
         draw(1);
@@ -1807,28 +1799,24 @@ export const RELICS: Record<RelicId, Relic> = {
   },
   caulkingHammer: {
     rarity: 2,
-    icon: 'hammer',
     cardPlayed: (type) => {
       if (type === 'attack' && ++fight.attacks === 3) gain('strength', 1);
     },
   },
   trainOilLamp: {
     rarity: 2,
-    icon: 'lantern',
     turnStart: () => {
       if (fight.turn === 4) gainEnergy(2);
     },
   },
   coralComb: {
     rarity: 2,
-    icon: 'hook',
     cardPlayed: (type) => {
       if (type === 'power') draw(1);
     },
   },
   hagStone: {
     rarity: 2,
-    icon: 'stone',
     wounded: () => {
       if (!fight.hagStoneUsed) {
         fight.hagStoneUsed = true;
@@ -1836,26 +1824,23 @@ export const RELICS: Record<RelicId, Relic> = {
       }
     },
   },
-  boneDice: { rarity: 2, icon: 'stone' },
+  boneDice: { rarity: 2 },
   dykeLedger: {
     rarity: 2,
-    icon: 'sack',
     turnEnd: () => {
       if (!fight.block) gainBlock(7);
     },
   },
   brassButton: {
     rarity: 2,
-    icon: 'coin',
     defeated: () => {
       gainEnergy(1);
       gainThalers(5);
     },
   },
-  deadMansLantern: { rarity: 3, icon: 'lantern' },
+  deadMansLantern: { rarity: 3 },
   churchSilver: {
     rarity: 3,
-    icon: 'coin',
     fightStart: () => {
       const strength = Math.min(4, Math.floor(run.thalers / 100));
       if (strength) gain('strength', strength);
@@ -1863,14 +1848,12 @@ export const RELICS: Record<RelicId, Relic> = {
   },
   heartOfTheSea: {
     rarity: 3,
-    icon: 'wave',
     turnStart: () => {
       if (isFlood()) draw(1);
     },
   },
   parishBookOf1362: {
     rarity: 3,
-    icon: 'sack',
     fightStart: () => {
       gain('ward', 2);
       gain('mending', 2);
@@ -1879,28 +1862,25 @@ export const RELICS: Record<RelicId, Relic> = {
   stormGlass: {
     rarity: 3,
     level: 4,
-    icon: 'bottle',
     fightStart: () => {
       gain('strength', 2);
       gain('breach', 1);
     },
   },
-  klabautermann: { rarity: 3, level: 7, icon: 'ghost', fightStart: () => gain('reverb', 1) },
+  klabautermann: { rarity: 3, level: 7, fightStart: () => gain('reverb', 1) },
   crownOfMud: {
     rarity: 4,
-    icon: 'storm',
     fightStart: () => affectAll('strength', 1),
     turnStart: () => gainEnergy(1),
   },
-  shipsWheel: { rarity: 4, icon: 'boat', turnStart: () => gainEnergy(1) },
-  shroud: { rarity: 4, icon: 'ghost', turnStart: () => draw(2), gained: () => changeMaxLife(-15) },
-  sealOfEdomsharde: { rarity: 4, icon: 'coin', turnStart: () => gainEnergy(1) },
-  sunkenAnvil: { rarity: 4, icon: 'hammer', gained: () => upgradeRandom(6) },
-  moonstone: { rarity: 4, icon: 'eye', tideTurned: () => gainEnergy(2) },
+  shipsWheel: { rarity: 4, turnStart: () => gainEnergy(1) },
+  shroud: { rarity: 4, turnStart: () => draw(2), gained: () => changeMaxLife(-15) },
+  sealOfEdomsharde: { rarity: 4, turnStart: () => gainEnergy(1) },
+  sunkenAnvil: { rarity: 4, gained: () => upgradeRandom(6) },
+  moonstone: { rarity: 4, tideTurned: () => gainEnergy(2) },
   eyeOfTheDeep: {
     rarity: 4,
     level: 3,
-    icon: 'eye',
     won: () => heal(6),
     gained: () => changeMaxLife(30),
   },
@@ -1924,29 +1904,26 @@ export const BREWS: Record<BrewId, { colour: string; drink: () => void }> = {
   },
 };
 /* pause: turns until they can help again */
-export const COMPANIONS: Record<CompanionId, { pause: number; icon: IconId; help: () => void }> = {
-  nisPuk: { pause: 3, icon: 'hand', help: () => draw(2) },
+export const COMPANIONS: Record<CompanionId, { pause: number; help: () => void }> = {
+  nisPuk: { pause: 3, help: () => draw(2) },
   wiebke: {
     pause: 3,
-    icon: 'boot',
     help: () => {
       turnTide();
       gainBlock(5);
     },
   },
-  ole: { pause: 4, icon: 'hammer', help: () => gainBlock(8 + 4 * run.chapter) },
+  ole: { pause: 4, help: () => gainBlock(8 + 4 * run.chapter) },
   momme: {
     pause: 4,
-    icon: 'eye',
     help: () => {
       affectAll('numb', 1);
       affectAll('breach', 1);
     },
   },
-  ekke: { pause: 4, icon: 'wave', help: () => damageAll(6 * run.chapter) },
+  ekke: { pause: 4, help: () => damageAll(6 * run.chapter) },
   hark: {
     pause: 4,
-    icon: 'lantern',
     help: () => {
       for (const id of ['breach', 'numb', 'brittle'] as const) fight.status[id] = 0;
       gain('ward', 1);
@@ -2565,7 +2542,28 @@ export const CHAPTERS: Chapter[] = [
 export interface Choice {
   can?: () => boolean;
   take: () => number | undefined;
+  /* What the player sees of it before choosing, next to the text */
+  signs: Signs;
 }
+/* An amount, or only its direction, or ? if it depends on luck */
+export type Amount = number | '+' | '-' | '?';
+export type SignId =
+  | 'life'
+  | 'maxLife'
+  | 'thalers'
+  | 'wood'
+  | 'coast'
+  | 'sea'
+  | 'shards'
+  | 'relic'
+  | 'brew'
+  | 'card'
+  | 'upgrade'
+  | 'remove'
+  | 'double'
+  | 'burden'
+  | 'luck';
+export type Signs = Partial<Record<SignId, Amount>> & { companion?: CompanionId };
 interface GameEvent {
   chapters?: number[];
   when?: () => boolean;
@@ -2575,12 +2573,14 @@ export const EVENTS: Record<EventId, GameEvent> = {
   tideway: {
     choices: [
       {
+        signs: { life: -8, thalers: 70 },
         take: () => {
           hurt(8);
           run.thalers += 70;
         },
       },
       {
+        signs: { life: 10 },
         take: () => {
           heal(10);
         },
@@ -2592,12 +2592,14 @@ export const EVENTS: Record<EventId, GameEvent> = {
     choices: [
       {
         can: () => run.thalers >= 40,
+        signs: { thalers: -40, companion: 'nisPuk' },
         take: () => {
           run.thalers -= 40;
           addCompanion('nisPuk');
         },
       },
       {
+        signs: { upgrade: 1 },
         take: () => {
           upgradeRandom(1);
         },
@@ -2609,11 +2611,13 @@ export const EVENTS: Record<EventId, GameEvent> = {
     when: () => !run.companionsMet.includes('wiebke'),
     choices: [
       {
+        signs: { companion: 'wiebke' },
         take: () => {
           addCompanion('wiebke');
         },
       },
       {
+        signs: { wood: 4, thalers: 30 },
         take: () => {
           run.wood += 4;
           run.thalers += 30;
@@ -2624,22 +2628,25 @@ export const EVENTS: Record<EventId, GameEvent> = {
   altar: {
     choices: [
       {
+        signs: { remove: 1 },
         take: () => {
           run.tasks.push({ kind: 'remove', count: 1 });
         },
       },
       {
+        signs: { life: -12, relic: 1 },
         take: () => {
           hurt(12);
           addRelic(drawRelic());
         },
       },
-      { take: () => {} },
+      { signs: {}, take: () => {} },
     ],
   },
   sealedChest: {
     choices: [
       {
+        signs: { relic: 1, burden: '?' },
         take: () => {
           addRelic(drawRelic());
           if (random() < 0.5) {
@@ -2650,6 +2657,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
         },
       },
       {
+        signs: { thalers: 60 },
         take: () => {
           run.thalers += 60;
         },
@@ -2659,11 +2667,13 @@ export const EVENTS: Record<EventId, GameEvent> = {
   freshWater: {
     choices: [
       {
+        signs: { life: '+' },
         take: () => {
           heal(Math.ceil(run.maxLife * 0.25));
         },
       },
       {
+        signs: { thalers: 90, burden: 1 },
         take: () => {
           run.thalers += 90;
           addCard('homesickness');
@@ -2671,6 +2681,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
       },
       {
         can: () => run.thalers >= 25,
+        signs: { thalers: -25, maxLife: 5 },
         take: () => {
           run.thalers -= 25;
           changeMaxLife(5);
@@ -2682,12 +2693,14 @@ export const EVENTS: Record<EventId, GameEvent> = {
     choices: [
       {
         can: () => run.thalers >= 50,
+        signs: { thalers: -50, upgrade: 2 },
         take: () => {
           run.thalers -= 50;
           run.tasks.push({ kind: 'upgrade', count: 2 });
         },
       },
       {
+        signs: { life: -5, upgrade: 1 },
         take: () => {
           hurt(5);
           run.tasks.push({ kind: 'upgrade', count: 1 });
@@ -2699,6 +2712,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
     choices: [
       {
         can: () => run.thalers >= 50,
+        signs: { thalers: -50, luck: '?' },
         take: () => {
           run.thalers -= 50;
           if (random() < 0.55) {
@@ -2709,12 +2723,13 @@ export const EVENTS: Record<EventId, GameEvent> = {
         },
       },
       {
+        signs: { remove: 1, card: 1 },
         take: () => {
           swapCard();
           return 0;
         },
       },
-      { take: () => {} },
+      { signs: {}, take: () => {} },
     ],
   },
   children: {
@@ -2722,18 +2737,21 @@ export const EVENTS: Record<EventId, GameEvent> = {
     choices: [
       {
         can: () => run.wood >= 1,
+        signs: { coast: 1, wood: -1 },
         take: () => {
           run.coast++;
           run.wood--;
         },
       },
       {
+        signs: { sea: 1 },
         take: () => {
           run.sea++;
         },
       },
       {
         can: () => run.thalers >= 20,
+        signs: { thalers: -20, life: 15 },
         take: () => {
           run.thalers -= 20;
           heal(15);
@@ -2745,12 +2763,14 @@ export const EVENTS: Record<EventId, GameEvent> = {
     choices: [
       {
         can: () => run.wood >= 4,
+        signs: { wood: -4, card: 1 },
         take: () => {
           run.wood -= 4;
           run.tasks.push({ kind: 'card', cards: offerCards('uncommon') });
         },
       },
       {
+        signs: { brew: 1 },
         take: () => {
           addBrew();
         },
@@ -2760,11 +2780,13 @@ export const EVENTS: Record<EventId, GameEvent> = {
   stillPool: {
     choices: [
       {
+        signs: { double: 1 },
         take: () => {
           run.tasks.push({ kind: 'duplicate', count: 1 });
         },
       },
       {
+        signs: { remove: 1, life: -6 },
         take: () => {
           hurt(6);
           run.tasks.push({ kind: 'remove', count: 1 });
@@ -2776,6 +2798,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
     choices: [
       {
         can: () => run.thalers >= 30,
+        signs: { thalers: -30, brew: 2 },
         take: () => {
           run.thalers -= 30;
           addBrew();
@@ -2784,36 +2807,40 @@ export const EVENTS: Record<EventId, GameEvent> = {
       },
       {
         can: () => run.thalers >= 110,
+        signs: { thalers: -110, relic: 1 },
         take: () => {
           run.thalers -= 110;
           addRelic(drawRelic());
         },
       },
-      { take: () => {} },
+      { signs: {}, take: () => {} },
     ],
   },
   siren: {
     chapters: [2, 3, 4],
     choices: [
       {
+        signs: { life: -15, card: 1 },
         take: () => {
           hurt(15);
           run.tasks.push({ kind: 'card', cards: offerCards('rare') });
         },
       },
       {
+        signs: { sea: 1, life: 12 },
         take: () => {
           run.sea++;
           heal(12);
         },
       },
-      { take: () => {} },
+      { signs: {}, take: () => {} },
     ],
   },
   refugees: {
     chapters: [1, 2, 3],
     choices: [
       {
+        signs: { coast: 1, life: -6, luck: '?' },
         take: () => {
           run.coast++;
           hurt(6);
@@ -2822,6 +2849,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
       },
       {
         can: () => run.thalers >= 30,
+        signs: { thalers: -30, wood: 5 },
         take: () => {
           run.thalers -= 30;
           run.wood += 5;
@@ -2833,12 +2861,14 @@ export const EVENTS: Record<EventId, GameEvent> = {
     chapters: [3, 4, 5],
     choices: [
       {
+        signs: { maxLife: -10, relic: 1 },
         take: () => {
           changeMaxLife(-10);
           addRelic(drawRelic(3));
         },
       },
       {
+        signs: { remove: 2 },
         take: () => {
           run.tasks.push({ kind: 'remove', count: 2 });
         },
@@ -2849,11 +2879,13 @@ export const EVENTS: Record<EventId, GameEvent> = {
     chapters: [3, 4, 5],
     choices: [
       {
+        signs: { upgrade: 2 },
         take: () => {
           run.tasks.push({ kind: 'upgrade', count: 2 });
         },
       },
       {
+        signs: { life: '+', burden: 1 },
         take: () => {
           run.life = run.maxLife;
           addCard('homesickness');
@@ -2865,6 +2897,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
     chapters: [3, 4],
     choices: [
       {
+        signs: { life: '?' },
         take: () => {
           if (random() < 0.6) {
             heal(20);
@@ -2875,12 +2908,14 @@ export const EVENTS: Record<EventId, GameEvent> = {
         },
       },
       {
+        signs: { life: '-', luck: '?' },
         take: () => {
           hurt(9);
           addRelic(drawRelic());
         },
       },
       {
+        signs: { wood: 4 },
         take: () => {
           run.wood += 4;
         },
@@ -2891,6 +2926,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
     chapters: [5],
     choices: [
       {
+        signs: { maxLife: -12, relic: 2 },
         take: () => {
           changeMaxLife(-12);
           addRelic(drawRelic());
@@ -2899,6 +2935,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
       },
       {
         can: () => run.thalers >= 60,
+        signs: { thalers: '-', life: '+', upgrade: 3 },
         take: () => {
           run.thalers = 0;
           run.life = run.maxLife;
@@ -2906,6 +2943,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
         },
       },
       {
+        signs: { coast: '?', sea: '?' },
         take: () => {
           if (run.coast >= run.sea) run.coast++;
           else run.sea++;
@@ -2916,6 +2954,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
   lookout: {
     choices: [
       {
+        signs: { relic: '?', life: '?' },
         take: () => {
           if (random() < 0.65) {
             const relics = [drawRelic(), drawRelic()].filter((relic) => relic !== null);
@@ -2927,6 +2966,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
         },
       },
       {
+        signs: { wood: 5 },
         take: () => {
           run.wood += 5;
         },
@@ -2937,12 +2977,14 @@ export const EVENTS: Record<EventId, GameEvent> = {
     chapters: [4, 5],
     choices: [
       {
+        signs: { burden: 1, maxLife: 15 },
         take: () => {
           addCard('regret');
           changeMaxLife(15);
         },
       },
       {
+        signs: { life: 20 },
         take: () => {
           heal(20);
         },
@@ -2953,12 +2995,14 @@ export const EVENTS: Record<EventId, GameEvent> = {
     chapters: [5],
     choices: [
       {
+        signs: { thalers: 120, burden: 1 },
         take: () => {
           run.thalers += 120;
           addCard('regret');
         },
       },
       {
+        signs: { coast: 1, life: -8, remove: 1 },
         take: () => {
           run.coast++;
           hurt(8);
@@ -2966,6 +3010,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
         },
       },
       {
+        signs: { sea: 1, life: -14, relic: 1 },
         take: () => {
           run.sea++;
           hurt(14);
@@ -2974,6 +3019,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
       },
       {
         can: () => run.companions.includes('hark'),
+        signs: { life: 30 },
         take: () => {
           heal(30);
         },
@@ -2984,18 +3030,21 @@ export const EVENTS: Record<EventId, GameEvent> = {
     chapters: [3],
     choices: [
       {
+        signs: { sea: 1, upgrade: 1 },
         take: () => {
           run.sea++;
           run.tasks.push({ kind: 'upgrade', count: 1 });
         },
       },
       {
+        signs: { life: -12, relic: 1 },
         take: () => {
           hurt(12);
           addRelic(drawRelic());
         },
       },
       {
+        signs: { life: 15 },
         take: () => {
           heal(15);
         },
@@ -3007,12 +3056,14 @@ export const EVENTS: Record<EventId, GameEvent> = {
 export const TURNING_POINTS: Choice[][] = [
   [
     {
+      signs: { sea: 1, companion: 'momme' },
       take: () => {
         run.sea++;
         addCompanion('momme');
       },
     },
     {
+      signs: { coast: 1, thalers: 130, companion: 'ole' },
       take: () => {
         run.coast++;
         run.thalers += 130;
@@ -3020,6 +3071,7 @@ export const TURNING_POINTS: Choice[][] = [
       },
     },
     {
+      signs: { shards: 1, maxLife: -8 },
       take: () => {
         run.shards++;
         changeMaxLife(-8);
@@ -3028,6 +3080,7 @@ export const TURNING_POINTS: Choice[][] = [
   ],
   [
     {
+      signs: { coast: 1, wood: -5, companion: 'hark' },
       take: () => {
         run.coast++;
         run.wood = Math.max(0, run.wood - 5);
@@ -3035,12 +3088,14 @@ export const TURNING_POINTS: Choice[][] = [
       },
     },
     {
+      signs: { sea: 1, companion: 'ekke' },
       take: () => {
         run.sea++;
         addCompanion('ekke');
       },
     },
     {
+      signs: { shards: 1, burden: 1 },
       take: () => {
         run.shards++;
         addCard('regret');
@@ -3049,18 +3104,21 @@ export const TURNING_POINTS: Choice[][] = [
   ],
   [
     {
+      signs: { coast: 1, upgrade: 3 },
       take: () => {
         run.coast++;
         run.tasks.push({ kind: 'upgrade', count: 3 });
       },
     },
     {
+      signs: { sea: 1, relic: 1 },
       take: () => {
         run.sea++;
         addRelic(drawRelic(3));
       },
     },
     {
+      signs: { shards: 1, thalers: -100, maxLife: '?' },
       take: () => {
         run.shards++;
         if (run.thalers >= 100) run.thalers -= 100;
@@ -3070,18 +3128,21 @@ export const TURNING_POINTS: Choice[][] = [
   ],
   [
     {
+      signs: { coast: 1, maxLife: 20 },
       take: () => {
         run.coast++;
         changeMaxLife(20);
       },
     },
     {
+      signs: { sea: 1, card: 1 },
       take: () => {
         run.sea++;
         run.tasks.push({ kind: 'card', cards: offerCards('rare') });
       },
     },
     {
+      signs: { shards: 1, burden: 2 },
       take: () => {
         run.shards++;
         addCard('regret');

@@ -44,21 +44,12 @@ import {
   tufts,
   WOOD,
   WOOD_DARK,
+  woman,
 } from './things.ts';
 
 /* ---------- Things only found here ---------- */
 
 const wide = (...drawings: string[]) => `<g transform="scale(2 1)">${drawings.join('')}</g>`;
-const woman = (light: string, dark: string, hair: string) =>
-  p('M52 190Q58 120 80 78H122Q146 120 152 190Z', light) +
-  p('M152 190H108Q126 130 112 78H122Q146 120 152 190Z', dark) +
-  p('M74 96Q62 20 102 16Q142 20 130 96Q102 110 74 96Z', hair) +
-  l('M76 96Q58 116 72 138', light, 14) +
-  l('M128 96Q148 112 140 136', dark, 14) +
-  o(104, 54, 20, 23, '#e3b590') +
-  p('M80 50Q84 28 106 28Q126 30 126 50Q106 36 80 50Z', hair) +
-  o(112, 56, 2.8, 3.4, '#10201f') +
-  o(99, 56, 2.8, 3.4, '#10201f');
 const table = (x: number, y: number) =>
   p(`M${x - 40} ${y - 20}H${x + 40}V${y - 15}H${x - 40}z`, WOOD) +
   l(`M${x - 34} ${y - 15}V${y}M${x + 34} ${y - 15}V${y}`, WOOD_DARK, 4);
@@ -454,19 +445,20 @@ const roof = (w: number, y: number, h: number) =>
   p(`M${-w - 4} ${-y}L${-w * 0.6} ${-y - h}H${w * 0.6}L${w + 4} ${-y}z`, '#6b5440') +
   p(`M${w * 0.6} ${-y - h}L${w + 4} ${-y}H${w * 0.3}z`, '#453528');
 const pane = (x: number, y: number) => p(`M${x} ${-y}h6v6h-6z`, GLOW);
-const BUILT: Record<BuildingId, { x: number; y: number; drawing: string }> = {
+/* x is the place on the terp, half how far the building reaches to both sides of it */
+const BUILT: Record<BuildingId, { x: number; half: number; drawing: string }> = {
   boathouse: {
-    x: 66,
-    y: 76,
+    x: 88,
+    half: 19,
     drawing:
       wall(19, 16, '#8b6039', '#5f4028') +
       roof(19, 16, 13) +
       p('M-11 0V-11H7V0z', '#2b2019') +
-      put(-28, 4, 0, 0.5, SHIP),
+      put(-43, 1, 0, 0.5, SHIP),
   },
   netHut: {
     x: 128,
-    y: 64,
+    half: 13,
     drawing:
       wall(13, 15, '#a8774a', '#6f4a2d') +
       roof(13, 15, 11) +
@@ -476,7 +468,7 @@ const BUILT: Record<BuildingId, { x: number; y: number; drawing: string }> = {
   },
   smokehouse: {
     x: 188,
-    y: 56,
+    half: 13,
     drawing:
       wall(13, 19, '#7c7f78', '#565a55') +
       roof(13, 19, 11) +
@@ -485,7 +477,7 @@ const BUILT: Record<BuildingId, { x: number; y: number; drawing: string }> = {
   },
   smithy: {
     x: 244,
-    y: 51,
+    half: 17,
     drawing:
       wall(17, 18) +
       roof(17, 18, 12) +
@@ -496,7 +488,7 @@ const BUILT: Record<BuildingId, { x: number; y: number; drawing: string }> = {
   },
   herbGarden: {
     x: 428,
-    y: 51,
+    half: 25,
     drawing:
       p('M-22 0V-5H22V0z', EARTH_DARK) +
       [-17, -9, -1, 7, 15]
@@ -510,7 +502,7 @@ const BUILT: Record<BuildingId, { x: number; y: number; drawing: string }> = {
   },
   chapel: {
     x: 372,
-    y: 49,
+    half: 24,
     drawing:
       wall(13, 17, '#dfe4da', '#a9b3ae') +
       roof(13, 17, 11) +
@@ -522,7 +514,7 @@ const BUILT: Record<BuildingId, { x: number; y: number; drawing: string }> = {
   },
   generalStore: {
     x: 486,
-    y: 55,
+    half: 17,
     drawing:
       wall(17, 17, '#c98a5f', '#94603d') +
       roof(17, 17, 11) +
@@ -533,7 +525,7 @@ const BUILT: Record<BuildingId, { x: number; y: number; drawing: string }> = {
   },
   beacon: {
     x: 540,
-    y: 62,
+    half: 9,
     drawing:
       o(0, -48, 18, 18, GLOW, 'opacity=".3"') +
       p('M-9 0L-6 -38H6L9 0z', '#efeee2') +
@@ -544,7 +536,7 @@ const BUILT: Record<BuildingId, { x: number; y: number; drawing: string }> = {
   },
   sluice: {
     x: 586,
-    y: 77,
+    half: 19,
     drawing:
       p('M-19 2V-19H-9V2zM9 2V-19H19V2z', '#8d9791') +
       p('M-9 2V-12H9V2z', WOOD) +
@@ -553,22 +545,55 @@ const BUILT: Record<BuildingId, { x: number; y: number; drawing: string }> = {
   },
   boardwalk: {
     x: 631,
-    y: 85,
+    half: 26,
     drawing:
       p('M-26 -6H34V-2H-26z', WOOD) +
       l('M-18 -2V9M0 -2V9M20 -2V9', WOOD_DARK, 3) +
       l('M-14 -6V-2M-2 -6V-2M10 -6V-2M22 -6V-2', WOOD_DARK, 1.3),
   },
 };
+/* One building on its own */
+export const buildingPicture = (id: BuildingId) => {
+  const inWater = id === 'sluice' || id === 'boardwalk';
+  const water = (y: number) => p(`M-200 ${y}H200V20H-200z`, SEA) + l(`M-200 ${y}H200`, FOAM, 1.6);
+  const back = inWater ? '' : p('M-200 1Q0 -8 200 1V20H-200z', GRASS);
+  const shore = water(-3) + p('M-34 20Q-26 -4 0 -4H200V20z', GRASS);
+  /* The water covers the foot of what stands in it */
+  const front = inWater ? water(id === 'boardwalk' ? 5 : 0) : '';
+  return `<svg class="view" viewBox="-80 -64 160 74" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${p('M-200 -90H200V20H-200z', '#eab48d')}${p('M-200 -90H200V-40Q100 -50 0 -42T-200 -46z', '#c97f63')}${id === 'boathouse' ? shore : back}${BUILT[id].drawing}${front}</svg>`;
+};
+
+/* The top of the terp as points of curves: start, control point, end */
+const HILL = [
+  [36, 96, 110, 70, 190, 60],
+  [190, 60, 270, 50, 310, 50],
+  [310, 50, 355, 50, 400, 50],
+  [400, 50, 480, 52, 540, 64],
+  [540, 64, 600, 76, 624, 96],
+] as const;
+function groundAt(x: number) {
+  const [x0, y0, x1, y1, x2, y2] = HILL.find((part) => x <= part[4]) ?? HILL[4];
+  const at = (t: number, a: number, b: number, c: number) =>
+    (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t ** 2 * c;
+  let t = 0;
+  while (t < 1 && at(t, x0, x1, x2) < x) t += 0.01;
+  return at(t, y0, y1, y2);
+}
+/* On a slope, a building stands as low as its lower side, otherwise that side would hang in the air. */
+const floorOf = ({ x, half }: { x: number; half: number }) =>
+  Math.round(Math.max(groundAt(x - half), groundAt(x + half))) + 1;
 /* The sites that are still free are marked out faintly. */
 export const terpPicture = (built: readonly BuildingId[]) => {
-  const site = ({ x, y }: { x: number; y: number }) =>
-    l(
+  const site = (place: { x: number; half: number }) => {
+    const { x } = place;
+    const y = floorOf(place);
+    return l(
       `M${x - 15} ${y}v-7M${x + 15} ${y}v-7M${x - 15} ${y - 5}H${x + 15}`,
       '#e9dcb4',
       1.6,
       'opacity=".55" stroke-dasharray="3 3"',
     );
+  };
   return (
     `<g transform="scale(4 1)">${sky(EVENING)}</g>` +
     disc(124, 20, 9) +
@@ -579,7 +604,9 @@ export const terpPicture = (built: readonly BuildingId[]) => {
     house(308, 51, 1.15) +
     (Object.keys(BUILDINGS) as BuildingId[])
       .map((id) => {
-        const { x, y, drawing } = BUILT[id];
+        const { x, drawing } = BUILT[id];
+        /* The boardwalk lies over the water */
+        const y = id === 'boardwalk' ? 85 : floorOf(BUILT[id]);
         return built.includes(id) ? put(x, y, 0, 1, drawing) : site(BUILT[id]);
       })
       .join('')

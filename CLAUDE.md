@@ -25,7 +25,7 @@ This also applies to Claude sessions: use such a name instead of a preassigned o
 ## Structure
 
 - Rules go into `src/rules.ts` and content into `src/content.ts`, both without texts and without the page, so that `tests/check.ts` can try them quickly.
-- A new card, relic or enemy needs an entry in `src/content.ts` and its texts in every language, a card also a picture in `src/card-art.ts` or the file of its hero. The type check reports what is missing. Afterwards `npm run simulate` shows whether the balance still fits.
+- A new card, relic or enemy needs an entry in `src/content.ts` and its texts in every language, a card also a picture in `src/card-art.ts` or the file of its hero, a relic or brew one in `src/item-art.ts`. Each choice of an event lists in `signs` what it brings, and `npm test` compares that with what really happens. The type check reports what is missing. Afterwards `npm run simulate` shows whether the balance still fits.
 - Chance in the rules comes only from `random()` in `src/rules.ts`, so that the same seed leads to the same campaign.
 - Ids of cards, relics and so on are part of saved games: renaming one makes running campaigns unusable. So does raising `RUN_VERSION`.
 - `src/` is the root for Vite, `public/` is copied into the build unchanged, `dist/` is generated.

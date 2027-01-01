@@ -3,7 +3,16 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { ADDRESS, SERVER } from '../src/address.ts';
 import { scene, START_SCENE } from '../src/art.ts';
-import { CARDS, type CardId, ENEMIES, type HeroId, HEROES } from '../src/content.ts';
+import {
+  CARDS,
+  type CardId,
+  type Choice,
+  ENEMIES,
+  EVENTS,
+  type HeroId,
+  HEROES,
+  TURNING_POINTS,
+} from '../src/content.ts';
 import { readChronicle, readRun } from '../src/chronicle.ts';
 import {
   entryHtml,
@@ -283,6 +292,47 @@ for (const [language, texts] of Object.entries(LANGUAGES)) {
       const lengths = group.map((text) => text.length);
       assert.ok(Math.max(...lengths) - Math.min(...lengths) < 30, group.join('\n'));
     }
+  }
+}
+
+/* ---------- Decisions: the signs say what really happens ---------- */
+{
+  const COUNTED = ['life', 'maxLife', 'thalers', 'wood', 'coast', 'sea', 'shards'] as const;
+  type Counted = Record<(typeof COUNTED)[number], number>;
+  const count = ({ life, maxLife, thalers, wood, coast, sea, shards }: rules.Run): Counted => ({
+    life,
+    maxLife,
+    thalers,
+    wood,
+    coast,
+    sea,
+    shards,
+  });
+  function fits({ signs, take }: Choice, seed: number) {
+    rules.newRun('warden', 0, 'denseFog', 10, seed);
+    Object.assign(rules.run, { life: 40, thalers: 500, wood: 10 });
+    const before = count(rules.run);
+    take();
+    const after = count(rules.run);
+    return COUNTED.every((id) => {
+      const change = after[id] - before[id];
+      const sign = signs[id];
+      if (sign === '?' || signs.luck === '?') return true;
+      if (sign === '+') return change > 0;
+      if (sign === '-') return change < 0;
+      /* More life at most also heals, less may cost some */
+      if (id === 'life' && sign === undefined && signs.maxLife !== undefined) return true;
+      return change === (sign ?? 0);
+    });
+  }
+  const decisions = [...Object.values(EVENTS).map(({ choices }) => choices), ...TURNING_POINTS];
+  for (const choice of decisions.flat()) {
+    /* Some relics change life or thalers themselves, so one of several seeds has to fit */
+    const seeds = choice.signs.relic === undefined ? [1] : Array.from({ length: 20 }, (_, i) => i);
+    assert.ok(
+      seeds.some((seed) => fits(choice, seed)),
+      `${JSON.stringify(choice.signs)} does not fit ${String(choice.take)}`,
+    );
   }
 }
 
