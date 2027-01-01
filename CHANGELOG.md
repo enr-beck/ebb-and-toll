@@ -2,6 +2,13 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.26] - 2027-01-01 20:45 UTC - Halligen and wrecks in detail
+
+### Changed
+
+- The enemies of the second and third chapter have many more details ([#32](https://github.com/enr-beck/ebb-and-toll/pull/32))
+- The halligen have thatched houses, sheep and haystacks, and the field of wrecks has rigging, torn sails and lost cargo ([#32](https://github.com/enr-beck/ebb-and-toll/pull/32))
+
 ## [0.1.25] - 2027-01-01 20:38 UTC - A closer look at the mud flats
 
 ### Changed
