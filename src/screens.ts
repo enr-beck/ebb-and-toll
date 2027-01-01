@@ -46,6 +46,8 @@ export const ui = {
   setup: { hero: 'warden' as HeroId, storm: 0, omens: [] as OmenId[], omen: 'denseFog' as OmenId },
   /* Card in the hand that waits for its target */
   selected: null as number | null,
+  /* Key of the enemy that the next cards are meant for */
+  marked: null as number | null,
   /* The enemies act, or the end of a fight is being shown */
   busy: false,
   layingBoardwalk: false,
@@ -317,7 +319,7 @@ const standing = (figure: string) =>
 function enemyHtml(enemy: rules.Enemy) {
   const kind = ENEMIES[enemy.id];
   const { name } = texts.enemies[enemy.id];
-  return `<div class="figure ${kind.rank ? 'big' : ''} ${ui.selected !== null ? 'targetable' : ''}" data-key="${enemy.key}" data-do="target" data-value="${enemy.key}">
+  return `<div class="figure ${kind.rank ? 'big' : ''} ${ui.selected !== null ? 'targetable' : ''} ${ui.marked === enemy.key ? 'marked' : ''}" data-key="${enemy.key}" data-do="target" data-value="${enemy.key}">
     ${intentHtml(enemy)}<div class="picture" ${tip(name, enemyTraits(enemy))}>${standing(sprite(kind.sprite, kind.colours))}${blockHtml(enemy.block)}</div>
     ${lifeHtml(enemy.life, enemy.maxLife, enemy.block)}<div class="figure-name">${escape(name)}</div><div class="status">${statusHtml(enemy.status)}</div></div>`;
 }

@@ -954,8 +954,22 @@ body:not(.flood) .body {
 .figure.targetable .picture {
   filter: drop-shadow(0 0 7px var(--light));
 }
-.figure.targetable:hover .picture {
+.figure.targetable:hover .picture,
+.figure.targetable.over .picture {
   filter: drop-shadow(0 0 16px #fff);
+}
+.enemies .figure {
+  cursor: pointer;
+}
+.figure.marked .picture {
+  filter: drop-shadow(0 0 9px var(--light));
+}
+.figure.marked .figure-name {
+  background: var(--light);
+  color: var(--ink);
+  text-shadow: none;
+  border-radius: 4px;
+  padding: 0 7px;
 }
 .figure.hit .picture {
   animation: hit 0.38s;
@@ -1070,6 +1084,8 @@ body:not(.flood) .body {
   container-type: inline-size;
 }
 .hand .card {
+  /* Otherwise a finger would scroll instead of dragging the card */
+  touch-action: none;
   /* The more cards, the more they overlap */
   --squeeze: max(0px, (var(--cards) * var(--card-width) + 50px - 100cqw) / (var(--cards) - 1));
   margin: 0 calc(var(--squeeze) / -2);
@@ -1090,6 +1106,23 @@ body:not(.flood) .body {
 .hand .card.selected {
   transform: translateY(-44px) scale(1.12) !important;
   z-index: 8;
+  box-shadow:
+    0 0 0 4px var(--light),
+    0 12px 26px #0008;
+}
+/* Above the hints */
+.bottom:has(.dragged) {
+  z-index: 7;
+}
+.hand .card.dragged {
+  transform: translate(var(--x, 0), var(--y, 0)) scale(0.8) !important;
+  transform-origin: center;
+  transition: none;
+  z-index: 10;
+  cursor: grabbing;
+  opacity: 0.85;
+}
+.hand .card.dragged.ready {
   box-shadow:
     0 0 0 4px var(--light),
     0 12px 26px #0008;

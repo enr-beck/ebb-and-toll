@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Ebb & Toll: The Bells of Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.9] - 2027-01-01 15:19 UTC - Karten ziehen
+
+### Neu
+
+- **Zieh Karten aus der Hand:** einen Angriff auf den Gegner, den er treffen soll, und Karten ohne Ziel irgendwohin oberhalb der Hand. Lässt du woanders los oder drückst Esc, kommt die Karte zurück.
+- **Wähle erst den Gegner:** Klicke einen Gegner an, und die nächsten angeklickten Karten gelten ihm, bis er fällt, du ihn noch einmal anklickst oder Esc drückst.
+
 ## [0.1.8] - 2027-01-01 14:56 UTC - Rahmen nach Seltenheit
 
 ### Geändert

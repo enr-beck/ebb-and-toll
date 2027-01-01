@@ -2,6 +2,13 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.9] - 2027-01-01 15:19 UTC - Drag your cards
+
+### Added
+
+- **Drag cards out of your hand:** drop an attack on the enemy it should hit, and cards without a target anywhere above your hand. Let go elsewhere or press Esc, and the card goes back. ([#10](https://github.com/enr-beck/ebb-and-toll/pull/10))
+- **Choose the enemy first:** click an enemy, and the cards you click next are aimed at it until it falls, you click it again or press Esc. ([#10](https://github.com/enr-beck/ebb-and-toll/pull/10))
+
 ## [0.1.8] - 2027-01-01 14:56 UTC - Frames by rarity
 
 ### Changed

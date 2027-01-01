@@ -106,7 +106,7 @@ const en: Texts = {
   },
   hints: [
     'Above each enemy you see what it does next. A blade with a number is damage. Your block absorbs it, but expires at the start of your next turn.',
-    'Cards cost energy. Click a card and then, if needed, an enemy. Or press the number keys, and E ends the turn.',
+    'Cards cost energy. Drag a card onto an enemy or into the field. You can also click one after the other, in any order. Or press the number keys, and E ends the turn.',
     'At the top you see the tide. Some cards only work at ebb or flood, and some enemies are stronger then. The dots show how many turns it stays.',
   ],
   understood: 'Got it',
