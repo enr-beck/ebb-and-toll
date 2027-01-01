@@ -167,12 +167,8 @@ const TYPE_ICONS: Record<(typeof CARDS)[CardId]['type'], IconId> = {
   power: 'fire',
   burden: 'sack',
 };
-function cardPicture(id: CardId) {
-  const drawing = CARD_ART[id];
-  return drawing
-    ? `<svg viewBox="0 0 160 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${drawing}</svg>`
-    : icon(CARDS[id].icon);
-}
+const cardPicture = (id: CardId) =>
+  `<svg viewBox="0 0 160 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${CARD_ART[id]}</svg>`;
 function cardHtml(copy: Offer & { free?: boolean }, options: CardOptions = {}) {
   const card = CARDS[copy.id];
   const cost = rules.costOf(copy);

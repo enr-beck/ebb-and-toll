@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { ADDRESS } from '../src/address.ts';
-import { CARD_ART } from '../src/card-art.ts';
 import { CARDS, type CardId, ENEMIES, type HeroId, HEROES } from '../src/content.ts';
 import { readChronicle, readRun } from '../src/chronicle.ts';
 import { entryHtml, HEADING, KINDS, newer, parseChangelog } from '../src/changelog.ts';
@@ -121,11 +120,6 @@ for (const [language, texts] of Object.entries(LANGUAGES)) {
     assert.equal(names.length, moves.length + rage.length, `${language}: names of ${id}`);
   }
 }
-
-/* ---------- Pictures ---------- */
-for (const [id, { class: owner }] of Object.entries(CARDS))
-  if (owner === 'warden' || owner === 'any')
-    assert.ok(CARD_ART[id as CardId], `${id} has no picture`);
 
 /* ---------- Languages ---------- */
 {

@@ -2,6 +2,12 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.7] - 2027-01-01 14:55 UTC - Pictures on every card
+
+### Added
+
+- **The cards of the Wrecker and the Bell Ringer have pictures,** so every card in the game has one now. ([#8](https://github.com/enr-beck/ebb-and-toll/pull/8))
+
 ## [0.1.6] - 2027-01-01 14:46 UTC - Places with pictures
 
 ### Added
