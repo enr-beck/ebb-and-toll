@@ -20,8 +20,8 @@ Out of scope: pictures of cards, relics and places, except that heroes and enemi
 ## Work packages
 
 - [x] Chapter 1: three heroes, crab, worm, bird, jellyfish, ghost, human, mud, the mud flats
-- [ ] Chapter 2: rat, ox, eel, rider, wave and the marsh
-- [ ] Chapter 3: clam, ray, kraken, figurehead, diver and the wrecks
+- [x] Chapter 2: rat, ox, eel, rider, wave and the marsh
+- [x] Chapter 3: clam, ray, kraken, figurehead, diver and the wrecks
 - [ ] Chapter 4: tree, wisp, stag, wolf, monk and the forest
 - [ ] Chapter 5: organ, bell, Rungholt and the start screen
 - [ ] Pictures for the link preview and the website still right
@@ -29,6 +29,7 @@ Out of scope: pictures of cards, relics and places, except that heroes and enemi
 ## Status log
 
 - 2027-01-01: Phase created, three levels drafted, Enrico chose the second. Chapter 1 done.
+- 2027-01-01: Chapters 2 and 3 done.
 
 ## Open items
 

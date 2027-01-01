@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.26] - 2027-01-01 20:45 UTC - Halligen und Wracks im Detail
+
+### Geändert
+
+- Die Gegner des zweiten und dritten Kapitels haben viel mehr Details
+- Auf den Halligen gibt es Reetdachhäuser, Schafe und Heuhaufen, im Wrackfeld Takelage, zerrissene Segel und verlorene Ladung
+
 ## [0.1.25] - 2027-01-01 20:38 UTC - Das Watt aus der Nähe
 
 ### Geändert

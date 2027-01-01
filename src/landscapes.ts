@@ -51,24 +51,22 @@ const WITHY =
   o(0, 0, 12, 2.5, '#3f342d', 'opacity=".5"') +
   l('M0 0L2 -74', '#4a403a', 4) +
   l('M2 -70l-9 -20M2 -72l-2 -26M2 -72l6 -24M2 -66l13 -18M1 -62l-13 -14', '#4a403a', 2);
-const cloud = (place: Place, opacity: number) =>
+const cloud = (place: Place, opacity: number, shade = '#7f9493') =>
   `<g opacity="${opacity}">${at(
     place,
     p(
       'M-190 24Q-180 2 -140 4Q-130 -30 -86 -24Q-60 -62 -10 -44Q30 -70 66 -34Q112 -42 126 -6Q176 -8 190 24Q80 34 -190 24z',
       'url(#cloud)',
     ) +
-      p(
-        'M-190 24Q-120 10 -60 16Q20 2 90 14Q150 8 190 24Q80 34 -190 24z',
-        '#7f9493',
-        'opacity=".55"',
-      ) +
+      p('M-190 24Q-120 10 -60 16Q20 2 90 14Q150 8 190 24Q80 34 -190 24z', shade, 'opacity=".55"') +
       p(
         'M-82 -20Q-56 -52 -12 -38Q-40 -34 -52 -12Q-64 -22 -82 -20zM10 -46Q40 -60 62 -28Q40 -36 24 -24z',
         '#fff8ea',
         'opacity=".8"',
       ),
   )}</g>`;
+const cloudColours = (light: string, dark: string) =>
+  `<defs><linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>`;
 /* A fence of brushwood that catches the silt, from left to right */
 function fence(x: number, y: number, count: number, stepX: number, stepY: number, size: number) {
   const posts = Array.from({ length: count }, (_, i): Place => [
@@ -136,8 +134,8 @@ interface Landscape {
 }
 /* The mud flats of the first chapter */
 const wattSky = () =>
-  `<defs><linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d0" stop-opacity=".26"/><stop offset="1" stop-color="#fff3d0" stop-opacity="0"/></linearGradient>` +
-  `<linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdeedd"/><stop offset="1" stop-color="#b9b3a6"/></linearGradient></defs>` +
+  `<defs><linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d0" stop-opacity=".26"/><stop offset="1" stop-color="#fff3d0" stop-opacity="0"/></linearGradient></defs>` +
+  cloudColours('#fdeedd', '#b9b3a6') +
   p(
     'M977 232L449 560H629L983 232zM993 232L721 560H826L999 232zM1014 232L1078 560H1168L1020 232zM1029 232L1333 560H1498L1035 232z',
     'url(#ray)',
@@ -278,6 +276,282 @@ const marsh = () =>
     })
     .join('');
 
+/* The halligen of the second chapter: dwelling mounds in pale light */
+const SHEEP =
+  o(0, 1, 10, 2, '#2e3a2c', 'opacity=".35"') +
+  l('M-5 -2V1M5 -2V1', '#2b2b28', 1.8) +
+  p('M-9 -5Q-11 -12 -4 -12Q0 -16 5 -12Q11 -12 9 -5Q6 -1 0 -2Q-6 -1 -9 -5Z', '#eeeade') +
+  p('M9 -5Q11 -11 6 -12Q7 -6 0 -2Q6 -1 9 -5Z', '#bdb9a9') +
+  p('M-9 -12Q-15 -13 -15 -8Q-12 -5 -8 -8Z', '#33322e');
+const HAYSTACK =
+  p('M-22 0Q-22 -34 0 -44Q22 -34 22 0Z', '#b59a58') +
+  p('M0 -44Q22 -34 22 0H6Q14 -26 0 -44Z', '#8a7340') +
+  l('M-14 -8L-12 -18M-4 -10L-3 -24M-12 -26L-7 -34M8 -8L8 -20', '#6f5b30', 1.6) +
+  l('M0 -44V-54', '#5b4a39', 2.5);
+const WIND_TREE =
+  l('M0 0Q4 -24 -4 -44M0 -22Q10 -34 22 -38', '#4a4034', 5) +
+  p('M-10 -40Q-14 -66 14 -66Q44 -72 62 -52Q50 -46 40 -46Q28 -32 10 -36Q0 -32 -10 -40Z', '#4c6350') +
+  p('M62 -52Q50 -46 40 -46Q28 -32 10 -36Q34 -42 40 -60Q54 -60 62 -52Z', '#37493b');
+const halligSky = () =>
+  cloudColours('#f0f1e6', '#a9b5aa') +
+  cloud([210, 250, 1.2], 0.7, '#7d9089') +
+  cloud([1320, 210, 1.1], 0.65, '#7d9089') +
+  cloud([760, 190, 0.8], 0.55, '#7d9089') +
+  cloud([1560, 340, 0.9], 0.6, '#7d9089') +
+  cloud([960, 360, 0.7], 0.55, '#7d9089') +
+  cloud([470, 380, 0.6], 0.55, '#7d9089') +
+  // Geese on their way
+  l(
+    'M1120 292l7 -4 7 4M1138 282l7 -4 7 4M1156 272l7 -4 7 4M1174 262l7 -4 7 4M1192 272l7 -4 7 4M1210 282l7 -4 7 4M1228 292l7 -4 7 4',
+    '#33443f',
+    2.2,
+  );
+const mound = (c: Colours) =>
+  p('M-170 10Q-90 -50 0 -52 90 -50 170 10z', c[3]) +
+  p('M10 -52Q90 -50 170 10H96Q70 -34 10 -52z', '#3f5345', 'opacity=".55"') +
+  l('M-150 2Q-84 -42 -66 -46', '#8aa37f', 3, 'opacity=".7"') +
+  // Path and garden fence
+  p('M-22 -48Q-30 -24 -58 10H-30Q-10 -20 -8 -48z', '#a99a78', 'opacity=".75"') +
+  // House with a thatched roof
+  p('M-62 -48V-88H52V-48z', '#a9543c') +
+  p('M20 -48V-88H52V-48z', '#7c3a29') +
+  l('M-60 -58H18M-60 -68H18M-60 -78H18', '#8a4230', 1.2) +
+  p('M-74 -84L-46 -134H36L64 -84z', '#5b4a39') +
+  p('M36 -134L64 -84H10z', '#42352a') +
+  l(
+    'M-62 -90L-44 -124M-48 -90L-34 -126M-32 -90L-22 -128M-16 -90L-10 -128M0 -90L4 -128M14 -90L18 -126',
+    '#7a6650',
+    2,
+  ) +
+  l('M-48 -134H38', '#8a7558', 5) +
+  p('M-8 -150H6V-132H-8z', '#8a4230') +
+  p(
+    'M0 -152Q-10 -166 4 -176Q18 -188 10 -204Q30 -192 20 -176Q8 -166 8 -152z',
+    '#e9ece2',
+    'opacity=".4"',
+  ) +
+  // Windows, door
+  p('M-42 -78h20v20h-20zM20 -78h18v20H20z', '#e9e4d2') +
+  p('M-40 -76h16v16h-16zM22 -76h14v16H22z', '#ffe1a0') +
+  l('M-32 -76v16M-40 -68h16M29 -76v16M22 -68h14', '#e9e4d2', 1.5) +
+  p('M-14 -48V-76Q-6 -82 2 -76V-48z', '#2f5a5c') +
+  l('M-1 -60v2', '#d8b27a', 2) +
+  // Tree, bent by the wind
+  p('M78 -46q-4-60 18-74 24 16 18 74z', '#4c6350') +
+  p('M96 -120q24 16 18 74h-14q8 -40 -4 -74z', '#37493b') +
+  l('M-118 -18V-32M-104 -24V-38M-90 -30V-44M-122 -26L-86 -42', '#6b5a45', 2.5);
+const halligHorizon = (c: Colours) =>
+  at([180, 486, 1], mound(c)) +
+  at([620, 486, 0.6], mound(c)) +
+  at([1230, 486, 1.15], mound(c)) +
+  p('M760 482Q850 458 960 480z', '#7d9484') +
+  all(
+    [
+      [838, 470, 0.5],
+      [872, 469, 0.62],
+    ],
+    HOUSE,
+  ) +
+  at([330, 498, 0.9], HAYSTACK) +
+  at([1040, 500, 1.1], HAYSTACK) +
+  at([1078, 502, 0.8], HAYSTACK) +
+  at([470, 500, 0.9], WIND_TREE) +
+  at([1468, 500, 1.2], WIND_TREE);
+const halligGround = (c: Colours) =>
+  // Grass in two greens, with the dark edge of a ditch
+  p('M0 540Q240 526 470 542T900 548Q760 566 520 562T0 566z', '#8a9868', 'opacity=".5"') +
+  p('M1100 560Q1300 546 1600 558V580Q1380 590 1100 560z', '#8a9868', 'opacity=".45"') +
+  p('M0 690Q200 676 420 700Q340 720 160 716T0 722z', '#8a9868', 'opacity=".35"') +
+  // Tufts
+  l(
+    scatter(110, 23, (random) => {
+      const y = Math.round(536 + random() * 300);
+      const x = Math.round(random() * 1580);
+      const size = Math.round(5 + (y - 530) * 0.05);
+      return isWet(x, y)
+        ? ''
+        : `M${x} ${y}q${-size / 2} ${-size * 0.6} ${-size * 0.8} ${-size}M${x} ${y}v${-size * 1.3}M${x} ${y}q${size / 2} ${-size * 0.6} ${size * 0.9} ${-size * 0.9}`;
+    }),
+    c[5],
+    2,
+    'opacity=".8"',
+  ) +
+  ['#a58bb4', '#e6dcae']
+    .map((colour, i) =>
+      scatter(26, 51 + i, (random) => {
+        const y = Math.round(550 + random() * 230);
+        const x = Math.round(random() * 1590);
+        return isWet(x, y) ? '' : o(x, y, 2.4, 1.9, colour);
+      }),
+    )
+    .join('') +
+  all(
+    [
+      [250, 560, 0.9],
+      [290, 572, 1.05],
+      [200, 580, 1.1],
+      [1290, 560, 0.9],
+      [1350, 574, 1.1],
+      [1450, 566, 1],
+      [1110, 574, 1],
+    ],
+    SHEEP,
+  ) +
+  // Meadow fence and a footbridge over the ditch
+  l(
+    'M60 596V570M120 600V573M180 606V578M240 612V584M1380 640V610M1440 646V616M1500 650V620M1560 652V622',
+    '#5b4a39',
+    5,
+  ) +
+  l('M52 580L248 594M52 590L248 604M1372 622L1572 632M1372 632L1572 642', '#7a6650', 3.4) +
+  p('M700 568L790 586L782 600L690 582z', '#8a6f52') +
+  l('M716 571L708 585M734 575L726 589M752 579L744 593M770 583L762 597', '#5b4a39', 2) +
+  puddle('M1180 660Q1270 648 1340 656Q1380 666 1320 676Q1220 680 1180 660z') +
+  puddle('M120 660Q200 650 280 658Q310 668 240 674Q160 678 120 660z');
+
+/* The field of wrecks of the third chapter */
+const CRATE =
+  o(0, 1, 26, 4, '#2a1f1c', 'opacity=".45"') +
+  p('M-20 0V-28H20V0z', '#8a6444') +
+  p('M8 0V-28H20V0z', '#5f432d') +
+  l('M-20 -19H20M-20 -9H20', '#4a3324', 2) +
+  l('M-16 0V-28M16 0V-28', '#a87f58', 3);
+const BARREL =
+  o(0, 1, 20, 4, '#2a1f1c', 'opacity=".45"') +
+  p('M-14 0Q-20 -18 -14 -36H14Q20 -18 14 0z', '#7d5638') +
+  p('M4 -36H14Q20 -18 14 0H4Q10 -18 4 -36z', '#553823') +
+  l('M-17 -9H17M-17 -27H17', '#3b3634', 3) +
+  l('M-6 -34V-2', '#a87f58', 1.6);
+const ANCHOR =
+  o(0, 2, 34, 5, '#2a1f1c', 'opacity=".4"') +
+  `<g transform="rotate(24)">${l('M0 -4V-62M-16 -50H16M-26 -24Q-22 -2 0 -2Q22 -2 26 -24', '#3a3f42', 7)}${l('M-2 -8V-58M-14 -52H6M-24 -22Q-20 -6 -6 -4', '#7a8485', 1.8)}<circle cx="0" cy="-69" r="7" fill="none" stroke="#3a3f42" stroke-width="5"/></g>`;
+const CROW =
+  p('M-12 0Q-4 -12 6 -12Q8 -18 14 -16L20 -14L14 -12Q12 0 -2 1L-14 5z', '#1f1a1d') +
+  l('M0 1V7M4 0V6', '#1f1a1d', 1.6);
+const wreck = (c: Colours) =>
+  p('M-190 -60Q-120 20 0 20 130 20 190 -90 120 -60 0 -58 -110 -56 -190 -60z', c[3]) +
+  // A hole with the ribs showing
+  p('M-110 -50Q-96 -20 -60 -4L-20 -8Q-30 -34 -24 -56z', '#1f191d') +
+  l('M-96 -52Q-88 -24 -66 -6M-74 -54Q-68 -28 -50 -6M-50 -56Q-46 -30 -32 -8', '#8a7a72', 4) +
+  l(
+    'M-176 -46Q-130 -30 -106 -28M-22 -36Q90 -36 176 -66M-150 -26Q-120 -14 -90 -8M-16 -18Q90 -16 156 -40M-110 -4Q0 10 110 -6',
+    '#2f282d',
+    2.6,
+  ) +
+  l('M-186 -58Q-110 -53 0 -55T186 -86', '#8a7a72', 3.4) +
+  [20, 62, 104, 146].map((x, i) => o(x, -26 - i * 5, 5, 5, '#1f191d')).join('') +
+  // Masts and yards with torn sails and ropes
+  l('M-60 -56V-250M50 -58V-210', c[3], 9) +
+  l('M-63 -60V-246M47 -62V-206', '#8a7a72', 2) +
+  l('M-120 -200H-4M0 -160H100M-104 -232H-20', c[3], 6) +
+  p('M-118 -198Q-90 -150 -112 -104L-98 -116L-90 -98L-80 -116L-66 -120V-198z', c[2]) +
+  p('M-84 -198Q-70 -160 -78 -118L-66 -120V-198z', '#5d4f56', 'opacity=".7"') +
+  p('M54 -158Q84 -130 74 -96L84 -106L90 -92L98 -158z', c[2]) +
+  l('M-60 -248L-178 -62M-60 -248L50 -208L176 -84M50 -208L0 -60M-60 -248L-10 -58', '#3b3237', 1.8) +
+  l('M-60 -250V-262', c[3], 4) +
+  p('M-60 -262Q-44 -268 -34 -258Q-46 -254 -60 -250z', '#a8442f') +
+  l('M-130 -30L-120 6M0 -42V16M70 -46L64 12', c[2], 4, 'opacity=".6"') +
+  p('M-60 20Q-54 2 -30 8Q-10 0 10 12L16 20z', '#54443a');
+const wreckSky = () =>
+  cloudColours('#f2b48c', '#8d6468') +
+  cloud([240, 240, 1.3], 0.6, '#5b4a55') +
+  cloud([1380, 200, 1.1], 0.6, '#5b4a55') +
+  cloud([700, 170, 0.9], 0.5, '#5b4a55') +
+  cloud([560, 350, 0.7], 0.55, '#5b4a55') +
+  cloud([1500, 360, 0.9], 0.6, '#5b4a55') +
+  // Thin clouds in front of the low sun
+  p(
+    'M820 404Q920 392 1010 400T1210 398Q1120 414 1000 412T820 404zM880 452Q960 442 1040 450T1240 446Q1140 464 1040 462T880 452z',
+    '#a86a60',
+    'opacity=".75"',
+  ) +
+  all(
+    [
+      [640, 290, 1.1],
+      [684, 274, 0.9],
+      [1180, 250, 1.1],
+      [1222, 268, 0.8],
+      [380, 320, 0.8],
+    ],
+    FLYING_GULL,
+  );
+const wreckHorizon = (c: Colours) =>
+  // Masts far away
+  l(
+    'M420 480V392M404 410H438M470 482V418M960 480V400M944 418H978M1010 482V426M1540 480V380M1520 402H1562',
+    '#6d5a62',
+    4,
+  ) +
+  p('M396 480Q440 466 494 482zM936 480Q980 468 1034 482zM1500 480Q1550 462 1590 480z', '#6d5a62') +
+  `<g transform="translate(760 540) scale(.5) rotate(-5)">${wreck(c)}</g>` +
+  `<g transform="translate(210 540) rotate(-8)">${wreck(c)}</g>` +
+  `<g transform="translate(1290 540) scale(1.25) rotate(10)">${wreck(c)}</g>`;
+const wreckGround = (c: Colours) =>
+  ripples(110, 29, c[5]) +
+  puddle('M940 616Q1020 602 1110 608Q1170 618 1120 630Q1010 640 940 616z') +
+  puddle('M1320 700Q1410 686 1500 694Q1540 706 1470 714Q1370 720 1320 700z') +
+  puddle('M100 746Q180 732 280 740Q310 752 240 762Q140 768 100 746z') +
+  // The low sun on the wet ground
+  l(
+    scatter(30, 43, (random) => {
+      const y = Math.round(536 + random() * 200);
+      return `M${Math.round(1010 + (random() - 0.5) * (70 + (y - 530) * 0.9))} ${y}h${Math.round(10 + random() * 40)}`;
+    }),
+    '#ffd9a8',
+    2.4,
+    'opacity=".45"',
+  ) +
+  all(
+    [
+      [420, 590, 0.9],
+      [466, 596, 0.75],
+      [1160, 590, 0.8],
+      [1540, 640, 1.2],
+    ],
+    CRATE,
+  ) +
+  all(
+    [
+      [500, 602, 0.8],
+      [1120, 596, 0.75],
+      [70, 640, 1.1],
+      [1490, 650, 1.05],
+    ],
+    BARREL,
+  ) +
+  at([330, 680, 1], ANCHOR) +
+  at([1270, 690, 0.9], ANCHOR) +
+  // Chain, planks and ribs in the mud
+  l('M358 690q14 10 30 4t32 6 34 4', '#3a3f42', 5, 'stroke-dasharray="9 5"') +
+  p(
+    'M180 590L270 580L272 588L182 598zM1390 600L1500 612L1498 620L1388 608zM640 612L700 596L703 603L643 619z',
+    '#7d5a40',
+  ) +
+  l('M186 595L266 586M1394 605L1492 616', '#4a3324', 1.6) +
+  l(
+    'M90 700Q84 650 110 622M124 708Q120 656 146 630M160 712Q158 666 182 640M1430 690Q1440 640 1420 610M1464 686Q1476 642 1456 612',
+    '#4a3b35',
+    8,
+  ) +
+  l('M87 696Q82 652 106 626M121 704Q118 660 142 634', '#8a7464', 2) +
+  all(
+    [
+      [1158, 567, 0.8],
+      [112, 618, 1],
+    ],
+    CROW,
+  );
+/* Beams of another wreck, close by */
+const wreckFront = () =>
+  p('M0 900V780Q120 760 220 812T380 900zM1600 900V772Q1480 756 1390 806T1220 900z', '#221b1d') +
+  l(
+    'M30 800Q20 700 62 650M90 800Q84 712 124 668M150 812Q150 736 186 700M1570 800Q1584 704 1540 650M1508 800Q1516 716 1476 672',
+    '#2b2224',
+    18,
+  ) +
+  l('M22 790Q14 704 54 654M82 792Q78 716 116 672M1562 790Q1574 706 1532 656', '#5b4743', 2.6) +
+  l('M62 660Q100 690 124 674T186 706', '#3b3032', 5);
+
 const LANDSCAPES: Landscape[] = [
   {
     colours: ['#5d8792', '#f3c7a4', '#93a19d', '#6f736b', '#8a7463', '#6b594c'],
@@ -288,47 +562,17 @@ const LANDSCAPES: Landscape[] = [
   },
   {
     colours: ['#4a6068', '#cfd6c6', '#8aa097', '#5a7160', '#6d7a55', '#4f5b3f'],
-    horizon: (c) =>
-      [
-        [180, 1],
-        [620, 0.6],
-        [1230, 1.15],
-      ]
-        .map(
-          ([x, s]) =>
-            `<g transform="translate(${x} 486) scale(${s})">` +
-            p('M-170 10Q-90 -50 0 -52 90 -50 170 10z', c[3]) +
-            p('M-62 -48V-88H52V-48z', '#a9543c') +
-            p('M-74 -84L-46 -134H36L64 -84z', '#5b4a39') +
-            p('M36 -134L64 -84H10z', '#42352a') +
-            p('M-40 -76h16v16h-16zM8 -76h16v16H8z', '#ffe1a0') +
-            p('M78 -46q-4-60 18-74 24 16 18 74z', c[3]) +
-            '</g>',
-        )
-        .join(''),
+    horizon: halligHorizon,
+    sky: halligSky,
+    ground: halligGround,
+    front: marsh,
   },
   {
     colours: ['#2d4754', '#dd9470', '#7c6a70', '#4e434b', '#75604f', '#54443a'],
-    horizon: (c) =>
-      [
-        [210, 1, -8],
-        [1290, 1.25, 10],
-        [760, 0.5, -5],
-      ]
-        .map(
-          ([x, s, r]) =>
-            `<g transform="translate(${x} 540) scale(${s}) rotate(${r})">` +
-            p('M-190 -60Q-120 20 0 20 130 20 190 -90 120 -60 0 -58 -110 -56 -190 -60z', c[3]) +
-            l('M-60 -56V-250M50 -58V-210', c[3], 9) +
-            l('M-120 -200H-4M0 -160H100', c[3], 6) +
-            p(
-              'M-118 -198Q-90 -150 -112 -104L-66 -120V-198zM54 -158Q84 -130 74 -96L98 -158z',
-              c[2],
-            ) +
-            l('M-130 -30L-120 6M-70 -40V14M0 -42V16M70 -46L64 12', c[2], 5) +
-            '</g>',
-        )
-        .join(''),
+    horizon: wreckHorizon,
+    sky: wreckSky,
+    ground: wreckGround,
+    front: wreckFront,
   },
   {
     colours: ['#21352f', '#a9bf9f', '#587363', '#31493d', '#424c37', '#2c3427'],
