@@ -2,6 +2,14 @@
 
 Was sich für Spieler in Ebb & Toll: The Bells of Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.1] - 2027-01-01 14:08 UTC - Die See lebt
+
+### Geändert
+
+- **Die Flut steigt um die Beine:** Im Kampf stehen jetzt alle im Wasser, mit Wellen und Spiegelungen. Bei Ebbe glänzen Priele im Schlick.
+- **Die Landschaft bewegt sich:** Wolken und Nebel ziehen vorbei, und Sonne oder Mond glitzern auf der See.
+- **Treffer haben Wucht:** Wasser oder Schlick spritzt, schwere Treffer erschüttern das Bild, und besiegte Gegner gehen unter.
+
 ## [0.1.0] - 2027-01-01 13:24 UTC - Die erste Version
 
 ### Neu

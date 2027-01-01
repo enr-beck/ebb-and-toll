@@ -22,15 +22,9 @@
     <!-- The intro of Soft Cap Games. First and not as a module, so that the game does not flash up before it -->
     <script vite-ignore src="./softcap-splash.js"></script>
 
+    <!-- src/art.ts draws both -->
     <div id="scene"></div>
-    <div id="water">
-      <svg viewBox="0 0 1600 18" preserveAspectRatio="none" aria-hidden="true">
-        <path
-          d="M0 18V9Q50 0 100 9T200 9 300 9 400 9 500 9 600 9 700 9 800 9 900 9 1000 9 1100 9 1200 9 1300 9 1400 9 1500 9 1600 9V18z"
-          fill="#9fd0c9"
-        />
-      </svg>
-    </div>
+    <div id="water" aria-hidden="true"></div>
 
     <div id="update" role="status" hidden>
       <span data-t="update.text"></span>

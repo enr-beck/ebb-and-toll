@@ -1,6 +1,6 @@
 /* The game on the page: draws it, takes the input and shows one after the other what happens in a fight.
    The rules are in src/rules.ts, the HTML is in src/screens.ts. */
-import { scene } from './art.ts';
+import { impact, scene, sceneLight, water } from './art.ts';
 import { chronicle, createCode, level, loadAll, loadCode, saveAll } from './chronicle.ts';
 import {
   type BuildingId,
@@ -30,7 +30,12 @@ const places = new Map<string, [x: number, y: number]>();
 
 export function drawScene() {
   const number = isShown() ? sceneNumber() : 5;
-  if (number !== shownScene) $('scene').innerHTML = scene(number);
+  if (number !== shownScene) {
+    $('scene').innerHTML = scene(number);
+    const { x, sky } = sceneLight(number);
+    $('water').style.setProperty('--light-x', String(x));
+    $('water').style.setProperty('--sky', sky);
+  }
   shownScene = number;
   const inFight = isShown() && ui.page === 'campaign' && rules.inFight();
   document.body.classList.toggle('flood', inFight && rules.isFlood());
@@ -42,7 +47,9 @@ function draw(keepScroll = false) {
   if (isShown()) {
     const stage = $('stage');
     const before = stage.querySelector('.page')?.scrollTop ?? 0;
+    const figures = [...stage.querySelectorAll<HTMLElement>('.enemies .figure')];
     stage.innerHTML = pageHtml();
+    if (ui.page === 'campaign' && rules.inFight()) sinkDefeated(figures);
     const page = stage.querySelector('.page');
     if (keepScroll && page) page.scrollTop = before;
     /* On phones, the map is wider than the page. */
@@ -55,8 +62,9 @@ function draw(keepScroll = false) {
       ui.page === 'campaign' && rules.inFight() ? fight.hand.map((card) => card.key) : [],
     );
     for (const figure of stage.querySelectorAll<HTMLElement>('.figure')) {
-      const { left, top, width, height } = figure.getBoundingClientRect();
-      places.set(figure.dataset.key ?? '', [left + width / 2, top + height * 0.45]);
+      const picture = figure.querySelector('.picture') ?? figure;
+      const { left, top, width, height } = picture.getBoundingClientRect();
+      places.set(figure.dataset.key ?? '', [left + width / 2, top + height / 2]);
     }
   }
   const dialog = $('dialog');
@@ -72,6 +80,71 @@ function toast(text: string) {
   note.textContent = text;
   $('toasts').append(note);
   setTimeout(() => note.remove(), 4000);
+}
+
+/* Enemies that are gone stay for a moment as a copy and go down. */
+function sinkDefeated(figures: HTMLElement[]) {
+  for (const figure of figures) {
+    const { key } = figure.dataset;
+    const enemy = fight.enemies.find((other) => String(other.key) === key);
+    if (!enemy || enemy.life > 0) continue;
+    const place = places.get(key ?? '');
+    const svg = figure.querySelector('.body svg');
+    if (!place || !svg) continue;
+    const ghost = document.createElement('div');
+    ghost.className = 'defeated';
+    const [x, y] = place;
+    ghost.style.left = `${x}px`;
+    ghost.style.top = `${y}px`;
+    ghost.style.setProperty('--size', figure.classList.contains('big') ? '320px' : '180px');
+    ghost.append(svg);
+    addForAMoment(ghost, 1200);
+  }
+}
+function addForAMoment(element: HTMLElement, ms: number) {
+  $('effects').append(element);
+  setTimeout(() => element.remove(), ms);
+}
+/* Chance only for the looks: it must not use the chance of the rules. */
+const scatter = (from: number, to: number) => from + Math.random() * (to - from);
+/* Drops of water at flood, of mud at ebb */
+function splash(x: number, y: number, count: number, reach: number) {
+  for (let i = 0; i < count; i++) {
+    const drop = document.createElement('i');
+    drop.className = 'drop';
+    drop.style.left = `${x}px`;
+    drop.style.top = `${y}px`;
+    drop.style.setProperty('--dx', `${scatter(-reach, reach)}px`);
+    drop.style.setProperty('--up', `${scatter(-reach * 1.2, -reach * 0.3)}px`);
+    drop.style.setProperty('--size', `${scatter(5, 12)}px`);
+    addForAMoment(drop, 800);
+  }
+}
+function shake(strength: 'light' | 'heavy') {
+  const stage = $('stage');
+  stage.classList.remove('light', 'heavy');
+  stage.getBoundingClientRect();
+  stage.classList.add(strength);
+}
+const HEAVY_HIT = 12;
+function showImpact([x, y]: [x: number, y: number], amount: number) {
+  const star = document.createElement('div');
+  star.className = 'impact';
+  star.innerHTML = impact();
+  star.style.left = `${x}px`;
+  star.style.top = `${y}px`;
+  star.style.setProperty('--size', `${Math.min(220, 80 + amount * 6)}px`);
+  star.style.setProperty('--turn', `${scatter(0, 90)}deg`);
+  addForAMoment(star, 500);
+  splash(x, y + 50, Math.min(14, 4 + Math.round(amount / 2)), 90);
+  if (amount >= HEAVY_HIT) shake('heavy');
+}
+function showTide() {
+  for (const figure of document.querySelectorAll('.figure .picture')) {
+    const { left, width, bottom } = figure.getBoundingClientRect();
+    splash(left + width / 2, bottom, 9, 80);
+  }
+  shake('light');
 }
 
 const effectText = ({ kind, amount, word, card }: rules.Effect) => {
@@ -100,19 +173,23 @@ function showEffects() {
           figure.getBoundingClientRect();
           figure.classList.add(name);
         }
+        if (kind === 'tide') showTide();
+        const place = places.get(String(at));
+        if (kind === 'damage' && place) showImpact(place, effect.amount ?? 0);
         const text = effectText(effect);
         if (!text) return;
         const [x, y] =
           kind === 'tide' || kind === 'bell'
             ? [innerWidth / 2, innerHeight * 0.34]
-            : (places.get(String(at)) ?? [innerWidth / 2, innerHeight / 2]);
+            : (place ?? [innerWidth / 2, innerHeight / 2]);
         const note = document.createElement('span');
         note.textContent = text;
         note.className = kind;
         note.style.left = `${x + ((count % 3) - 1) * 26}px`;
         note.style.top = `${y - (count % 4) * 20}px`;
-        $('effects').append(note);
-        setTimeout(() => note.remove(), 1500);
+        if (kind === 'damage')
+          note.style.fontSize = `${Math.min(60, 32 + (effect.amount ?? 0) * 0.9)}px`;
+        addForAMoment(note, 1500);
       },
       Math.min(i * 70, 900),
     );
@@ -472,6 +549,7 @@ function showTip({ target }: Event) {
 export function prepareGame(goHome: () => void) {
   onHome = goHome;
   loadAll();
+  $('water').innerHTML = water();
   document.addEventListener('click', ({ target }) => {
     const element = target instanceof Element ? target.closest<HTMLElement>('[data-do]') : null;
     if (element?.dataset.do) act(element.dataset.do, element.dataset.value);

@@ -1,0 +1,35 @@
+# Phase 001 – A livelier look
+
+## Scope
+
+The colours, the title font and the paper-cut style fit together, but much of the game is flat, still and looks alike. Enrico wants it to look better before anything else is added.
+
+- **Fight and tides:** the flood rises around the figures, the landscape moves, hits and the turning tide have weight.
+- **Cards:** pictures in several colours instead of 25 icons for 115 cards, the warden first. Types and rarities are easier to tell apart.
+- **Map of the chapter:** a drawn sea chart instead of a diagram. Dark rectangles behind the paths disappear.
+- **Places:** campfire, events, merchant and terp get pictures, and the terp shows what was built.
+
+Out of scope: phones. They only have to stay usable.
+
+## Decisions
+
+- **Style:** colours, font and paper-cut style stay, and everything is still drawn as SVG.
+- **One pull request per part**, in the order above, because most of the playing time is spent in fights.
+- **The tide is one number in CSS:** `--tide` on the stage goes from 0 to 1. The stage is drawn again after every move, and this way the figures still sink in smoothly.
+- **Moving layers are elements of their own** that are only shifted, so that the browser does not have to paint the landscape again and again.
+
+## Work packages
+
+- [x] Fight and tides
+- [ ] Cards
+- [ ] Map of the chapter
+- [ ] Places
+
+## Status log
+
+- 2027-01-01: Phase created, order agreed with Enrico.
+- 2027-01-01: Fight and tides drawn and checked in all five chapters on the PC. All checks pass.
+
+## Open items
+
+- None.

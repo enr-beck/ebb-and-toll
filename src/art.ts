@@ -606,41 +606,102 @@ const LANDSCAPES: { colours: Colours; horizon: (c: Colours) => string }[] = [
         .join(''),
   },
 ];
+/* Where the sun or the moon stands, on a picture of 1600 x 900 */
+const LIGHTS: readonly (readonly [x: number, y: number, r: number])[] = [
+  [1010, 210, 54],
+  [1010, 210, 54],
+  [1010, 440, 90],
+  [1010, 210, 54],
+  [420, 210, 54],
+];
+/* A creek in the mud: a wet, shining band with a dark bank and a light edge */
+const creek = (d: string) =>
+  p(d, '#0d1f22', 'opacity=".38" transform="translate(0 -5)"') +
+  p(d, 'url(#wet)') +
+  l(d, '#fff', 1.5, 'opacity=".22"');
+const landscapeSvg = (content: string, classes = '') =>
+  `<svg class="${classes}" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${content}</svg>`;
+/* Drifts by half its width without a seam, so both halves are the same. */
+const drifting = (classes: string, content: string) =>
+  `<svg class="${classes}" viewBox="0 0 3200 900" preserveAspectRatio="none" aria-hidden="true">${content}<g transform="translate(1600 0)">${content}</g></svg>`;
+
+/* From back to front: sky, clouds, land, mist. Only clouds and mist move. */
 export function scene(chapter: number) {
   const landscape = LANDSCAPES[chapter - 1];
   if (!landscape) return '';
   const { colours: c, horizon } = landscape;
-  return (
-    `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".58" stop-color="${c[1]}"/></linearGradient><linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[4]}"/><stop offset="1" stop-color="${c[5]}"/></linearGradient></defs><rect width="1600" height="900" fill="url(#sky)"/>` +
-    o(
-      chapter === 5 ? 420 : 1010,
-      chapter === 3 ? 440 : 210,
-      chapter === 3 ? 90 : 54,
-      chapter === 3 ? 90 : 54,
-      chapter === 3 ? '#ffe0b8' : '#fff8e2',
-      `opacity="${chapter === 2 ? 0.35 : 0.85}"`,
-    ) +
+  const [x, y, r] = LIGHTS[chapter - 1] ?? [1010, 210, 54];
+  const light = chapter === 3 ? '#ffe0b8' : '#fff8e2';
+  const strength = chapter === 2 ? 0.4 : 1;
+  const sky =
+    `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".58" stop-color="${c[1]}"/></linearGradient>` +
+    `<radialGradient id="halo"><stop offset="0" stop-color="${light}" stop-opacity=".55"/><stop offset=".3" stop-color="${light}" stop-opacity=".2"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></radialGradient></defs>` +
+    '<rect width="1600" height="900" fill="url(#sky)"/>' +
+    o(x, y, r * 6, r * 6, 'url(#halo)', `opacity="${strength}"`) +
+    o(x, y, r, r, light, `opacity="${strength * 0.9}"`);
+  const clouds =
     p(
-      'M0 170Q240 120 520 168T1040 150 1600 180V220Q1300 190 1000 214T420 210 0 226z',
+      'M0 150Q200 96 420 138T860 128 1280 140 1600 150V196Q1400 176 1180 204T700 190 300 206 0 196z',
       '#fff',
-      'opacity=".13"',
+      'opacity=".12"',
     ) +
-    p('M200 300Q520 250 800 296T1600 276V310Q1200 300 900 326T200 330z', '#fff', 'opacity=".12"') +
+    p('M240 300Q520 236 820 288T1420 300Q1180 322 900 318T240 300z', '#fff', 'opacity=".13"') +
+    p('M60 392Q260 356 470 384T800 394Q620 410 430 406T60 392z', '#fff', 'opacity=".1"');
+  const land =
+    `<defs><linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[4]}"/><stop offset="1" stop-color="${c[5]}"/></linearGradient>` +
+    `<linearGradient id="wet" gradientUnits="userSpaceOnUse" x1="0" y1="530" x2="0" y2="800"><stop offset="0" stop-color="${c[1]}" stop-opacity=".95"/><stop offset=".5" stop-color="${c[1]}" stop-opacity=".5"/><stop offset="1" stop-color="${c[0]}" stop-opacity=".35"/></linearGradient>` +
+    `<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}" stop-opacity="0"/><stop offset="1" stop-color="${c[1]}" stop-opacity=".5"/></linearGradient></defs>` +
+    p('M0 520V462Q180 436 420 452T880 440 1300 456 1600 444V520z', c[2], 'opacity=".45"') +
     p('M0 520V476Q300 456 640 474T1200 462 1600 480V520z', c[2]) +
     horizon(c) +
+    p('M0 400H1600V530H0z', 'url(#haze)') +
     p('M0 900V528Q400 500 820 520T1600 516V900z', 'url(#ground)') +
+    creek(
+      'M640 519Q700 530 620 540T560 566Q600 590 760 600T930 650Q920 700 700 740T420 900H640Q700 800 880 752T1080 650Q1060 592 860 572T690 552Q700 542 730 534T690 519z',
+    ) +
+    creek(
+      'M1180 518Q1230 532 1300 538T1440 566Q1520 590 1600 594V616Q1480 608 1390 578T1270 546Q1190 536 1160 518z',
+    ) +
+    creek('M0 604Q130 596 210 620T400 652Q480 660 590 652 500 676 390 668T190 640Q110 626 0 634z') +
     l(
-      'M-20 600Q260 570 420 612T900 600 1620 640M300 700Q620 650 860 690T1500 720M-20 760Q240 730 460 780T1000 790',
+      'M60 560Q130 552 200 560M260 584Q350 574 440 584M980 556Q1060 548 1130 556M1040 604Q1130 594 1220 606M1240 660Q1350 648 1460 662M120 706Q240 692 350 708M1180 730Q1300 716 1430 732',
       c[5],
-      10,
-      'opacity=".55"',
+      5,
+      'opacity=".6"',
     ) +
     l(
-      'M-20 596Q260 566 420 608T900 596 1620 636M300 696Q620 646 860 686T1500 716',
+      'M60 557Q130 549 200 557M260 581Q350 571 440 581M980 553Q1060 545 1130 553M1040 601Q1130 591 1220 603M1240 657Q1350 645 1460 659M120 703Q240 689 350 705M1180 727Q1300 713 1430 729',
       '#fff',
-      3,
-      'opacity=".22"',
-    ) +
-    '</svg>'
+      2,
+      'opacity=".2"',
+    );
+  const mist =
+    `<defs><radialGradient id="mist"><stop offset="0" stop-color="${c[1]}" stop-opacity=".5"/><stop offset="1" stop-color="${c[1]}" stop-opacity="0"/></radialGradient></defs>` +
+    o(330, 520, 320, 44, 'url(#mist)') +
+    o(900, 540, 420, 52, 'url(#mist)') +
+    o(1330, 512, 260, 36, 'url(#mist)');
+  return (
+    landscapeSvg(sky) + drifting('clouds', clouds) + landscapeSvg(land) + drifting('mist', mist)
   );
 }
+/* For the water: where the light is reflected, in parts of the picture's width from its middle, and the
+   colour of the sky above it */
+export const sceneLight = (chapter: number) => ({
+  x: ((LIGHTS[chapter - 1]?.[0] ?? 800) - 800) / 1600,
+  sky: LANDSCAPES[chapter - 1]?.colours[1] ?? '#6fb0ab',
+});
+
+/* Crests of waves, without a seam like the clouds */
+const crest = (height: number, foam: string) => {
+  const wave = `M0 ${height}Q50 0 100 ${height}${Array.from({ length: 31 }, (_, i) => `T${i * 100 + 200} ${height}`).join('')}`;
+  return `<svg class="crest" viewBox="0 0 3200 60" preserveAspectRatio="none" aria-hidden="true">${p(`${wave}V60H0z`, 'currentColor')}<path d="${wave}" fill="none" stroke="${foam}" stroke-width="2.5"/></svg>`;
+};
+export const water = () =>
+  crest(9, '#e8f7f1') +
+  `<div class="glitter">${Array.from({ length: 9 }, () => '<i></i>').join('')}</div>` +
+  crest(8, '#ffffff3d') +
+  crest(10, '#ffffff26');
+
+/* Where something is hit: a jagged star */
+export const impact = () =>
+  `<svg viewBox="-50 -50 100 100" aria-hidden="true">${p('M0 -48L9 -16 34 -34 18 -8 48 0 18 9 32 34 8 17 0 48 -9 17 -34 33 -17 8 -48 0 -18 -9 -32 -33 -8 -17z', '#fff3cf')}${p('M0 -26L5 -8 19 -18 10 -4 27 0 10 5 17 19 5 9 0 27 -5 9 -19 18 -9 5 -27 0 -10 -5 -18 -18 -5 -9z', '#ff8468')}</svg>`;

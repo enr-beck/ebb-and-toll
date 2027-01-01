@@ -69,6 +69,20 @@ test('a card hits the chosen enemy, and the enemies answer', async ({ page }) =>
   await expectToFit(page);
 });
 
+test('the figures stand in the water at flood, and on the mud at ebb', async ({ page }) => {
+  await skipHints(page);
+  const tide = () =>
+    page.locator('#stage').evaluate((e) => Number(getComputedStyle(e).getPropertyValue('--tide')));
+  for (const flood of [false, true]) {
+    rules.newRun('warden', 0, 'denseFog', 1, 3);
+    rules.startFight(['shoreCrab'], 'fight');
+    rules.fight.flood = flood;
+    await openRun(page);
+    await expect.poll(tide).toBe(flood ? 1 : 0);
+    await expect(page.locator('.hero .reflection')).toHaveCSS('opacity', flood ? '0.3' : '0');
+  }
+});
+
 test('a won fight brings a reward', async ({ page }) => {
   await skipHints(page);
   rules.newRun('warden', 0, 'denseFog', 1, 3);
