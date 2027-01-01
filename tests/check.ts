@@ -124,7 +124,8 @@ for (const [language, texts] of Object.entries(LANGUAGES)) {
 
 /* ---------- Pictures ---------- */
 for (const [id, { class: owner }] of Object.entries(CARDS))
-  if (owner === 'warden') assert.ok(CARD_ART[id as CardId], `${id} has no picture`);
+  if (owner === 'warden' || owner === 'any')
+    assert.ok(CARD_ART[id as CardId], `${id} has no picture`);
 
 /* ---------- Languages ---------- */
 {

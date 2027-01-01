@@ -2,6 +2,12 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.3] - 2027-01-01 14:32 UTC - Pictures for the neutral cards
+
+### Added
+
+- **All neutral cards and the burdens have a picture of their own.** Only the cards of the second and the third hero still show a symbol. ([#4](https://github.com/enr-beck/ebb-and-toll/pull/4))
+
 ## [0.1.2] - 2027-01-01 14:26 UTC - Pictures for the Dyke Warden
 
 ### Added
