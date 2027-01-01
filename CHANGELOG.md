@@ -2,6 +2,13 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.25] - 2027-01-01 20:38 UTC - A closer look at the mud flats
+
+### Changed
+
+- The three heroes and the enemies of the first chapter have many more details, from the lantern at the belt to the barnacles on the shell ([#31](https://github.com/enr-beck/ebb-and-toll/pull/31))
+- The mud flats have halligen on the horizon, clouds, ripples in the sand, gulls and a salt marsh ([#31](https://github.com/enr-beck/ebb-and-toll/pull/31))
+
 ## [0.1.24] - 2027-01-01 20:23 UTC - Life bars that stand out
 
 ### Changed

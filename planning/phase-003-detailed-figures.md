@@ -1,0 +1,35 @@
+# Phase 003 – Detailed figures
+
+## Scope
+
+Figures and landscapes consisted of a few flat shapes. Enrico wants them more detailed and chose the second of three drafted levels for everything.
+
+- **Figures:** three heroes and 24 shapes of enemies
+- **Landscapes:** five chapters and the start screen
+
+Out of scope: pictures of cards, relics and places, except that heroes and enemies in them change too.
+
+## Decisions
+
+- **Level:** material and equipment such as seams, buckles, barnacles and mud, still flat like cut paper. No gradients on figures, no grain: the third level looked duller.
+- **Silhouettes:** they stay, so that `TOPS` in `src/sprites.ts` and the small pictures still fit.
+- **No clip paths and no ids in figures:** each figure is on the page several times (reflection, cards), and a hidden one would take the clip path of the others with it. Details have to lie within their shape.
+- **Colours:** enemies get lighter and darker shades from their own two colours, because several share a shape.
+- **Landscapes:** things that occur often (ripples, grass) are one path per colour, which keeps the page small.
+
+## Work packages
+
+- [x] Chapter 1: three heroes, crab, worm, bird, jellyfish, ghost, human, mud, the mud flats
+- [ ] Chapter 2: rat, ox, eel, rider, wave and the marsh
+- [ ] Chapter 3: clam, ray, kraken, figurehead, diver and the wrecks
+- [ ] Chapter 4: tree, wisp, stag, wolf, monk and the forest
+- [ ] Chapter 5: organ, bell, Rungholt and the start screen
+- [ ] Pictures for the link preview and the website still right
+
+## Status log
+
+- 2027-01-01: Phase created, three levels drafted, Enrico chose the second. Chapter 1 done.
+
+## Open items
+
+- How fast it is on a real phone. In an emulated one at a quarter of the speed, redrawing the figures took about 80 ms instead of 40, still at 60 frames per second.

@@ -1,6 +1,6 @@
 /* Everything the game shows, as HTML made from the campaign. What a click on data-do="…" does is in
    src/game.ts. Texts and numbers are all our own, nothing comes from outside. */
-import { hero as heroFigure, icon, type IconId, sprite, spriteHeight, START_SCENE } from './art.ts';
+import { hero as heroFigure, icon, type IconId, sprite, spriteHeight } from './art.ts';
 import { CARD_ART } from './card-art.ts';
 import { bank, chartBackground, chartMark, hallig } from './chart.ts';
 import { chronicle, isRunning, isUnlocked, level } from './chronicle.ts';
@@ -32,6 +32,7 @@ import {
   type StatusId,
 } from './content.ts';
 import { texts } from './i18n.ts';
+import { START_SCENE } from './landscapes.ts';
 import {
   buildingPicture,
   campfirePicture,

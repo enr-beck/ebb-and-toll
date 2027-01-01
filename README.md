@@ -38,7 +38,10 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/rules.ts` | The rules: campaign, map, fights, rewards |
 | `src/content.ts` | Heroes, cards, relics, enemies, events and everything else, with values and effects but without texts |
 | `src/game.ts`, `src/screens.ts` | The game on the page: input and animations, and the HTML of every screen |
-| `src/art.ts` | Figures, icons and landscapes as SVG |
+| `src/sprites.ts`, `src/heroes.ts` | Figures of the enemies and the heroes as SVG |
+| `src/landscapes.ts` | Landscapes of the chapters and the water, also as SVG |
+| `src/art.ts` | Icons, and the figures as finished pictures |
+| `src/draw.ts` | Tools that all drawings use |
 | `src/card-art.ts`, `src/card-art-wrecker.ts`, `src/card-art-ringer.ts` | Pictures of the cards, also as SVG |
 | `src/chart.ts`, `src/place-art.ts` | Pictures of the map and the places, also as SVG |
 | `src/chronicle-art.ts` | Pictures of the chronicle and the choice of hero, also as SVG |
