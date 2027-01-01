@@ -2,6 +2,7 @@
    src/game.ts. Texts and numbers are all our own, nothing comes from outside. */
 import { hero as heroFigure, icon, type IconId, sprite } from './art.ts';
 import { CARD_ART } from './card-art.ts';
+import { bank, chartBackground, chartMark } from './chart.ts';
 import { chronicle, isRunning, isUnlocked, level } from './chronicle.ts';
 import {
   ACHIEVEMENT_IDS,
@@ -402,15 +403,24 @@ function pathHtml() {
   const next = rules.nextRow();
   const visited = (row: number, column: number) =>
     run.path.some(([r, c]) => r === row && c === column);
+  let ground = '';
   let lines = '';
   let places = '';
+  /* Slightly bent, like drawn by hand */
   const line = (row: number, y1: number, y2: number, walked: boolean) => {
-    lines += `<line x1="${placeX(row)}" y1="${y1}" x2="${placeX(row + 1)}" y2="${y2}" class="${walked ? 'walked' : ''}" vector-effect="non-scaling-stroke"/>`;
+    const bend = ((row * 5 + Math.round(y1)) % 7) - 3;
+    const way = `M${placeX(row)} ${y1}Q${placeX(row + 0.5)} ${(y1 + y2) / 2 + bend} ${placeX(row + 1)} ${y2}`;
+    lines += `<path d="${way}" class="${walked ? 'walked' : ''}" vector-effect="non-scaling-stroke"/>`;
   };
   run.map.forEach((places_, row) => {
     places_.forEach((place, column) => {
-      if (!place) return;
       const y = placeY(row, column);
+      const seed = run.chapter * 3 + row * 5 + column * 11;
+      if (!place) {
+        ground += chartMark(run.chapter, placeX(row), y, seed);
+        return;
+      }
+      ground += bank(run.chapter, placeX(row), y, seed);
       if (row === rules.ROWS - 1) line(row, y, BOSS_Y, false);
       for (const to of place.next)
         line(row, y, placeY(row + 1, to), visited(row, column) && visited(row + 1, to));
@@ -431,6 +441,7 @@ function pathHtml() {
       });
     });
   });
+  ground += bank(run.chapter, placeX(rules.ROWS), BOSS_Y, 0);
   const bossOpen = open[0] === 'boss';
   const boss = texts.enemies[rules.bossOfChapter()].name;
   places += button({
@@ -440,7 +451,7 @@ function pathHtml() {
     classes: `place boss ${bossOpen ? 'open' : ''}`,
     more: `style="left:${placeX(rules.ROWS)}%;top:${BOSS_Y}%" aria-label="${escape(boss)}" ${bossOpen ? '' : 'tabindex="-1"'} ${tip(boss, texts.map.boss)}`,
   });
-  return `<div class="scroller"><div class="path"><svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${places}</div></div>`;
+  return `<div class="scroller"><div class="path">${chartBackground(run.chapter)}${ground}<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${places}</div></div>`;
 }
 function mapHtml() {
   const { map: t } = texts;

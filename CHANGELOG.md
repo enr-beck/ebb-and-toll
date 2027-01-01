@@ -2,6 +2,16 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.4] - 2027-01-01 14:36 UTC - The sea chart
+
+### Changed
+
+- **The map is a drawn sea chart now,** with sandbanks, a compass rose and other landmarks in every chapter. The way you came is a red line. ([#5](https://github.com/enr-beck/ebb-and-toll/pull/5))
+
+### Fixed
+
+- The dark rectangles behind the paths on the map are gone. ([#5](https://github.com/enr-beck/ebb-and-toll/pull/5))
+
 ## [0.1.3] - 2027-01-01 14:32 UTC - Pictures for the neutral cards
 
 ### Added
