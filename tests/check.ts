@@ -15,6 +15,7 @@ import {
   type IsleId,
   ISLES,
   RELICS,
+  TRUTHS,
   TURNING_POINTS,
 } from '../src/content.ts';
 import { readChronicle, readRun } from '../src/chronicle.ts';
@@ -271,6 +272,7 @@ for (const hero of Object.keys(HEROES) as HeroId[])
     memories: 70,
     achievements: ['mudPrince'],
     isles: ['biike'],
+    truths: ['flood1362', 'gonger'],
     sound: false,
     backgroundSound: true,
     lessons: ['cards', 'terp'],
@@ -295,6 +297,17 @@ for (const [language, texts] of Object.entries(LANGUAGES)) {
 for (const [language, { isles }] of Object.entries(LANGUAGES))
   for (const id of Object.keys(ISLES) as IsleId[])
     assert.equal(isles[id].choices.length, ISLES[id].choices.length, `${language}: ${id}`);
+
+/* ---------- What is true behind it: short, and to be found somewhere ---------- */
+for (const [id, { at }] of Object.entries(TRUTHS)) {
+  assert.ok(at.length, `${id} appears nowhere`);
+  for (const place of at) {
+    const [kind, number] = place.split(':');
+    if (kind === 'turningPoint') assert.ok(TURNING_POINTS[Number(number) - 1], place);
+  }
+  for (const [language, { truths }] of Object.entries(LANGUAGES))
+    assert.ok(truths[id as keyof typeof TRUTHS].text.length < 330, `${language}: ${id} is long`);
+}
 
 /* ---------- Languages ---------- */
 {

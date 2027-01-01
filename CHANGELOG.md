@@ -2,6 +2,14 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.31] - 2027-01-01 23:34 UTC - A grain of truth
+<!-- highlight -->
+
+### Added
+
+- “Grain of truth” tells you what is real history and what is legend about places, enemies and relics in the game, from the flood of 1362 to the Klabautermann ([#36](https://github.com/enr-beck/ebb-and-toll/pull/36))
+- The chronicle collects every grain of truth you have come across ([#36](https://github.com/enr-beck/ebb-and-toll/pull/36))
+
 ## [0.1.30] - 2027-01-01 22:48 UTC - Gulls over the sea
 
 ### Added

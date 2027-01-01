@@ -19,6 +19,8 @@ import {
   LEVELS,
   OMENS,
   RELICS,
+  type TruthId,
+  TRUTHS,
 } from './content.ts';
 import { hasRun, MAX_STORM, type Run, run, RUN_VERSION, useRun } from './rules.ts';
 import { load, save } from './store.ts';
@@ -29,6 +31,8 @@ export interface Chronicle {
   endings: EndingId[];
   /* Hidden halligen that were visited in any campaign */
   isles: IsleId[];
+  /* What is true behind the game, as far as the player came across it */
+  truths: TruthId[];
   /* Per hero: campaigns won, and the highest storm level that can be chosen */
   wins: Record<HeroId, number>;
   storms: Record<HeroId, number>;
@@ -72,6 +76,7 @@ export function readChronicle(value: unknown): Chronicle {
     achievements: known(ACHIEVEMENT_IDS, from.achievements),
     endings: known(ENDING_IDS, from.endings),
     isles: known(Object.keys(ISLES) as IsleId[], from.isles),
+    truths: known(Object.keys(TRUTHS) as TruthId[], from.truths),
     wins: perHero(from.wins),
     storms: perHero(from.storms, MAX_STORM),
     sound: from.sound !== false,

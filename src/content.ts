@@ -361,6 +361,26 @@ export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
 /* Hints that appear once, when what they explain comes up for the first time */
 export const LESSON_IDS = ['cards', 'relic', 'companion', 'call', 'terp'] as const;
 export type LessonId = (typeof LESSON_IDS)[number];
+/* What is true behind the game */
+export type TruthId =
+  | 'flood1362'
+  | 'rungholt'
+  | 'terps'
+  | 'freshWater'
+  | 'spadeLaw'
+  | 'saltPeat'
+  | 'bogBodies'
+  | 'strand'
+  | 'whaling'
+  | 'bells'
+  | 'sow'
+  | 'blankeHans'
+  | 'whiteHorse'
+  | 'gonger'
+  | 'nisPuk'
+  | 'ekke'
+  | 'klabautermann'
+  | 'willOTheWisp';
 export type EndingId = 'dyke' | 'sea' | 'watch' | 'voice';
 
 /* ---------- Heroes ---------- */
@@ -2545,6 +2565,46 @@ export const ENEMIES: Record<EnemyId, EnemyKind> = {
       { damage: 24, adds: 'regret', count: 1, turnsTide: true },
     ],
   },
+};
+
+/* ---------- What is true behind it ---------- */
+/* Where a player comes across it. Turning points have the number of their chapter. */
+export type TruthPlace =
+  | 'prologue'
+  | 'terp'
+  | `event:${EventId}`
+  | `turningPoint:${number}`
+  | `enemy:${EnemyId}`
+  | `relic:${RelicId}`;
+interface Truth {
+  /* Whether it happened, or people only told it */
+  kind: 'history' | 'legend';
+  at: readonly TruthPlace[];
+}
+/* The sources are in planning/phase-004-grain-of-truth.md. What is true about the hidden halligen is in
+   their own texts. */
+export const TRUTHS: Record<TruthId, Truth> = {
+  flood1362: { kind: 'history', at: ['prologue', 'relic:parishBookOf1362'] },
+  rungholt: {
+    kind: 'history',
+    at: ['event:market', 'turningPoint:4', 'relic:sealOfEdomsharde'],
+  },
+  terps: { kind: 'history', at: ['terp'] },
+  freshWater: { kind: 'history', at: ['event:freshWater'] },
+  spadeLaw: { kind: 'history', at: ['turningPoint:2'] },
+  saltPeat: { kind: 'history', at: ['enemy:saltWitch'] },
+  bogBodies: { kind: 'history', at: ['enemy:bogBody'] },
+  strand: { kind: 'history', at: ['enemy:wolfOfStrand'] },
+  whaling: { kind: 'history', at: ['event:lookout', 'relic:whalebone'] },
+  bells: { kind: 'legend', at: ['event:sunkenTowers'] },
+  sow: { kind: 'legend', at: ['event:sickbed'] },
+  blankeHans: { kind: 'legend', at: ['prologue', 'enemy:blankeHans'] },
+  whiteHorse: { kind: 'legend', at: ['enemy:riderOnTheWhiteHorse'] },
+  gonger: { kind: 'legend', at: ['enemy:gonger'] },
+  nisPuk: { kind: 'legend', at: ['event:porridge'] },
+  ekke: { kind: 'legend', at: ['turningPoint:2'] },
+  klabautermann: { kind: 'legend', at: ['relic:klabautermann'] },
+  willOTheWisp: { kind: 'legend', at: ['enemy:willOTheWisp', 'event:twoLights'] },
 };
 
 /* ---------- Chapters ---------- */
