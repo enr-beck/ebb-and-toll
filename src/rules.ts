@@ -1110,7 +1110,7 @@ export function wound(amount: number, blockHelps = false): void {
 }
 
 export const MAX_CHIME = 6;
-export const BELL_DAMAGE = 14;
+export const BELL_DAMAGE = 16;
 export function bellStrike(): void {
   effect('player', 'bell', { word: 'bell' });
   damageAll(BELL_DAMAGE + (fight.status.resonance ?? 0));

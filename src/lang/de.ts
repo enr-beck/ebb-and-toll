@@ -101,7 +101,7 @@ const de = {
     },
     chime: {
       name: 'Klang',
-      text: 'Bei 6 Klang ertönt ein Glockenschlag: 14 Schaden an allen Gegnern.',
+      text: 'Bei 6 Klang ertönt ein Glockenschlag: 16 Schaden an allen Gegnern.',
     },
     fades: { name: 'Verklingt', text: 'Die Karte ist nach dem Spielen für diesen Kampf weg.' },
     ebb: { name: 'Ebbe', text: 'Wirkt nur, wenn gerade Ebbe ist.' },
@@ -660,9 +660,9 @@ const de = {
     heirloomSpade: { name: 'Erbspaten', text: 'Beginne jeden Kampf mit 8 Block und 1 Pfahl.' },
     wreckersLamp: {
       name: 'Irrlampe',
-      text: 'Beginne jeden Kampf mit 2 Beute und 1 zusätzlichen Karte. Alle Gegner erhalten 1 Klamm.',
+      text: 'Beginne jeden Kampf mit 2 Beute, 5 Block und 1 zusätzlichen Karte. Alle Gegner erhalten 1 Klamm.',
     },
-    tuningFork: { name: 'Stimmgabel', text: 'Beginne jeden Kampf mit 3 Klang und 5 Block.' },
+    tuningFork: { name: 'Stimmgabel', text: 'Beginne jeden Kampf mit 3 Klang und 8 Block.' },
     amber: { name: 'Bernstein', text: 'Nach jedem Kampf: heile 4.' },
     horseshoe: { name: 'Hufeisen', text: 'Beginne jeden Kampf mit 1 Kraft.' },
     whalebone: { name: 'Walbein', text: 'Beginne jeden Kampf mit 1 Standfest.' },
