@@ -2,8 +2,17 @@
 import type { EffectKind } from './rules.ts';
 
 let context: AudioContext | null = null;
-let sea: GainNode | null = null;
-let isOn = false;
+/* What the player has chosen in the settings */
+interface Settings {
+  sound: boolean;
+  backgroundSound: boolean;
+}
+let settings: Settings = { sound: false, backgroundSound: false };
+/* Another window can be in front although the page is still visible, for example next to it. */
+let hasFocus = true;
+
+const isAudible = () =>
+  settings.sound && (settings.backgroundSound || (hasFocus && !document.hidden));
 
 /* Four seconds of noise that swell like waves, again and again */
 function startSea(audio: AudioContext) {
@@ -17,29 +26,49 @@ function startSea(audio: AudioContext) {
   const noise = new AudioBufferSourceNode(audio, { buffer, loop: true });
   const waves = new GainNode(audio, { gain: 0.6 });
   const swell = new OscillatorNode(audio, { frequency: 0.11 });
-  const volume = new GainNode(audio);
+  const volume = new GainNode(audio, { gain: 0.1 });
   swell.connect(new GainNode(audio, { gain: 0.35 })).connect(waves.gain);
   noise.connect(waves).connect(volume).connect(audio.destination);
   noise.start();
   swell.start();
-  return volume;
 }
 
-/* Browsers only allow sounds after a click, so this is called with every one. */
-export function useSound(on: boolean) {
-  isOn = on;
-  if (!on) {
-    if (sea) sea.gain.value = 0;
-    return;
-  }
+/* Stopping the clock of all sounds silences them, and later they go on where they were. The state of the
+   context lags behind, so it is no help in deciding whether there is something to do. */
+async function update() {
   try {
-    context ??= new AudioContext();
-    if (context.state === 'suspended') void context.resume();
-    sea ??= startSea(context);
-    sea.gain.value = 0.1;
+    if (!isAudible()) return await context?.suspend();
+    if (!context) {
+      context = new AudioContext();
+      startSea(context);
+    }
+    await context.resume();
   } catch {
-    context = null;
+    /* Without sounds the game goes on, and the next input tries again. */
   }
+}
+export function useSound(chosen: Settings) {
+  settings = chosen;
+  void update();
+}
+
+/* Most browsers only allow sounds after an input, and some phones stop them in between. So every input
+   tries again, wherever it is. */
+const INPUTS = ['pointerdown', 'pointerup', 'click', 'keydown'];
+export function startSound(chosen: Settings) {
+  const focus = (value: boolean) => () => {
+    hasFocus = value;
+    void update();
+  };
+  for (const input of INPUTS) addEventListener(input, focus(true), true);
+  addEventListener('focus', focus(true));
+  addEventListener('blur', focus(false));
+  document.addEventListener('visibilitychange', () => {
+    hasFocus = document.hasFocus();
+    void update();
+  });
+  hasFocus = document.hasFocus();
+  useSound(chosen);
 }
 
 interface Tone {
@@ -51,7 +80,7 @@ interface Tone {
   delay?: number;
 }
 function tone({ from, to = from, seconds, volume, type = 'sine', delay = 0 }: Tone) {
-  if (!context || !isOn) return;
+  if (!context || !isAudible()) return;
   const start = context.currentTime + delay;
   const oscillator = new OscillatorNode(context, { type });
   const gain = new GainNode(context);

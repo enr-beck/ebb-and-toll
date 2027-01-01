@@ -262,6 +262,7 @@ const en: Texts = {
   settings: {
     title: 'Settings',
     sound: (on) => (on ? 'Sound on' : 'Sound off'),
+    backgroundSound: (on) => `Music in the background: ${on ? 'on' : 'off'}`,
     speed: (fast) => (fast ? 'Speed: fast' : 'Speed: normal'),
     hints: 'Show the introduction again',
     save: 'Saved game',

@@ -2,6 +2,17 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.29] - 2027-01-01 22:42 UTC - The sea can be heard everywhere
+
+### Added
+
+- A switch in the settings, “Music in the background”, keeps the sounds going while another tab, window or app is in front ([#35](https://github.com/enr-beck/ebb-and-toll/pull/35))
+
+### Changed
+
+- The sea can be heard from the start screen on and in all menus. If the browser blocks it at first, it starts with the first click, tap or key ([#35](https://github.com/enr-beck/ebb-and-toll/pull/35))
+- All sounds pause while the game is in the background, and go on where they were ([#35](https://github.com/enr-beck/ebb-and-toll/pull/35))
+
 ## [0.1.28] - 2027-01-01 22:37 UTC - Terp, campfire and events in detail
 
 ### Changed

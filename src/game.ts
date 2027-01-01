@@ -510,7 +510,12 @@ const ACTIONS: Record<string, (value: string) => Result> = {
   /* Settings */
   sound: () => {
     chronicle.sound = !chronicle.sound;
-    useSound(chronicle.sound);
+    useSound(chronicle);
+    return 'keepScroll';
+  },
+  backgroundSound: () => {
+    chronicle.backgroundSound = !chronicle.backgroundSound;
+    useSound(chronicle);
     return 'keepScroll';
   },
   speed: () => {
@@ -548,6 +553,7 @@ const ACTIONS: Record<string, (value: string) => Result> = {
       toast(texts.toasts.unreadable);
       return 'drawn';
     }
+    useSound(chronicle);
     toast(texts.toasts.loaded);
     home();
   },
@@ -669,7 +675,6 @@ const ACTIONS: Record<string, (value: string) => Result> = {
   },
 };
 function act(name: string, value = '') {
-  useSound(chronicle.sound);
   const result = ACTIONS[name]?.(value);
   if (result === 'drawn') return;
   store();

@@ -47,7 +47,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/chronicle-art.ts` | Pictures of the chronicle and the choice of hero, also as SVG |
 | `src/item-art.ts` | Pictures of relics, brews, loot and companions, also as SVG |
 | `src/things.ts` | What the pictures of cards and places have in common |
-| `src/sound.ts` | All sounds, made in the browser |
+| `src/sound.ts` | All sounds, made in the browser, and when they are silent |
 | `src/chronicle.ts` | What stays from campaign to campaign, checking saved data, and the code for taking it along |
 | `src/lang/`, `src/i18n.ts` | All texts, one file per language, and the choice of language |
 | `src/store.ts` | What the browser remembers |

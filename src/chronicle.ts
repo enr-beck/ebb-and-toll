@@ -33,6 +33,8 @@ export interface Chronicle {
   wins: Record<HeroId, number>;
   storms: Record<HeroId, number>;
   sound: boolean;
+  /* Whether sounds go on while another tab, window or app is in front */
+  backgroundSound: boolean;
   fast: boolean;
   /* How many hints for beginners were read */
   hints: number;
@@ -73,6 +75,7 @@ export function readChronicle(value: unknown): Chronicle {
     wins: perHero(from.wins),
     storms: perHero(from.storms, MAX_STORM),
     sound: from.sound !== false,
+    backgroundSound: from.backgroundSound === true,
     fast: from.fast === true,
     hints: count(from.hints),
     lessons: known(LESSON_IDS, from.lessons),

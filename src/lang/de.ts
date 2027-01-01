@@ -303,6 +303,7 @@ const de = {
   settings: {
     title: 'Einstellungen',
     sound: (on: boolean): string => (on ? 'Ton an' : 'Ton aus'),
+    backgroundSound: (on: boolean): string => `Musik im Hintergrund: ${on ? 'an' : 'aus'}`,
     speed: (fast: boolean): string => (fast ? 'Tempo: schnell' : 'Tempo: normal'),
     hints: 'Einführung wiederholen',
     save: 'Spielstand',
