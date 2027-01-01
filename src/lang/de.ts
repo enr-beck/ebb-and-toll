@@ -12,6 +12,7 @@ import type {
   IsleId,
   LessonId,
   OmenId,
+  OriginalId,
   RelicId,
   StatusId,
   TruthId,
@@ -1617,6 +1618,12 @@ const de = {
       text: 'Lichter über dem Moor hielt man für die Seelen von Toten oder für Kobolde, die Wanderer ins Verderben locken. Heute vermutet man dahinter meist Faulgas, das in Blasen aufsteigt und sich entzündet.',
     },
   },
+  /* Below the pictures drawn after old originals */
+  originals: {
+    rungholt: 'Nach der Karte von Joan Blaeu, 1662',
+    strand: 'Nach dem alten Kupferstich „Die erschreckliche Wasser-Fluth“',
+    klabautermann: 'Nach dem Bild von Anton von Werner in „Zur See“, 1885',
+  },
   turningPoints: [
     {
       title: 'Das Meerweib im Netz',
@@ -1779,6 +1786,7 @@ const de = {
   events: Record<EventId, EventTexts>;
   isles: Record<IsleId, EventTexts & { lore: string }>;
   truths: Record<TruthId, Named>;
+  originals: Record<OriginalId, string>;
   endings: Record<EndingId, Named>;
   achievements: Record<AchievementId, Named>;
 };
