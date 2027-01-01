@@ -37,22 +37,28 @@ function startSea(audio: AudioContext) {
   swell.start();
 }
 
-/* Now and then a distant gull calls a few times, each call rising quickly and falling slowly. The pause
-   before it is part of the clock of all sounds, so that gulls do not pile up while that is stopped. */
+/* Now and then a distant gull calls several times in a row, each call rising quickly and falling slowly.
+   The pause before it is part of the clock of all sounds, so that gulls do not pile up while that is
+   stopped. */
 function startGulls(audio: AudioContext) {
-  const start = audio.currentTime + 10 + Math.random() * 25;
-  const calls = 1 + Math.floor(Math.random() * 4);
-  const pitch = 0.85 + Math.random() * 0.3;
+  const start = audio.currentTime + 6 + Math.random() * 14;
+  const calls = 3 + Math.floor(Math.random() * 5);
+  const usualPitch = 0.85 + Math.random() * 0.3;
+  const loudest = 0.02 + Math.random() * 0.025;
   const voice = new OscillatorNode(audio, { type: 'sawtooth' });
   const volume = new GainNode(audio, { gain: 0 });
+  let at = start;
   for (let i = 0; i < calls; i++) {
-    const at = start + i * 0.45;
+    /* No two calls are quite the same. */
+    const pitch = usualPitch * (0.95 + Math.random() * 0.1);
     voice.frequency.setValueAtTime(900 * pitch, at);
     voice.frequency.exponentialRampToValueAtTime(1500 * pitch, at + 0.08);
     voice.frequency.exponentialRampToValueAtTime(800 * pitch, at + 0.38);
     volume.gain.setValueAtTime(0, at);
-    volume.gain.linearRampToValueAtTime(0.03, at + 0.06);
+    volume.gain.linearRampToValueAtTime(loudest * (0.4 + Math.random() * 0.6), at + 0.06);
     volume.gain.linearRampToValueAtTime(0, at + 0.38);
+    /* Mostly close together, sometimes with a longer pause */
+    at += 0.42 + Math.random() ** 2 * 1.3;
   }
   voice
     .connect(new BiquadFilterNode(audio, { type: 'bandpass', frequency: 1800 }))
@@ -61,7 +67,7 @@ function startGulls(audio: AudioContext) {
     .connect(audio.destination);
   voice.onended = () => startGulls(audio);
   voice.start(start);
-  voice.stop(start + calls * 0.45);
+  voice.stop(at);
 }
 
 /* Stopping the clock of all sounds silences them, and later they go on where they were. The state of the
