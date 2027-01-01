@@ -1,7 +1,7 @@
 /* Checks rules and texts without a browser: npm test. */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { ADDRESS } from '../src/address.ts';
+import { ADDRESS, SERVER } from '../src/address.ts';
 import { CARDS, type CardId, ENEMIES, type HeroId, HEROES } from '../src/content.ts';
 import { readChronicle, readRun } from '../src/chronicle.ts';
 import { entryHtml, HEADING, KINDS, newer, parseChangelog } from '../src/changelog.ts';
@@ -152,7 +152,7 @@ for (const [language, texts] of Object.entries(LANGUAGES)) {
 /* ---------- Names that have to match in several files ---------- */
 {
   const name = (JSON.parse(read('package.json')) as { name: string }).name;
-  const { host } = new URL(ADDRESS);
+  const { host } = new URL(SERVER);
   const expected = {
     'src/store.ts': `'${name}.'`,
     'src/pwa.ts': `'${name}-files-'`,

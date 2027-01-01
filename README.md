@@ -48,7 +48,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/store.ts` | What the browser remembers |
 | `src/changelog.ts`, `src/whats-new.ts` | Reads the changelog, and shows it under “What’s new?” |
 | `src/pwa.ts`, `src/service-worker.ts` | Installable app, offline copy and notice about new versions |
-| `src/address.ts` | Address of the game, imprint and privacy notice |
+| `src/address.ts` | Addresses of the game, imprint and privacy notice |
 | `public/softcap-splash.js` | The intro of Soft Cap Games, an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
 | `deploy/` | Setup of the server, and publishing there |
 | `planning/` | Goal and phases, backlog, known problems of the environment |
@@ -59,6 +59,8 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 
 ## Publishing
 
+For now, players find the game on GitHub Pages. It moves to our own server once the subdomain is available.
+
 **GitHub Pages:** switch it on once, under Settings → Pages → Source: GitHub Actions, or with
 
 ```bash
@@ -67,7 +69,7 @@ gh api -X POST repos/enr-beck/ebb-and-toll/pages -f build_type=workflow
 
 From the next push to `main` on, the game is at <https://enr-beck.github.io/ebb-and-toll/>. A private repository needs a paid plan for this.
 
-**Own server:** the game then also runs at <https://ebb-and-toll.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign). Setting it up, once:
+**Own server:** once it is set up, the game also runs at <https://ebb-and-toll.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign). Setting it up, once:
 
 1. **DNS:** `ebb-and-toll.softcapgames.com` gets an A record with the address of the server.
 2. **Server:** the key belongs only to GitHub Actions and may only publish this game.
@@ -88,5 +90,6 @@ From the next push to `main` on, the game is at <https://enr-beck.github.io/ebb-
    | `GAME_KNOWN_HOSTS` | secret | output of `ssh-keyscan -t ed25519 <server>`; compare the fingerprint with the known one first |
 
 4. Actions → CI → Run workflow, after each change to these settings.
+5. **Address:** set `ADDRESS` in `src/address.ts` to `SERVER`, and change the two addresses in `src/index.html` to match, so that links to the game show the right picture. Browsers keep saved games per address: players have to take their chronicle and their campaign along with the code.
 
 After a change to `deploy/setup.sh`, copy it to the server and run it there again with the same public key.
