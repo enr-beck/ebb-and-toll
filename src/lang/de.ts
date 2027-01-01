@@ -1,0 +1,1387 @@
+/* German texts. Their structure is the model for all other languages. */
+import type {
+  AchievementId,
+  BrewId,
+  BuildingId,
+  CardId,
+  CompanionId,
+  EndingId,
+  EnemyId,
+  EventId,
+  HeroId,
+  OmenId,
+  RelicId,
+  StatusId,
+} from '../content.ts';
+
+interface Named {
+  name: string;
+  text: string;
+}
+interface EventTexts {
+  title: string;
+  text: string;
+  choices: { label: string; hint: string; outcomes: string[] }[];
+}
+
+const de = {
+  locale: 'de-DE',
+  name: 'Deutsch',
+  title: 'Ebb & Toll: The Bells of Rungholt',
+  start: {
+    intro:
+      'Die See ist fort bis zum Horizont. Du hast drei Laternen und ein Deck voll Karten, bis sie wiederkommt.',
+    play: 'Neue Kampagne',
+    resume: (hero: string, chapter: number) => `Weiterspielen: ${hero}, Kapitel ${chapter}`,
+    chronicle: 'Chronik',
+    settings: 'Einstellungen',
+    language: 'Sprache',
+    version: (v: string) => `Version ${v}`,
+  },
+  setup: {
+    title: 'Wer geht hinaus?',
+    life: (n: number) => `${n} Leben.`,
+    locked: {
+      warden: '',
+      wrecker: 'Besiege den ersten Kapitelboss, um diese Klasse freizuschalten.',
+      ringer: 'Besiege den dritten Kapitelboss, um diese Klasse freizuschalten.',
+    },
+    omens: 'Vorzeichen dieser Nacht',
+    storm: (n: number) => `Sturmstufe ${n}`,
+    lower: 'Sturmstufe senken',
+    raise: 'Sturmstufe erhöhen',
+    stormLocked: 'Gewinne mit dieser Klasse, um höhere Stufen zu öffnen.',
+    go: 'Hinausgehen',
+    endsRun: 'Deine laufende Kampagne wird dabei beendet.',
+    prologue: 'Trutz, Blanke Hans',
+  },
+  common: {
+    back: 'Zurück',
+    next: 'Weiter',
+    close: 'Schließen',
+    skip: 'Überspringen',
+    menu: 'Menü',
+  },
+  bar: {
+    life: { name: 'Leben', text: 'Sinkt es auf 0, erlischt eine Laterne.' },
+    thalers: { name: 'Taler', text: 'Für Händler und manche Begegnung.' },
+    wood: { name: 'Treibholz', text: 'Damit baust du zwischen den Kapiteln deine Warft aus.' },
+    lanterns: {
+      name: 'Laternen',
+      text: 'Bei einer Niederlage erlischt eine, und das Kapitel beginnt von vorn. Ohne Laterne endet die Kampagne.',
+    },
+    deck: (n: number) => `Deck ${n}`,
+    drink: 'Klicken zum Trinken.',
+    onlyInFight: 'Nur im Kampf.',
+  },
+  card: {
+    attack: 'Angriff',
+    skill: 'Fertigkeit',
+    power: 'Kraft',
+    burden: 'Last',
+    ebb: 'Ebbe',
+    flood: 'Flut',
+    fades: 'Verklingt.',
+    now: 'Jetzt',
+    cost: (n: number) => `Kosten ${n}.`,
+  },
+  /* Explained in the tooltips of cards that use these words */
+  terms: {
+    block: { name: 'Block', text: 'Fängt Schaden ab. Verfällt zu Beginn deiner nächsten Runde.' },
+    loot: {
+      name: 'Beute',
+      text: 'Vorrat der Strandräuberin. Übrige Beute bringt nach dem Kampf je 2 Taler.',
+    },
+    chime: {
+      name: 'Klang',
+      text: 'Bei 6 Klang ertönt ein Glockenschlag: 14 Schaden an allen Gegnern.',
+    },
+    fades: { name: 'Verklingt', text: 'Die Karte ist nach dem Spielen für diesen Kampf weg.' },
+    ebb: { name: 'Ebbe', text: 'Wirkt nur, wenn gerade Ebbe ist.' },
+    flood: { name: 'Flut', text: 'Wirkt nur, wenn gerade Flut ist.' },
+  },
+  oneStake: 'Pfahl',
+  fight: {
+    tide: {
+      name: 'Gezeit',
+      text: 'Ebbe und Flut wechseln sich ab. Die Punkte zeigen die verbleibenden Runden.',
+    },
+    energy: { name: 'Energie', text: 'Zu Beginn jeder Runde hast du wieder 3.' },
+    fog: { name: 'Nebel', text: 'In der ersten Runde siehst du keine Absichten.' },
+    sluice: 'Siel öffnen',
+    pause: (n: number) => `Danach ${n} Runden Pause.`,
+    drawPile: 'Stapel',
+    discard: 'Ablage',
+    faded: 'Verklungen',
+    end: 'Runde beenden',
+    moves: {
+      turnsTide: 'Kippt die Gezeit',
+      attacks: (hits: number) => (hits > 1 ? `Greift an, ${hits}-mal` : 'Greift an'),
+      block: 'Erhält Block',
+      heals: 'Heilt sich',
+      player: (list: string) => `Du erhältst ${list}`,
+      self: (list: string) => `Erhält ${list}`,
+      allies: (list: string) => `Alle Gegner erhalten ${list}`,
+      adds: (n: number, card: string) => `Legt ${n}-mal ${card} in deine Ablage`,
+      summons: 'Ruft Verstärkung',
+    },
+    floodBonus: (percent: number) => `Bei Flut ${percent} % mehr Schaden.`,
+    ebbBonus: (percent: number) => `Bei Ebbe ${percent} % mehr Schaden.`,
+    rages: 'Ändert sein Verhalten bei halbem Leben.',
+    ordinary: 'Keine Besonderheiten.',
+    effects: {
+      blocked: 'geblockt',
+      ward: 'Bann',
+      risen: 'Totenlaterne',
+      rage: 'Zorn!',
+      flood: 'Die Flut kommt',
+      ebb: 'Ebbe',
+      bell: 'Glockenschlag',
+    },
+    thalers: (n: number) => `+${n} Taler`,
+  },
+  hints: [
+    'Über jedem Gegner steht, was er als Nächstes tut. Eine Klinge mit Zahl ist Schaden. Dein Block fängt ihn ab, verfällt aber zu Beginn deiner nächsten Runde.',
+    'Karten kosten Energie. Klicke eine Karte an und danach, wenn nötig, einen Gegner. Oder drücke die Zifferntasten, und E beendet die Runde.',
+    'Oben siehst du die Gezeit. Manche Karten wirken nur bei Ebbe oder Flut, und manche Gegner werden dann stärker. Die Punkte zeigen, wie viele Runden sie noch bleibt.',
+  ],
+  understood: 'Verstanden',
+  places: {
+    fight: { name: 'Kampf', text: 'Taler, Treibholz und eine Karte.' },
+    event: { name: 'Ereignis', text: 'Jemand oder etwas begegnet dir.' },
+    monster: { name: 'Ungeheuer', text: 'Schwerer Kampf. Bringt ein Relikt und 3 Treibholz.' },
+    merchant: { name: 'Händler', text: 'Karten, Relikte, Tränke, und jemand nimmt dir Karten ab.' },
+    campfire: { name: 'Feuerstelle', text: 'Rasten oder eine Karte verbessern.' },
+    chest: { name: 'Truhe', text: 'Ein Relikt und Taler.' },
+  },
+  map: {
+    boss: 'Der Boss dieses Kapitels.',
+    way: 'Dein Weg',
+    scales: {
+      name: 'Küste und See',
+      text: 'Deine Entscheidungen neigen die Waage. Am Ende bestimmt sie, wer dir in Rungholt gegenübersteht.',
+    },
+    coast: (n: number) => `Küste ${n}`,
+    sea: (n: number) => `See ${n}`,
+    shards: { name: 'Glockensplitter', text: 'Drei davon führen zu einem verborgenen Ende.' },
+    shardCount: (n: number) => `Glockensplitter ${n} von 3`,
+    companions: 'Gefährten',
+    places: 'Orte',
+    terp: 'Warft',
+    omen: 'Vorzeichen',
+    boardwalk: (n: number) => `Bohlenweg legen (${n} übrig)`,
+  },
+  campfire: {
+    title: 'Feuerstelle',
+    text: 'Trockenes Holz, ein windstiller Platz. Für eine Stunde ist das Watt nur Sand.',
+    rest: 'Rasten',
+    restHint: (n: number) => `Heile ${n} Leben`,
+    noRest: 'Das Steuerrad lässt dich nicht ruhen',
+    sharpen: 'Werkzeug schärfen',
+    sharpenHint: 'Verbessere 1 Karte',
+    leave: 'Weitergehen',
+    healed: (n: number) => `${n} Leben geheilt`,
+  },
+  merchant: {
+    title: 'Händler',
+    remove: (price: number) => `Karte entfernen für ${price} Taler`,
+    leave: 'Weiterziehen',
+    noRoom: 'Kein Platz für noch einen Trank',
+    tooExpensive: 'Dafür reichen deine Taler nicht',
+  },
+  terp: {
+    title: 'Deine Warft',
+    wood: (n: number) => `${n} Treibholz`,
+    text: 'Hier oben ist es trocken. Was du baust, hilft dir für den Rest dieser Kampagne. Für alles reicht das Holz nicht.',
+    built: 'steht',
+    leave: (chapter: string) => `Aufbruch: ${chapter}`,
+  },
+  rewards: {
+    chest: 'Strandgut',
+    fight: 'Sieg',
+    boss: 'Kapitel geschafft',
+    thalers: (n: number) => `${n} Taler`,
+    loot: (n: number) => `${n} Taler aus übriger Beute`,
+    wood: (n: number) => `${n} Treibholz`,
+    noRelic: '80 Taler statt eines Relikts',
+    takeCard: 'Nimm eine Karte in dein Deck auf.',
+    noCard: 'Keine Karte nehmen',
+    chooseCard: 'Wähle eine Karte',
+    chooseRelic: 'Wähle ein Relikt',
+    bossRelic: 'Was der Boss hinterlässt',
+    noRelicTaken: 'Keines nehmen',
+  },
+  tasks: {
+    upgrade: 'Karte verbessern',
+    remove: 'Karte entfernen',
+    duplicate: 'Karte verdoppeln',
+    left: (title: string, n: number) => `${title}, noch ${n}`,
+    upgradeHint:
+      'Du siehst die Karten so, wie sie danach sind. Fahre darüber, um den jetzigen Stand zu lesen.',
+    none: 'Keine passende Karte.',
+  },
+  piles: {
+    deck: 'Dein Deck',
+    draw: 'Zugstapel',
+    discard: 'Ablage',
+    faded: 'Verklungen',
+    empty: 'Hier liegt nichts.',
+  },
+  defeat: {
+    title: 'Eine Laterne erlischt',
+    text: (lanterns: number) =>
+      `Du kommst am Anfang des Kapitels wieder zu dir, mit dem Deck von damals und vollem Leben. ${lanterns === 1 ? 'Es ist nur noch ein Licht übrig.' : `Es bleiben ${lanterns} Lichter.`} Der Weg vor dir sieht anders aus.`,
+  },
+  end: {
+    death: {
+      name: 'Die letzte Laterne',
+      text: 'Das Licht geht aus, und das Watt ist nur noch ein Geräusch. Irgendwo schlägt eine Glocke, sehr geduldig.\n\nAuf der Warft zündet jemand drei neue Laternen an.',
+    },
+    fights: 'Kämpfe gewonnen',
+    turns: 'Runden',
+    best: 'Schaden in der besten Runde',
+    cards: 'Karten im Deck',
+    memories: (n: number) => `${n} Erinnerungen für die Chronik.`,
+    unlocked: (list: string) => `Neu freigeschaltet: ${list}`,
+    storm: (n: number, hero: string) => `Sturmstufe ${n} ist für ${hero} offen.`,
+    home: 'Zurück zur Warft',
+  },
+  settings: {
+    title: 'Einstellungen',
+    sound: (on: boolean): string => (on ? 'Ton an' : 'Ton aus'),
+    speed: (fast: boolean): string => (fast ? 'Tempo: schnell' : 'Tempo: normal'),
+    hints: 'Einführung wiederholen',
+    save: 'Spielstand',
+    saveText:
+      'Das Spiel speichert nach jedem Zug in diesem Browser. Mit dem Code nimmst du alles auf einen anderen Rechner mit.',
+    code: 'Spielstand-Code',
+    paste: 'Code hier einfügen',
+    create: 'Code erzeugen',
+    load: 'Code laden',
+    home: 'Zum Titel',
+    giveUp: 'Kampagne aufgeben',
+  },
+  giveUp: {
+    title: 'Wirklich aufgeben?',
+    text: 'Die Kampagne endet hier. Erinnerungen für die Chronik bekommst du trotzdem.',
+    yes: 'Aufgeben',
+    no: 'Weiterspielen',
+  },
+  chronicle: {
+    title: 'Chronik',
+    level: (n: number, all: number) => `Stufe ${n} von ${all}`,
+    memories: (n: number) => `${n} Erinnerungen.`,
+    next: (n: number, list: string) => `Noch ${n} bis: ${list}.`,
+    moreChoice: 'mehr Auswahl',
+    complete: 'Alles ist freigeschaltet.',
+    endings: 'Enden',
+    untold: 'Noch nicht erzählt',
+    heroes: 'Klassen',
+    hero: (wins: number, storm: number) =>
+      `${wins} ${wins === 1 ? 'Sieg' : 'Siege'}, Sturmstufe ${storm} offen`,
+    achievements: (n: number, all: number) => `Erfolge, ${n} von ${all}`,
+  },
+  toasts: {
+    achievement: (name: string) => `Erfolg: ${name}`,
+    hero: (name: string) => `Neue Klasse: ${name}`,
+    copied: 'Code kopiert',
+    marked: 'Code markiert, mit Strg+C kopieren',
+    loaded: 'Spielstand geladen',
+    unreadable: 'Dieser Code lässt sich nicht lesen',
+    unplayable: 'Diese Karte kannst du nicht spielen',
+    noEnergy: 'Zu wenig Energie',
+  },
+  changelog: {
+    title: 'Was ist neu?',
+    back: 'Zurück',
+    unread: 'Ungelesen',
+    unreadCount: (n: number) => `${n} ungelesen`,
+    today: 'Heute',
+    yesterday: 'Gestern',
+    newer: 'Neuere',
+    older: 'Ältere',
+    page: (n: number, all: number) => `Seite ${n} von ${all}`,
+  },
+  update: { text: 'Es gibt eine neue Version.', reload: 'Neu laden' },
+  legal: { imprint: 'Impressum', privacy: 'Datenschutz' },
+
+  /* In texts of cards, {d0} is a value as damage, {b0} one as block and {0} a plain one. [E:…] only works at ebb,
+     [F:…] only at flood. */
+  heroes: {
+    warden: {
+      name: 'Deichwacht',
+      text: 'Zäh und geduldig. Stapelt Block, rammt Pfähle in den Schlick und lässt Gegner daran zerschellen.',
+    },
+    wrecker: {
+      name: 'Strandräuberin',
+      text: 'Schnell und gierig. Sammelt Beute, die sie im Kampf ausgibt oder danach zu Geld macht, und zersetzt Gegner mit Salz.',
+    },
+    ringer: {
+      name: 'Glöcknerin',
+      text: 'Baut Klang auf, bis ein Glockenschlag alle Gegner trifft. Lässt Karten nachhallen und verklingen.',
+    },
+  },
+  cards: {
+    strike: { name: 'Hieb', text: '{d0} Schaden.' },
+    guard: { name: 'Abwehr', text: '{b0} Block.' },
+    spadeThrust: { name: 'Spatenstich', text: '{d0} Schaden. {1} Leck.' },
+    laySod: { name: 'Sode setzen', text: '{b0} Block. [E:{b1} weiterer Block.]' },
+    sandbags: { name: 'Sandsäcke', text: '{b0} Block. [F:Ziehe 1 Karte.]' },
+    stakeThrust: { name: 'Pfahlstoß', text: '{d0} Schaden. Erhalte {1} Pfähle.' },
+    shoulderCharge: { name: 'Schulterstoß', text: '{d0} Schaden. {b1} Block.' },
+    clodOfClay: { name: 'Kleiwurf', text: '{d0} Schaden. {1} Klamm.' },
+    pileDriver: { name: 'Rammbock', text: '{d0} Schaden. [E:{1} Leck.]' },
+    dykeInspection: { name: 'Deichschau', text: '{b0} Block. Ziehe 1 Karte.' },
+    floodWall: { name: 'Flutwall', text: '{b0} Block. [F:{b1} weiterer Block.]' },
+    sweepingBlow: { name: 'Rundschlag', text: '{d0} Schaden an allen Gegnern.' },
+    dykeBreach: { name: 'Deichbruch', text: 'Schaden in Höhe deines Blocks.' },
+    palisade: { name: 'Pfahlwerk', text: 'Erhalte {0} Pfähle.' },
+    turf: { name: 'Grasnarbe', text: 'Am Ende jeder Runde: {0} Block.' },
+    lawOfTheSpade: { name: 'Spatenrecht', text: '{d0} Schaden. Tötet dies: {1} Taler.' },
+    dykeOrDepart: { name: 'Wer nicht deicht, weicht', text: 'Alle Gegner: {0} Klamm. {b1} Block.' },
+    raiseTheTerp: { name: 'Warft erhöhen', text: 'Verdopple deinen Block.' },
+    mudTrench: { name: 'Schlickgraben', text: '{0} Leck. {1} Klamm.' },
+    stormWatch: { name: 'Sturmwache', text: '{b0} Block. Nächste Runde: 1 Energie.' },
+    counterPressure: {
+      name: 'Gegendruck',
+      text: 'Alle Gegner erleiden {0}-fachen Schaden deiner Pfähle.',
+    },
+    offshoreWind: { name: 'Ablandiger Wind', text: '[E:{0} Energie.] [F:{b1} Block.]' },
+    theGoldenRing: { name: 'Der Goldene Ring', text: 'Dein Block verfällt nicht mehr.' },
+    whiteHorseRide: {
+      name: 'Schimmelritt',
+      text: '{d0} Schaden an allen. Erhalte Block in Höhe des Schadens, der durchkommt.',
+    },
+    dykeOfTheCentury: { name: 'Jahrhundertdeich', text: '{b0} Block.' },
+    dykeSacrifice: { name: 'Deichopfer', text: 'Verliere 5 Leben. {0} Energie. Ziehe {1} Karten.' },
+    solidGround: {
+      name: 'Festes Land',
+      text: 'Gibt dir eine Karte Block: {0} Schaden an einem zufälligen Gegner.',
+    },
+    oakStakes: { name: 'Eichenpfähle', text: '{1}-mal {d0} Schaden. Jeder Treffer: 1 Pfahl.' },
+    nightWatch: { name: 'Nachtwache', text: '{b0} Block je lebendem Gegner, danach {b0} Block.' },
+    grapplingHook: { name: 'Enterhaken', text: '{d0} Schaden. {1} Beute.' },
+    throwSalt: { name: 'Salzwurf', text: '{0} Salz.' },
+    shortKnife: { name: 'Kurzmesser', text: '{d0} Schaden. [E:{d1} weiterer Schaden.]' },
+    doubleCut: { name: 'Doppelschnitt', text: '2-mal {d0} Schaden.' },
+    plunder: { name: 'Plündern', text: '{d0} Schaden. {1} Beute.' },
+    brine: { name: 'Lake', text: 'Alle Gegner: {0} Salz.' },
+    duckAway: { name: 'Wegducken', text: '{b0} Block. Ziehe 1 Karte.' },
+    falseLight: { name: 'Falsches Feuer', text: '{0} Klamm. {b1} Block.' },
+    saltInTheWound: {
+      name: 'Salz in die Wunde',
+      text: '{d0} Schaden. Hat das Ziel Salz: noch einmal.',
+    },
+    kitbag: { name: 'Seesack', text: 'Ziehe {0} Karten. Wirf 1 zufällige Karte ab.' },
+    fence: { name: 'Hehler', text: 'Gib 3 Beute aus: {0} Energie, ziehe {1}. Sonst: 2 Beute.' },
+    flotsam: { name: 'Strandgut', text: 'Zu Beginn jeder Runde: {0} Beute.' },
+    smugglersPath: { name: 'Schmuggelpfad', text: '{b0} Block. Gib alle Beute aus: je {1} Block.' },
+    payday: { name: 'Zahltag', text: '{d0} Schaden. Gib alle Beute aus: je {1} Schaden.' },
+    pickle: { name: 'Pökeln', text: 'Salz auf dem Ziel mal {0}.' },
+    causticSurf: {
+      name: 'Ätzende Brandung',
+      text: 'Zu Beginn jeder Runde erhalten alle Gegner {0} Salz, [F:das Doppelte.]',
+    },
+    fogBank: { name: 'Nebelbank', text: '{b0} Block. [F:Alle Gegner: {1} Klamm.]' },
+    ambush: { name: 'Hinterhalt', text: '{d0} Schaden. [E:2 Energie.]' },
+    nimbleFingers: { name: 'Flinke Finger', text: 'Nach je 3 Karten in einer Runde: ziehe 1.' },
+    keelhaul: { name: 'Kielholen', text: '3-mal {d0} Schaden.' },
+    bribe: { name: 'Bestechung', text: 'Gib 3 Beute aus: {0} Leck und {0} Klamm. Sonst: 1 Leck.' },
+    rightOfWreck: {
+      name: 'Strandrecht',
+      text: 'Je {0} Beute in deinem Besitz: Angriffe verursachen 1 mehr Schaden.',
+    },
+    saltDesert: {
+      name: 'Salzwüste',
+      text: 'Salz aller Gegner wirkt {0}-mal sofort, ohne abzunehmen.',
+    },
+    lastRaid: {
+      name: 'Letzter Raubzug',
+      text: '{d0} Schaden für jede Karte, die du diese Runde gespielt hast (diese zählt mit).',
+    },
+    boardAndSeize: { name: 'Kapergriff', text: '{d0} Schaden. Tötet dies: {1} Taler.' },
+    blackSails: { name: 'Schwarze Segel', text: 'Zu Beginn jeder Runde: 1 Energie.' },
+    goldFever: { name: 'Goldrausch', text: '{0} Beute. Verdopple dann deine Beute.' },
+    saltCrystal: { name: 'Salzkristall', text: '{d0} Schaden. {1} Salz. [F:Ziehe 1 Karte.]' },
+    toll: { name: 'Anschlag', text: '{d0} Schaden. {1} Klang.' },
+    hum: { name: 'Summen', text: '{0} Klang.' },
+    clapperBlow: { name: 'Klöppelschlag', text: '{d0} Schaden. {1} Klang.' },
+    ringOut: { name: 'Läuten', text: '{0} Klang. Ziehe 1 Karte.' },
+    bronzeShield: { name: 'Bronzeschild', text: '{b0} Block. {1} Klang.' },
+    dissonance: { name: 'Dissonanz', text: 'Alle Gegner: {d0} Schaden und {1} Klamm.' },
+    scale: { name: 'Tonleiter', text: '3-mal {d0} Schaden.' },
+    calmBeforeTheStorm: { name: 'Stille vor dem Sturm', text: '{b0} Block. [E:{1} Klang.]' },
+    echoOfTheFlood: { name: 'Echo der Flut', text: '{d0} Schaden. [F:Noch einmal.]' },
+    vespers: { name: 'Vesper', text: '{b0} Block. Heile {1}.' },
+    deathKnell: { name: 'Totengeläut', text: '{d0} Schaden. Tötet dies: 6 Klang.' },
+    reverberation: { name: 'Nachhall', text: 'Deine nächste Karte wird zweimal gespielt.' },
+    stormBells: { name: 'Sturmgeläut', text: '{d0} Schaden an allen. {1} Klang.' },
+    resonance: { name: 'Resonanz', text: 'Glockenschläge verursachen {0} mehr Schaden.' },
+    hourBell: { name: 'Stundenglocke', text: 'Zu Beginn jeder Runde: {0} Klang.' },
+    canon: { name: 'Kanon', text: 'Ziehe {0} Karten. {1} Klang.' },
+    bronzeSkin: { name: 'Bronzehaut', text: 'Jeder Glockenschlag: {0} Block.' },
+    wardingWords: { name: 'Bannspruch', text: '{0} Bann. {b1} Block.' },
+    fallSilent: { name: 'Verstummen', text: '{b0} Block. Verbrauche allen Klang: je {1} Block.' },
+    bellCasting: { name: 'Glockenguss', text: 'Verbessere alle Handkarten für diesen Kampf.' },
+    ghostChoir: { name: 'Geisterchor', text: 'Nimm {0} Töne auf die Hand.' },
+    tideSong: { name: 'Gezeitenlied', text: 'Die Gezeit kippt. {0} Klang.' },
+    hora: { name: 'Hora', text: 'Löse {0} Glockenschläge aus.' },
+    requiem: {
+      name: 'Requiem',
+      text: 'Alle Gegner: {d0} Schaden und {1} für jede verklungene Karte.',
+    },
+    eternalTone: { name: 'Ewiger Ton', text: 'Die erste Karte jeder Runde wird zweimal gespielt.' },
+    twelveStrokes: { name: 'Zwölf Schläge', text: '{1}-mal {d0} Schaden an zufälligen Gegnern.' },
+    memento: { name: 'Memento', text: 'Immer wenn eine Karte verklingt: {0} Klang.' },
+    note: { name: 'Ton', text: '{0} Klang.' },
+    lanternLight: { name: 'Laternenlicht', text: 'Ziehe {0} Karten.' },
+    turnOfTheTide: { name: 'Gezeitenwende', text: 'Die Gezeit kippt. Ziehe {0}.' },
+    sailorsYarn: {
+      name: 'Seemannsgarn',
+      text: 'Nimm eine zufällige Karte deiner Klasse auf die Hand. Sie kostet 0.',
+    },
+    atAnchor: { name: 'Vor Anker', text: '{b0} Block. Nächste Runde: ziehe 1 Karte mehr.' },
+    stonesThrow: { name: 'Steinwurf', text: '{d0} Schaden.' },
+    carawaySchnapps: { name: 'Köm', text: 'Heile {0}.' },
+    squall: { name: 'Sturmbö', text: '{d0} Schaden an allen. [F:Noch einmal.]' },
+    compass: { name: 'Kompass', text: 'Wechselt die Gezeit: ziehe {0}.' },
+    mudflatWalker: { name: 'Wattläufer', text: '[E:Angriffe verursachen {0} mehr Schaden.]' },
+    seaLegs: { name: 'Seebein', text: '[F:Karten geben {0} mehr Block.]' },
+    springTide: {
+      name: 'Springtide',
+      text: '{d0} Schaden an allen. Es wird Flut und bleibt 3 Runden.',
+    },
+    furyOfTheSea: { name: 'Wut der See', text: '{0} Kraft.' },
+    eyeOfTheStorm: { name: 'Auge des Sturms', text: '{b0} Block. {1} Kraft und {1} Standfest.' },
+    driftNet: {
+      name: 'Treibnetz',
+      text: '{b0} Block. Nimm eine zufällige Karte aus der Ablage auf die Hand.',
+    },
+    bowWave: { name: 'Bugwelle', text: '{d0} Schaden. [F:{b1} Block.]' },
+    sandbank: { name: 'Sandbank', text: '{b0} Block. [E:1 Energie.]' },
+    dropBallast: {
+      name: 'Ballast abwerfen',
+      text: '{b0} Block. Alle Lasten auf deiner Hand verklingen: ziehe je {1}.',
+    },
+    twoFaces: { name: 'Zwei Gesichter', text: '[E:{d0} Schaden.] [F:{b1} Block.]' },
+    driftwoodClub: {
+      name: 'Treibholzkeule',
+      text: '{d0} Schaden, je Treibholz in deinem Besitz 1 mehr (höchstens 10).',
+    },
+    overboard: {
+      name: 'Über Bord',
+      text: 'Eine zufällige Karte auf deiner Hand verklingt. Ziehe {0} Karten.',
+    },
+    beachFire: { name: 'Strandfeuer', text: 'Immer wenn eine Karte verklingt: {0} Block.' },
+    allHandsOnDeck: {
+      name: 'Alle Mann an Deck',
+      text: '{d0} Schaden für jede andere Karte auf deiner Hand.',
+    },
+    callAcrossTheFlats: {
+      name: 'Ruf übers Watt',
+      text: 'Deine Gefährten sind sofort wieder bereit. Ziehe {0} Karte.',
+    },
+    lastLight: {
+      name: 'Letztes Licht',
+      text: '{b0} Block. Hast du höchstens halbes Leben: {b1} weiterer Block.',
+    },
+    lunarPull: { name: 'Mondkraft', text: 'Wechselt die Gezeit: {0} Kraft.' },
+    mud: { name: 'Schlick', text: 'Nicht spielbar. Nur für diesen Kampf.' },
+    wetBoots: { name: 'Nasse Stiefel', text: 'Keine Wirkung. Nur für diesen Kampf.' },
+    regret: { name: 'Reue', text: 'Nicht spielbar. Am Rundenende auf der Hand: verliere 2 Leben.' },
+    oldDebt: { name: 'Alte Schuld', text: 'Nicht spielbar.' },
+    homesickness: { name: 'Heimweh', text: 'Keine Wirkung.' },
+  },
+  status: {
+    strength: { name: 'Kraft', text: 'Angriffe verursachen je Punkt 1 mehr Schaden.' },
+    footing: { name: 'Standfest', text: 'Karten geben je Punkt 1 mehr Block.' },
+    breach: {
+      name: 'Leck',
+      text: 'Erleidet 50 % mehr Schaden durch Angriffe. Sinkt jede Runde um 1.',
+    },
+    numb: { name: 'Klamm', text: 'Verursacht 25 % weniger Schaden. Sinkt jede Runde um 1.' },
+    brittle: { name: 'Spröde', text: 'Karten geben 25 % weniger Block. Sinkt jede Runde um 1.' },
+    salt: {
+      name: 'Salz',
+      text: 'Verliert zu Rundenbeginn so viel Leben, ignoriert Block. Sinkt danach um 1.',
+    },
+    stakes: { name: 'Pfähle', text: 'Wer angreift, erleidet je Treffer so viel Schaden.' },
+    ward: { name: 'Bann', text: 'Hebt den nächsten schädlichen Zustand auf.' },
+    mending: { name: 'Heilung', text: 'Heilt zu Rundenbeginn so viel. Sinkt danach um 1.' },
+    turf: { name: 'Grasnarbe', text: 'Block am Ende jeder Runde.' },
+    goldenRing: { name: 'Goldener Ring', text: 'Block verfällt nicht.' },
+    reserve: { name: 'Vorrat', text: 'Zusätzliche Energie in der nächsten Runde.' },
+    foresight: { name: 'Voraussicht', text: 'Zieht in der nächsten Runde mehr Karten.' },
+    solidGround: {
+      name: 'Festes Land',
+      text: 'Block aus Karten verletzt einen zufälligen Gegner.',
+    },
+    flotsam: { name: 'Strandgut', text: 'Beute zu Beginn jeder Runde.' },
+    surf: {
+      name: 'Ätzende Brandung',
+      text: 'Alle Gegner erhalten jede Runde Salz, bei Flut doppelt.',
+    },
+    nimble: { name: 'Flinke Finger', text: 'Nach je 3 Karten in einer Runde: ziehe 1.' },
+    wreckRight: { name: 'Strandrecht', text: 'Je so viel Beute: 1 mehr Angriffsschaden.' },
+    blackSails: { name: 'Schwarze Segel', text: 'Zusätzliche Energie in jeder Runde.' },
+    reverb: { name: 'Nachhall', text: 'Die nächste Karte wird zweimal gespielt.' },
+    resonance: { name: 'Resonanz', text: 'Glockenschläge verursachen mehr Schaden.' },
+    hourBell: { name: 'Stundenglocke', text: 'Klang zu Beginn jeder Runde.' },
+    bronzeSkin: { name: 'Bronzehaut', text: 'Block bei jedem Glockenschlag.' },
+    eternalTone: { name: 'Ewiger Ton', text: 'Die erste Karte jeder Runde wird zweimal gespielt.' },
+    memento: { name: 'Memento', text: 'Klang, wenn eine Karte verklingt.' },
+    beachFire: { name: 'Strandfeuer', text: 'Block, wenn eine Karte verklingt.' },
+    lunarPull: { name: 'Mondkraft', text: 'Kraft, wenn die Gezeit wechselt.' },
+    compass: { name: 'Kompass', text: 'Zieht Karten, wenn die Gezeit wechselt.' },
+    flatsWalker: { name: 'Wattläufer', text: 'Mehr Angriffsschaden bei Ebbe.' },
+    seaLegs: { name: 'Seebein', text: 'Mehr Block bei Flut.' },
+  },
+  relics: {
+    heirloomSpade: { name: 'Erbspaten', text: 'Beginne jeden Kampf mit 8 Block und 1 Pfahl.' },
+    wreckersLamp: {
+      name: 'Irrlampe',
+      text: 'Beginne jeden Kampf mit 2 Beute und 1 zusätzlichen Karte. Alle Gegner erhalten 1 Klamm.',
+    },
+    tuningFork: { name: 'Stimmgabel', text: 'Beginne jeden Kampf mit 3 Klang und 5 Block.' },
+    amber: { name: 'Bernstein', text: 'Nach jedem Kampf: heile 4.' },
+    horseshoe: { name: 'Hufeisen', text: 'Beginne jeden Kampf mit 1 Kraft.' },
+    whalebone: { name: 'Walbein', text: 'Beginne jeden Kampf mit 1 Standfest.' },
+    conch: { name: 'Muschelhorn', text: 'Kampfbeginn: Alle Gegner erhalten 1 Leck.' },
+    potOfTar: { name: 'Teertopf', text: 'Jede dritte Runde: 8 Block.' },
+    seaChest: { name: 'Seekiste', text: 'Sofort 120 Taler.' },
+    shipsBiscuit: { name: 'Schiffszwieback', text: 'Sofort 10 maximales Leben.' },
+    tideClock: { name: 'Gezeitenuhr', text: 'Wechselt die Gezeit: 4 Block.' },
+    gullFeather: { name: 'Möwenfeder', text: 'In der ersten Runde: ziehe 2 Karten mehr.' },
+    rustyNail: { name: 'Rostiger Nagel', text: 'Kampfbeginn: 3 Pfähle.' },
+    saltBarrel: { name: 'Salzfass', text: 'Kampfbeginn: Alle Gegner erhalten 3 Salz.' },
+    ironHand: { name: 'Eiserne Hand', text: 'Jeder zehnte Angriff verursacht doppelten Schaden.' },
+    foghorn: { name: 'Nebelhorn', text: 'Wird es Flut: Alle Gegner erhalten 1 Klamm.' },
+    sandpiper: { name: 'Strandläufer', text: 'Wird es Ebbe: ziehe 1 Karte und erhalte 1 Energie.' },
+    caulkingHammer: {
+      name: 'Kalfaterhammer',
+      text: 'Spielst du 3 Angriffe in einer Runde: 1 Kraft.',
+    },
+    trainOilLamp: { name: 'Tranlampe', text: 'Gerät ein Kampf in die vierte Runde: 2 Energie.' },
+    coralComb: {
+      name: 'Korallenkamm',
+      text: 'Jedes Mal, wenn du eine Kraft-Karte spielst: ziehe 1.',
+    },
+    hagStone: {
+      name: 'Hühnergott',
+      text: 'Das erste Mal im Kampf, wenn du Leben verlierst: 12 Block.',
+    },
+    boneDice: { name: 'Knochenwürfel', text: 'Kartenbelohnungen zeigen 1 Karte mehr.' },
+    dykeLedger: { name: 'Deichrolle', text: 'Hast du am Rundenende keinen Block: 7 Block.' },
+    brassButton: { name: 'Messingknopf', text: 'Besiegst du einen Gegner: 1 Energie und 5 Taler.' },
+    deadMansLantern: {
+      name: 'Totenlaterne',
+      text: 'Beim ersten Tod im Kapitel stehst du mit 40 % Leben wieder auf.',
+    },
+    churchSilver: {
+      name: 'Kirchensilber',
+      text: 'Je 100 Taler in deinem Besitz: 1 Kraft zu Kampfbeginn (höchstens 4).',
+    },
+    heartOfTheSea: { name: 'Herz der See', text: 'Bei Flut ziehst du jede Runde 1 Karte mehr.' },
+    parishBookOf1362: { name: 'Pfarrbuch von 1362', text: 'Kampfbeginn: 2 Bann und 2 Heilung.' },
+    stormGlass: {
+      name: 'Sturmglas',
+      text: 'Jeder Kampf beginnt mit 2 Kraft, aber auch mit 1 Leck auf dir.',
+    },
+    klabautermann: {
+      name: 'Klabautermann',
+      text: 'Die erste Karte jedes Kampfes wird zweimal gespielt.',
+    },
+    crownOfMud: {
+      name: 'Schlickkrone',
+      text: '1 Energie mehr pro Runde. Alle Gegner haben 1 Kraft.',
+    },
+    shipsWheel: {
+      name: 'Steuerrad',
+      text: '1 Energie mehr pro Runde. Am Feuer kannst du nicht mehr rasten.',
+    },
+    shroud: {
+      name: 'Leichentuch',
+      text: 'Ziehe jede Runde 2 Karten mehr. Dein maximales Leben sinkt um 15.',
+    },
+    sealOfEdomsharde: {
+      name: 'Siegel der Edomsharde',
+      text: '1 Energie mehr pro Runde. Du erhältst keine Taler mehr aus Kämpfen.',
+    },
+    sunkenAnvil: { name: 'Versunkener Amboss', text: 'Verbessere sofort 6 zufällige Karten.' },
+    moonstone: { name: 'Mondstein', text: 'Jede Runde, in der die Gezeit wechselt: 2 Energie.' },
+    eyeOfTheDeep: { name: 'Auge der Tiefe', text: '30 maximales Leben. Heile nach jedem Kampf 6.' },
+  },
+  brews: {
+    doubleGrain: { name: 'Doppelkorn', text: '3 Kraft in diesem Kampf.' },
+    stiffGrog: { name: 'Steifer Grog', text: 'Heile 20 % deines Lebens.' },
+    teaPunch: { name: 'Teepunsch', text: '2 Energie.' },
+    codLiverOil: { name: 'Lebertran', text: '18 Block.' },
+    squidInk: { name: 'Tintenfischtinte', text: 'Alle Gegner: 3 Klamm.' },
+    jellyfishJuice: { name: 'Quallensaft', text: 'Alle Gegner: 9 Salz.' },
+    powderFlask: { name: 'Pulverflasche', text: '22 Schaden an allen Gegnern.' },
+    bottledFlood: { name: 'Flaschenflut', text: 'Die Gezeit kippt. Ziehe 3 Karten.' },
+  },
+  companions: {
+    nisPuk: {
+      name: 'Nis Puk',
+      text: 'Ziehe 2 Karten.',
+      about: 'Ein Hauskobold mit roter Mütze. Will nur Grütze mit Butter.',
+    },
+    wiebke: {
+      name: 'Wiebke, Wattführerin',
+      text: 'Die Gezeit kippt. 5 Block.',
+      about: 'Kennt jeden Priel beim Vornamen.',
+    },
+    ole: {
+      name: 'Ole, Schmied',
+      text: 'Block: 8 plus 4 je Kapitel.',
+      about: 'Redet wenig. Hämmert viel.',
+    },
+    momme: {
+      name: 'Momme, Seehund',
+      text: 'Alle Gegner: 1 Klamm und 1 Leck.',
+      about: 'Schaut so, dass selbst Gespenster zögern.',
+    },
+    ekke: {
+      name: 'Ekke Nekkepenn',
+      text: 'Alle Gegner erleiden 6 Schaden je Kapitel.',
+      about: 'Meermann aus den Sagen. Folgt nur, wer die See achtet.',
+    },
+    hark: {
+      name: 'Pastor Hark',
+      text: 'Entfernt deine schädlichen Zustände. 1 Bann, heile 3.',
+      about: 'Predigt gegen den Wind, und manchmal hört der Wind zu.',
+    },
+  },
+  buildings: {
+    smithy: { name: 'Schmiede', text: 'Bei jedem Halt auf der Warft: verbessere 2 Karten.' },
+    chapel: { name: 'Kapelle', text: 'Bei jedem Halt auf der Warft: entferne 1 Karte.' },
+    smokehouse: { name: 'Räucherei', text: 'Sofort 15 maximales Leben, geheilt.' },
+    beacon: { name: 'Leuchtfeuer', text: 'Beginne jeden Kampf mit 1 Energie mehr.' },
+    netHut: { name: 'Netzhütte', text: 'Ziehe in der ersten Runde 2 Karten mehr.' },
+    herbGarden: { name: 'Kräutergarten', text: 'Nach jedem Kampf: heile 4.' },
+    generalStore: { name: 'Kramladen', text: 'Händler verlangen 30 % weniger.' },
+    sluice: { name: 'Siel', text: 'Einmal pro Kampf kannst du die Gezeit kippen.' },
+    boathouse: { name: 'Bootshaus', text: 'Zwei Gefährten begleiten dich statt einem.' },
+    boardwalk: {
+      name: 'Bohlenweg',
+      text: 'Zweimal je Kapitel: gehe zu einem beliebigen Ort der nächsten Reihe.',
+    },
+  },
+  omens: {
+    racingTides: {
+      name: 'Springflut',
+      text: 'Die Gezeit wechselt jede Runde. Du beginnst mit einer Gezeitenuhr.',
+    },
+    denseFog: {
+      name: 'Dichter Nebel',
+      text: 'In der ersten Kampfrunde siehst du keine Absichten. Kämpfe bringen 50 % mehr Taler.',
+    },
+    leanYear: {
+      name: 'Mageres Jahr',
+      text: 'Rasten heilt nur halb so viel. Du beginnst mit 200 Talern mehr.',
+    },
+    oldDebts: {
+      name: 'Alte Schulden',
+      text: 'Zwei Lasten in deinem Deck. Dafür ein seltenes Relikt.',
+    },
+    fullNets: {
+      name: 'Volle Netze',
+      text: 'Du beginnst mit 4 zufälligen Karten mehr. Belohnungen zeigen 1 Karte mehr.',
+    },
+    breedingSeason: {
+      name: 'Brutzeit',
+      text: 'Ungeheuer haben 20 % mehr Leben, lassen aber zwei Relikte zurück.',
+    },
+    barrenCoast: {
+      name: 'Kahle Küste',
+      text: 'Zwei Hiebe und zwei Abwehren fehlen. Kein Händler nimmt Karten entgegen.',
+    },
+    buildingSeason: {
+      name: 'Bauzeit',
+      text: 'Du findest doppelt so viel Treibholz, aber 30 % weniger Taler.',
+    },
+  },
+  storms: [
+    'Ruhige See',
+    'Ungeheuer haben 15 % mehr Leben',
+    'Gegner verursachen 8 % mehr Schaden',
+    '25 % weniger Taler',
+    'Du beginnst mit Heimweh im Deck',
+    'Bosse haben 15 % mehr Leben',
+    'Zwischen Kapiteln heilst du nur 60 %',
+    'Eine Laterne weniger',
+    'Alle Gegner: 10 % mehr Leben und Schaden',
+  ],
+  /* The moves in the order of src/content.ts, first the normal ones, then those of the rage */
+  enemies: {
+    shoreCrab: { name: 'Strandkrabbe', moves: ['Zwicken', 'Panzern'] },
+    lugworm: { name: 'Wattwurm', moves: ['Aufbäumen', 'Schlick spucken'] },
+    stormGull: { name: 'Sturmmöwe', moves: ['Sturzflug', 'Kreischen'] },
+    lionsManeJelly: { name: 'Feuerqualle', moves: ['Nesseln', 'Pulsieren'] },
+    gonger: { name: 'Gonger', moves: ['Kalte Hand', 'Klage', 'Griff'] },
+    oldEdibleCrab: {
+      name: 'Alter Taschenkrebs',
+      moves: ['Festhalten', 'Panzer schließen', 'Scherenschlag'],
+    },
+    lostWalker: { name: 'Der Verirrte', moves: ['Im Kreis gehen', 'Zerren', 'Hilferuf'] },
+    mudPrince: {
+      name: 'Der Schlickfürst',
+      moves: [
+        'Schlickwurf',
+        'Anschwellen',
+        'Verschlingen',
+        'Auseinanderfließen',
+        'Mahlstrom',
+        'Verschlingen',
+        'Erstarren',
+      ],
+    },
+    dykeRat: { name: 'Deichratte', moves: ['Nagen', 'Unterhöhlen', 'Biss'] },
+    plunderer: { name: 'Plünderer', moves: ['Säbel', 'Deckung', 'Anfeuern'] },
+    saltWitch: { name: 'Salzhexe', moves: ['Verwünschung', 'Salzstachel', 'Heilender Sud'] },
+    drownedOx: { name: 'Ertrunkener Ochse', moves: ['Schnauben', 'Hörner', 'Trampeln'] },
+    tidewayEel: { name: 'Prielaal', moves: ['Winden', 'Schlag'] },
+    riderOnTheWhiteHorse: {
+      name: 'Der Schimmelreiter',
+      moves: ['Heranreiten', 'Hufe', 'Peitschenhieb'],
+    },
+    burrowerKing: { name: 'Wühlerkönig', moves: ['Rudel rufen', 'Zernagen', 'Raserei'] },
+    stormMother: {
+      name: 'Die Sturmmutter',
+      moves: [
+        'Böen',
+        'Wolken türmen',
+        'Blitz',
+        'Regenwand',
+        'Sturmflut',
+        'Hagel',
+        'Auge des Sturms',
+        'Donnerschlag',
+      ],
+    },
+    drownedSailor: {
+      name: 'Ertrunkener Matrose',
+      moves: ['Enterbeil', 'Seemannslied', 'Ankerkette'],
+    },
+    giantClam: { name: 'Riesenmuschel', moves: ['Zuschnappen', 'Schließen', 'Perlenschuss'] },
+    stingray: { name: 'Stachelrochen', moves: ['Stachel', 'Eingraben', 'Hervorbrechen'] },
+    youngKraken: { name: 'Jungkrake', moves: ['Fangarme', 'Tinte', 'Würgen'] },
+    privateerCaptain: { name: 'Kaperkapitän', moves: ['Befehl', 'Pistole', 'Degen'] },
+    figurehead: { name: 'Die Galionsfigur', moves: ['Gesang', 'Rammstoß', 'Splitter', 'Hartholz'] },
+    diver: { name: 'Der Taucher', moves: ['Atem holen', 'Bleischuh', 'Harpune'] },
+    motherOfWrecks: {
+      name: 'Die Wrackmutter',
+      moves: [
+        'Fangarme',
+        'Tintenmeer',
+        'Zermalmen',
+        'Wrackpanzer',
+        'Brut',
+        'Alle Arme',
+        'Strudel',
+        'Zermalmen',
+      ],
+    },
+    bogOak: { name: 'Mooreiche', moves: ['Wurzeln', 'Rinde', 'Astschlag'] },
+    willOTheWisp: { name: 'Irrwisch', moves: ['Blenden', 'Brennen', 'Locken'] },
+    bogBody: { name: 'Moorleiche', moves: ['Schlinge', 'Erinnerung', 'Umarmung'] },
+    antlerGhost: { name: 'Geweihgeist', moves: ['Scharren', 'Geweih', 'Anstürmen'] },
+    leech: { name: 'Blutegel', moves: ['Saugen', 'Festbeißen'] },
+    rootWoman: {
+      name: 'Die Wurzelfrau',
+      moves: ['Austreiben', 'Dornenhieb', 'Erdrücken', 'Blühen'],
+    },
+    wolfOfStrand: { name: 'Der Wolf von Strand', moves: ['Heulen', 'Reißen', 'Kehlbiss'] },
+    monkInTheMire: {
+      name: 'Der Mönch im Moor',
+      moves: [
+        'Litanei',
+        'Geißel',
+        'Beichte',
+        'Urteil',
+        'Schwarze Messe',
+        'Bannfluch',
+        'Geißel',
+        'Höllensturz',
+      ],
+    },
+    drownedGuard: { name: 'Ertrunkener Wächter', moves: ['Hellebarde', 'Schildwall', 'Stoß'] },
+    facelessMerchant: {
+      name: 'Kaufherr ohne Gesicht',
+      moves: ['Schuldschein', 'Goldgier', 'Abrechnung'],
+    },
+    choirOfTheDrowned: { name: 'Chor der Ertrunkenen', moves: ['Kyrie', 'Crescendo', 'Amen'] },
+    towerEel: { name: 'Turmaal', moves: ['Umschlingen', 'Blitzschlag', 'Häuten'] },
+    organ: { name: 'Die Orgel', moves: ['Alle Register', 'Tiefer Ton', 'Tutti', 'Präludium'] },
+    hangmanOfRungholt: { name: 'Der Henker von Rungholt', moves: ['Schleifen', 'Beil', 'Kette'] },
+    blankeHans: {
+      name: 'Der Blanke Hans',
+      moves: [
+        'Brecher',
+        'Wellenkamm',
+        'Auflaufen',
+        'Sog',
+        'Mandränke',
+        'Brandung',
+        'Grundsee',
+        'Ebbstrom',
+      ],
+    },
+    dykeLordOfRungholt: {
+      name: 'Der Deichherr von Rungholt',
+      moves: ['Zehnt', 'Stadtmauer', 'Zepter', 'Wachen!', 'Hochmut', 'Trutz', 'Edikt', 'Zepter'],
+    },
+    voiceBeneathTheTower: {
+      name: 'Die Stimme unter dem Turm',
+      moves: [
+        'Erster Schlag',
+        'Nachklang',
+        'Dröhnen',
+        'Anschwellen',
+        'Mitternacht',
+        'Gesprungen',
+        'Grabgeläut',
+        'Erinnerung',
+      ],
+    },
+  },
+  chapters: ['Das Watt', 'Die Halligen', 'Das Wrackfeld', 'Der versunkene Wald', 'Rungholt'],
+  prologue:
+    'Im Januar 1362 nahm die große Flut die Stadt Rungholt. Seither, sagen die Leute auf den Halligen, hört man bei stiller See ihre Glocken.\n\nHeute Nacht ist das Meer gegangen. Nicht wie bei jeder Ebbe. Es ist fort bis zum Horizont, und die Glocken läuten lauter als je zuvor. Jeder hier weiß, was das heißt: Was so weit zurückweicht, kommt höher wieder.\n\nDu nimmst drei Laternen und gehst hinaus. Irgendwo dort draußen liegt Rungholt trocken. Und irgendjemand läutet.',
+  /* {0} and {1} are the names of the swapped cards */
+  events: {
+    tideway: {
+      title: 'Ein Priel schneidet den Weg ab',
+      text: 'Das Wasser ist schmal, aber schnell. Drüben liegt eine aufgebrochene Kiste.',
+      choices: [
+        {
+          label: 'Hindurchwaten',
+          hint: 'Verliere 8 Leben, 70 Taler',
+          outcomes: ['Der Sog zieht dir einen Stiefel aus. Die Taler sind echt.'],
+        },
+        {
+          label: 'Auf die Ebbe warten',
+          hint: 'Heile 10',
+          outcomes: ['Du sitzt im Sand und isst Brot. Selten war Warten so vernünftig.'],
+        },
+      ],
+    },
+    porridge: {
+      title: 'Jemand hat die Grütze gegessen',
+      text: 'An deinem Lagerplatz sitzt ein Wesen, kaum kniehoch, mit roter Mütze. „War keine Butter dran“, sagt es vorwurfsvoll.',
+      choices: [
+        {
+          label: 'Butter auftreiben',
+          hint: '40 Taler. Nis Puk begleitet dich.',
+          outcomes: ['Er zählt die Butterflocken nach. Dann klettert er in deine Kapuze.'],
+        },
+        {
+          label: 'Ihn verscheuchen',
+          hint: 'Eine zufällige Karte wird verbessert',
+          outcomes: [
+            'Er verschwindet beleidigt. Dein Werkzeug ist am Morgen blank geputzt, allerdings mit deinem Hemd.',
+          ],
+        },
+      ],
+    },
+    footprints: {
+      title: 'Spuren im Watt',
+      text: 'Eine Frau steht barfuß im Schlick und horcht. „Falsche Richtung“, sagt sie, ohne sich umzudrehen. „Außer du willst sterben, dann stimmt sie.“',
+      choices: [
+        {
+          label: 'Sie um Führung bitten',
+          hint: 'Wiebke begleitet dich',
+          outcomes: ['„Zehn Schritt hinter mir. Und nicht singen.“'],
+        },
+        {
+          label: 'Nach einer Abkürzung fragen',
+          hint: '4 Treibholz, 30 Taler',
+          outcomes: [
+            'Der Weg führt an einem zerschlagenen Steg vorbei. Du nimmst mit, was du tragen kannst.',
+          ],
+        },
+      ],
+    },
+    altar: {
+      title: 'Altar aus Strandgut',
+      text: 'Jemand hat aus Planken, Flaschen und Knochen einen Altar gebaut. Er ist warm.',
+      choices: [
+        {
+          label: 'Eine Karte opfern',
+          hint: 'Entferne 1 Karte',
+          outcomes: ['Die Flamme nimmt, was du hergibst.'],
+        },
+        {
+          label: 'Blut opfern',
+          hint: 'Verliere 12 Leben, erhalte ein Relikt',
+          outcomes: [
+            'Der Altar trinkt. Zwischen den Knochen liegt auf einmal etwas, das vorher nicht da war.',
+          ],
+        },
+        { label: 'Weitergehen', hint: '', outcomes: ['Hinter dir geht das Feuer aus.'] },
+      ],
+    },
+    sealedChest: {
+      title: 'Versiegelte Kiste',
+      text: 'Das Siegel zeigt einen Turm. Im Inneren klopft etwas, sehr höflich.',
+      choices: [
+        {
+          label: 'Öffnen',
+          hint: 'Ein Relikt. Vielleicht auch eine Last.',
+          outcomes: [
+            'Ein Schatz und ein Schuldschein. Darunter steht jetzt dein Name.',
+            'Nur ein Krebs. Er geht, und der Schatz gehört dir.',
+          ],
+        },
+        {
+          label: 'Verkaufen, wie sie ist',
+          hint: '60 Taler',
+          outcomes: ['Der Käufer stellt keine Fragen. Die Kiste klopft ihm nach.'],
+        },
+      ],
+    },
+    freshWater: {
+      title: 'Süßwasser',
+      text: 'Mitten im Salz ein Brunnen, und das Wasser ist süß. Auf dem Grund glänzen Münzen.',
+      choices: [
+        {
+          label: 'Trinken',
+          hint: 'Heile 25 % deines Lebens',
+          outcomes: ['Es schmeckt nach Regen und nach Zuhause.'],
+        },
+        {
+          label: 'Die Münzen nehmen',
+          hint: '90 Taler, Heimweh kommt in dein Deck',
+          outcomes: ['Jede Münze war ein Wunsch. Du hörst sie noch eine Weile.'],
+        },
+        {
+          label: 'Selbst eine Münze werfen',
+          hint: '25 Taler für 5 maximales Leben',
+          outcomes: ['Du verrätst niemandem, was du dir gewünscht hast.'],
+        },
+      ],
+    },
+    forge: {
+      title: 'Die Esse im Rumpf',
+      text: 'In einem gekenterten Schiff brennt eine Esse. Der Schmied hat keine Augen, aber gute Hände.',
+      choices: [
+        {
+          label: 'Ihm Arbeit geben',
+          hint: '50 Taler: verbessere 2 Karten',
+          outcomes: ['„Halt still“, sagt er, und meint das Eisen.'],
+        },
+        {
+          label: 'Selbst hämmern',
+          hint: 'Verliere 5 Leben, verbessere 1 Karte',
+          outcomes: ['Krumm, aber scharf.'],
+        },
+      ],
+    },
+    deadGamblers: {
+      title: 'Karten mit Toten',
+      text: 'Drei Ertrunkene sitzen um ein Fass. Der vierte Platz ist frei. „Einsatz fünfzig“, blubbert der Dicke.',
+      choices: [
+        {
+          label: 'Mitspielen',
+          hint: '50 Taler Einsatz, mit Glück 140 zurück',
+          outcomes: [
+            'Du gewinnst. Sie klatschen, es klingt wie nasse Segel.',
+            'Du verlierst. „Morgen wieder“, sagt der Dicke. Er sagt es seit langem.',
+          ],
+        },
+        {
+          label: 'Um eine Karte spielen',
+          hint: 'Tausche eine zufällige Karte gegen eine seltene',
+          outcomes: ['{0} bleibt auf dem Fass. {1} gehört jetzt dir.'],
+        },
+        { label: 'Dankend ablehnen', hint: '', outcomes: ['Sie mischen weiter.'] },
+      ],
+    },
+    children: {
+      title: 'Kinder auf der Sandbank',
+      text: 'Zwei Kinder bauen einen Deich aus Sand. Sie sind nass und frieren nicht. „Hält der?“, fragt das kleinere.',
+      choices: [
+        {
+          label: 'Mitbauen',
+          hint: 'Küste +1, verliere 1 Treibholz',
+          outcomes: [
+            'Er hält. Die Kinder laufen lachend über das Watt davon und hinterlassen keine Spuren.',
+          ],
+        },
+        {
+          label: '„Die See kommt trotzdem.“',
+          hint: 'See +1',
+          outcomes: ['Das kleinere nickt ernst. „Dann bauen wir ihr eine Tür.“'],
+        },
+        {
+          label: 'Ihnen Brot geben',
+          hint: 'Verliere 20 Taler, heile 15',
+          outcomes: ['Sie teilen es in drei Teile. Das größte ist für dich.'],
+        },
+      ],
+    },
+    pilot: {
+      title: 'Der Lotse ohne Schiff',
+      text: '„Ich kenne jeden Weg“, sagt der Lotse. „Für ein wenig Holz zeige ich dir einen, den du dir merken solltest.“',
+      choices: [
+        {
+          label: 'Holz geben',
+          hint: '4 Treibholz: wähle 1 von 3 ungewöhnlichen Karten',
+          outcomes: ['Er zeichnet mit dem Finger in den Sand. Du vergisst es nie wieder.'],
+        },
+        {
+          label: 'Ihm zuhören',
+          hint: 'Erhalte einen Trank',
+          outcomes: ['Die Geschichte ist lang, aber er schenkt nach.'],
+        },
+      ],
+    },
+    stillPool: {
+      title: 'Das stille Becken',
+      text: 'Ein Becken, so glatt wie Glas. Dein Spiegelbild hebt die Hand einen Moment zu früh.',
+      choices: [
+        {
+          label: 'Hineingreifen',
+          hint: 'Verdopple eine Karte',
+          outcomes: ['Das Spiegelbild reicht dir etwas herauf.'],
+        },
+        {
+          label: 'Das Bild zerschlagen',
+          hint: 'Entferne 1 Karte, verliere 6 Leben',
+          outcomes: ['Scherben aus Wasser schneiden auch.'],
+        },
+      ],
+    },
+    peddler: {
+      title: 'Die Frau mit dem Bauchladen',
+      text: '„Schnaps, Schnur, Schicksal“, ruft sie ins leere Watt. Sie wirkt überrascht, dass jemand antwortet.',
+      choices: [
+        {
+          label: 'Schnaps',
+          hint: '30 Taler für 2 Tränke',
+          outcomes: ['Selbst gebrannt. Man sieht es den Flaschen an.'],
+        },
+        {
+          label: 'Schicksal',
+          hint: '110 Taler für ein Relikt',
+          outcomes: ['„Umtausch ausgeschlossen“, sagt sie.'],
+        },
+        { label: 'Nichts', hint: '', outcomes: ['„Das haben alle am liebsten“, seufzt sie.'] },
+      ],
+    },
+    siren: {
+      title: 'Gesang hinter der Düne',
+      text: 'Jemand singt deinen Namen. Sehr schön. Ein wenig zu oft.',
+      choices: [
+        {
+          label: 'Dem Gesang folgen',
+          hint: 'Verliere 15 Leben, wähle eine seltene Karte',
+          outcomes: ['Du wachst mit dem Gesicht im Wasser auf. Das Lied kannst du jetzt.'],
+        },
+        {
+          label: 'Mitsingen',
+          hint: 'See +1, heile 12',
+          outcomes: ['Zweistimmig klingt es weniger gefährlich.'],
+        },
+        {
+          label: 'Ohren zuhalten',
+          hint: '',
+          outcomes: ['Du summst etwas Falsches und gehst schneller.'],
+        },
+      ],
+    },
+    refugees: {
+      title: 'Fliehende Familie',
+      text: 'Ein Karren steckt im Schlick. Darauf ein Schrank, eine Ziege und vier Menschen, die nicht mehr können.',
+      choices: [
+        {
+          label: 'Den Karren herausziehen',
+          hint: 'Küste +1, verliere 6 Leben, heimliches Geschenk',
+          outcomes: ['Die Großmutter steckt dir eine Flasche zu. „Nicht vor dem Essen“, sagt sie.'],
+        },
+        {
+          label: 'Den Schrank eintauschen',
+          hint: '5 Treibholz für 30 Taler',
+          outcomes: [
+            'Ohne den Schrank rollt der Karren. Die Ziege sieht dich an, als wüsste sie etwas.',
+          ],
+        },
+      ],
+    },
+    register: {
+      title: 'Das Verzeichnis',
+      text: 'Ein Kirchenbuch, aufgeschlagen auf einem Stein. Die Seite von heute ist noch leer. Eine Feder liegt bereit.',
+      choices: [
+        {
+          label: 'Deinen Namen eintragen',
+          hint: 'Verliere 10 maximales Leben, seltenes Relikt',
+          outcomes: ['Die Tinte ist warm. Du stehst jetzt in guter Gesellschaft.'],
+        },
+        {
+          label: 'Einen Namen streichen',
+          hint: 'Entferne 2 Karten',
+          outcomes: ['Irgendwo atmet jemand auf. Du fühlst dich leichter.'],
+        },
+      ],
+    },
+    twelveStrokes: {
+      title: 'Zwölf Schläge',
+      text: 'Die Glocke schlägt zwölf, dabei ist es nicht einmal Abend. Beim dreizehnten Schlag steht die Zeit.',
+      choices: [
+        {
+          label: 'Die Zeit nutzen',
+          hint: 'Verbessere 2 Karten',
+          outcomes: [
+            'Du schleifst, flickst und übst. Dann fällt der Tropfen zu Ende, der in der Luft hing.',
+          ],
+        },
+        {
+          label: 'In der Stille schlafen',
+          hint: 'Heile vollständig, Heimweh kommt in dein Deck',
+          outcomes: ['Du träumst von einer Küche mit Licht. Das Aufwachen tut weh.'],
+        },
+      ],
+    },
+    twoLights: {
+      title: 'Zwei Lichter',
+      text: 'Links ein warmes Licht, rechts ein kaltes. Beide winken.',
+      choices: [
+        {
+          label: 'Dem warmen folgen',
+          hint: 'Sicher oder teuer',
+          outcomes: [
+            'Eine Köhlerhütte, und die Suppe ist echt.',
+            'Ein Irrwisch. Natürlich ein Irrwisch.',
+          ],
+        },
+        {
+          label: 'Dem kalten folgen',
+          hint: 'Gefährlich, aber lohnend',
+          outcomes: ['Ein Grab mit brennender Kerze. Der Tote hat etwas für dich aufgehoben.'],
+        },
+        {
+          label: 'Im Dunkeln bleiben',
+          hint: '4 Treibholz',
+          outcomes: ['Du stolperst über einen ganzen Stapel Bohlen. Auch eine Art Glück.'],
+        },
+      ],
+    },
+    market: {
+      title: 'Der Markt von Rungholt',
+      text: 'Die Stände sind gedeckt, die Händler lächeln, und niemand atmet. Alles kostet dasselbe: etwas von dir.',
+      choices: [
+        {
+          label: 'Mit Kraft bezahlen',
+          hint: '12 maximales Leben für 2 Relikte',
+          outcomes: ['Sie wickeln alles in Seetang ein.'],
+        },
+        {
+          label: 'Mit Gold bezahlen',
+          hint: 'Alle Taler: heile vollständig, verbessere 3 Karten',
+          outcomes: ['Zum ersten Mal seit Jahrhunderten klingelt die Kasse.'],
+        },
+        {
+          label: 'Alles umwerfen',
+          hint: 'Küste +1 oder See +1, was bei dir schwerer wiegt',
+          outcomes: ['Die Händler sehen dir nach. Einer applaudiert.'],
+        },
+      ],
+    },
+    lookout: {
+      title: 'Der alte Ausguck',
+      text: 'Eine Leiter aus Walknochen führt auf ein Gerüst. Von oben müsste man weit sehen können.',
+      choices: [
+        {
+          label: 'Hinaufklettern',
+          hint: 'Kann klappen: 2 Relikte zur Wahl. Kann schiefgehen.',
+          outcomes: [
+            'Du siehst Rungholt. Und zwei Dinge, die dort oben jemand vergessen hat.',
+            'Die siebte Sprosse war keine.',
+          ],
+        },
+        {
+          label: 'Das Gerüst abbauen',
+          hint: '5 Treibholz',
+          outcomes: ['Gutes Holz. Die Aussicht hätte nur Angst gemacht.'],
+        },
+      ],
+    },
+    ownGrave: {
+      title: 'Ein Grab mit deinem Namen',
+      text: 'Der Stein ist alt, der Name ist deiner. Das Datum ist verwittert, aber die Blumen sind frisch.',
+      choices: [
+        {
+          label: 'Graben',
+          hint: 'Erhalte Reue und 15 maximales Leben',
+          outcomes: ['Der Sarg ist leer, bis auf deine Stiefel. Sie passen.'],
+        },
+        { label: 'Die Blumen gießen', hint: 'Heile 20', outcomes: ['Es gehört sich so.'] },
+      ],
+    },
+  },
+  turningPoints: [
+    {
+      title: 'Das Meerweib im Netz',
+      text: 'Hinter dem erstarrten Schlick liegt ein Fischerboot auf dem Trockenen. Im Netz eine Frau mit Augen wie Priele. Die Fischer streiten schon über den Preis.\n\n„Sie singt die Flut herbei“, sagt der eine. „Sie singt, weil ihr sie festhaltet“, sagst du. In ihrem Haar hängt ein Stück Bronze, grün vom Salz.',
+      choices: [
+        {
+          label: 'Das Netz zerschneiden',
+          hint: 'See +1. Momme begleitet dich.',
+          outcomes: [
+            'Sie gleitet in den letzten Priel. Kurz darauf taucht ein Seehund auf und weicht dir nicht mehr von der Seite.',
+          ],
+        },
+        {
+          label: 'Den Fischern recht geben',
+          hint: 'Küste +1. 130 Taler, Ole begleitet dich.',
+          outcomes: [
+            'Das Geld ist schwer und riecht nach Tran. Ihr Schmied Ole packt seinen Hammer ein: „Bei dir ist wenigstens was los.“',
+          ],
+        },
+        {
+          label: 'Um die Bronze bitten',
+          hint: '1 Glockensplitter. Verliere 8 maximales Leben.',
+          outcomes: [
+            'Sie legt dir die Bronze in die Hand und nimmt dafür etwas Wärme mit. „Sammle sie“, flüstert sie. „Die Stimme unter dem Turm gehört niemandem.“',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Der offene Koog',
+      text: 'Der Sturm hat den Deich aufgerissen. Im Koog dahinter brennen noch Lichter. Die Menschen schlafen, und das Wasser sucht schon die Lücke.\n\nEs ist altes Land. Deine Großeltern haben es der See abgenommen. Die See hat es nicht vergessen.',
+      choices: [
+        {
+          label: 'Den Deich flicken',
+          hint: 'Küste +1. Verliere bis zu 5 Treibholz, Pastor Hark begleitet dich.',
+          outcomes: [
+            'Ihr steht bis zum Morgen im Schlamm. Der Pastor hat als Einziger nicht gebetet, sondern geschaufelt. Er kommt mit.',
+          ],
+        },
+        {
+          label: 'Die Leute wecken und das Land aufgeben',
+          hint: 'See +1. Ekke Nekkepenn begleitet dich.',
+          outcomes: [
+            'Der letzte Karren rollt vom Koog, als das Wasser kommt, beinahe sanft. Ein bärtiger Mann steht darin bis zur Brust und zieht den Hut.',
+          ],
+        },
+        {
+          label: 'Die Sturmglocke läuten, bis sie springt',
+          hint: '1 Glockensplitter. Reue kommt in dein Deck.',
+          outcomes: [
+            'Alle wachen auf. Nicht alle schaffen es. Du hebst einen Splitter der geborstenen Glocke auf und zählst im Gehen die Lichter.',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Das Logbuch',
+      text: 'In der Kajüte des größten Wracks liegt ein trockenes Buch. Der letzte Eintrag ist aus Rungholt, vom Tag der Flut.\n\n„Der Deichherr hat die See besteuert. Er ließ ihr die Stimme nehmen und in Bronze gießen, damit sie ihm gehorche. Nun schlägt die Glocke, und draußen antwortet etwas.“',
+      choices: [
+        {
+          label: 'Das Buch zur Küste schicken',
+          hint: 'Küste +1. Verbessere 3 Karten.',
+          outcomes: [
+            'Wer weiß, wie man die See bindet, kann es wieder tun. Die Deichbauer schicken dir ihre besten Werkzeuge.',
+          ],
+        },
+        {
+          label: 'Das Buch der See zurückgeben',
+          hint: 'See +1. Ein seltenes Relikt.',
+          outcomes: [
+            'Die Seiten lösen sich, und die Tinte zieht davon wie ein Fischschwarm. Etwas bleibt auf dem Sand zurück. Ein Geschenk.',
+          ],
+        },
+        {
+          label: 'Den Einband aufschneiden',
+          hint: '1 Glockensplitter. Verliere 100 Taler, oder 10 maximales Leben, wenn du sie nicht hast.',
+          outcomes: [
+            'Im Leder steckt Bronze. Der tote Kapitän hält die Hand auf, und du zahlst. Man zahlt hier draußen immer.',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Das Angebot',
+      text: 'Hinter dem Wald fällt das Land ab, und da liegt es. Giebel, Gassen, ein Turm. Am Stadttor wartet ein Mann in Gold, nass bis auf die Knochen.\n\n„Ich bin der Deichherr“, sagt er. „Hilf mir, die Glocke ein letztes Mal zu schlagen. Dann gehorcht die See für immer.“ Hinter dir, sehr weit weg, beginnt es zu rauschen.',
+      choices: [
+        {
+          label: '„Die Küste muss leben.“',
+          hint: 'Küste +1. 20 maximales Leben.',
+          outcomes: [
+            'Er lächelt mit zu vielen Zähnen und tritt zur Seite. Das Rauschen klingt jetzt zornig.',
+          ],
+        },
+        {
+          label: '„Gib ihr die Stimme zurück.“',
+          hint: 'See +1. Wähle eine seltene Karte.',
+          outcomes: [
+            'Sein Lächeln verschwindet. Das Tor fällt zu, aber das Rauschen hinter dir schiebt es wieder auf.',
+          ],
+        },
+        {
+          label: 'Ihm den Ring vom Finger reißen',
+          hint: '1 Glockensplitter. Zwei Lasten kommen in dein Deck.',
+          outcomes: [
+            'Unter dem Gold ist Bronze. Er schreit nicht. Er zählt. Und du spürst jede Zahl.',
+          ],
+        },
+      ],
+    },
+  ],
+  endings: {
+    dyke: {
+      name: 'Der letzte Deich',
+      text: 'Der Blanke Hans zerbricht an dir wie an keinem Deich zuvor. Die Flut kommt, und sie bleibt stehen, eine Handbreit unter der Krone.\n\nAn der Küste feiern sie drei Tage. Die Kinder lernen deinen Namen und dann das Deichen. Nur nachts, wenn es sehr still ist, fehlt etwas. Die Glocken läuten nicht mehr. Die See hat aufgehört zu reden.',
+    },
+    sea: {
+      name: 'Was der See gehört',
+      text: 'Der Deichherr sinkt in sein eigenes Gold. Die Glocke löst sich vom Balken, und im Fallen wird aus Bronze ein Lied.\n\nDie Flut holt Rungholt zurück, und mit ihm jedes Feld, das ihr einmal abgenommen wurde. Die Menschen ziehen auf die Warften und bauen Boote statt Deiche. Es ist weniger Land. Es ist ein guter Fang.',
+    },
+    watch: {
+      name: 'Die Wache am Priel',
+      text: 'Der Blanke Hans weicht, aber er geht nicht. Ihr seht euch lange an, du auf dem Turm, er am Horizont.\n\nEiner muss bleiben, der beide Sprachen spricht. Du hängst die letzte Laterne ins Glockenhaus. Seitdem gibt es zweimal am Tag Ebbe und Flut, pünktlich und maßvoll, und manchmal winkt jemand aus dem Watt.',
+    },
+    voice: {
+      name: 'Die Stimme unter dem Turm',
+      text: 'Du setzt die Splitter in den Riss. Ein letzter Schlag, und die Glocke ist keine Glocke mehr. Sie ist, was sie immer war: eine Stimme, sechshundert Jahre lang festgehalten.\n\nRungholt atmet aus. Die Ertrunkenen legen ihre Werkzeuge hin. Die Flut kommt herein wie jemand, der nach Hause kommt, und hebt dich behutsam auf die nächste Hallig. Im Watt liegt am Morgen nichts. Kein Turm, kein Gold. Nur ein Ton in der Luft, den man gern hört.',
+    },
+  },
+  achievements: {
+    mudPrince: { name: 'Aus dem Schlick', text: 'Besiege den Schlickfürsten' },
+    wrecks: { name: 'Wrackbergung', text: 'Besiege die Wrackmutter' },
+    win: { name: 'Trockenen Fußes', text: 'Beende eine Kampagne' },
+    winWarden: { name: 'Spatenrecht', text: 'Gewinne als Deichwacht' },
+    winWrecker: { name: 'Strandrecht', text: 'Gewinne als Strandräuberin' },
+    winRinger: { name: 'Geläut', text: 'Gewinne als Glöcknerin' },
+    allEndings: { name: 'Vier Lieder', text: 'Erlebe alle vier Enden' },
+    allLanterns: { name: 'Drei Lichter', text: 'Gewinne, ohne eine Laterne zu verlieren' },
+    smallDeck: { name: 'Leichtes Gepäck', text: 'Gewinne mit höchstens 20 Karten' },
+    largeDeck: { name: 'Schwere Ladung', text: 'Gewinne mit mindestens 45 Karten' },
+    unscathed: {
+      name: 'Unberührt',
+      text: 'Besiege einen Boss, ohne in diesem Kampf Leben zu verlieren',
+    },
+    groundSwell: { name: 'Grundsee', text: 'Verursache mindestens 100 Schaden in einer Runde' },
+    village: { name: 'Dorfgründung', text: 'Errichte 6 Bauten in einer Kampagne' },
+    storm4: { name: 'Windstärke neun', text: 'Gewinne auf Sturmstufe 4 oder höher' },
+    storm8: { name: 'Trutz, Blanke Hans', text: 'Gewinne auf Sturmstufe 8' },
+  },
+} satisfies Record<string, unknown> & {
+  heroes: Record<HeroId, Named>;
+  cards: Record<CardId, Named>;
+  status: Record<StatusId, Named>;
+  relics: Record<RelicId, Named>;
+  brews: Record<BrewId, Named>;
+  companions: Record<CompanionId, Named & { about: string }>;
+  buildings: Record<BuildingId, Named>;
+  omens: Record<OmenId, Named>;
+  enemies: Record<EnemyId, { name: string; moves: string[] }>;
+  events: Record<EventId, EventTexts>;
+  endings: Record<EndingId, Named>;
+  achievements: Record<AchievementId, Named>;
+};
+
+export default de;
+export type Texts = typeof de;

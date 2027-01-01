@@ -1,0 +1,3149 @@
+/* Everything there is to find in the game: cards, relics, enemies, events and so on, without their texts,
+   which are in src/lang/. What they do is written with the functions of src/rules.ts. */
+import type { IconId, SpriteId } from './art.ts';
+import {
+  addBrew,
+  addCard,
+  addCompanion,
+  addRelic,
+  affect,
+  affectAll,
+  attack,
+  attackAll,
+  attackRandom,
+  bellStrike,
+  block,
+  cardPool,
+  changeMaxLife,
+  createInHand,
+  damage,
+  damageAll,
+  discardRandom,
+  draw,
+  drawRelic,
+  fadeBurdens,
+  fadeRandom,
+  fight,
+  gain,
+  gainBlock,
+  gainChime,
+  gainEnergy,
+  gainLoot,
+  gainThalers,
+  heal,
+  healInFight,
+  hurt,
+  isEbb,
+  isFlood,
+  living,
+  offerCards,
+  pick,
+  random,
+  retrieve,
+  run,
+  spendAllLoot,
+  spendLoot,
+  swapCard,
+  turnTide,
+  upgradeHand,
+  upgradeRandom,
+  wound,
+  type Enemy,
+  type Status,
+} from './rules.ts';
+
+/* ---------- Names of everything ---------- */
+export type CardId =
+  | 'strike'
+  | 'guard'
+  | 'spadeThrust'
+  | 'laySod'
+  | 'sandbags'
+  | 'stakeThrust'
+  | 'shoulderCharge'
+  | 'clodOfClay'
+  | 'pileDriver'
+  | 'dykeInspection'
+  | 'floodWall'
+  | 'sweepingBlow'
+  | 'dykeBreach'
+  | 'palisade'
+  | 'turf'
+  | 'lawOfTheSpade'
+  | 'dykeOrDepart'
+  | 'raiseTheTerp'
+  | 'mudTrench'
+  | 'stormWatch'
+  | 'counterPressure'
+  | 'offshoreWind'
+  | 'theGoldenRing'
+  | 'whiteHorseRide'
+  | 'dykeOfTheCentury'
+  | 'dykeSacrifice'
+  | 'solidGround'
+  | 'oakStakes'
+  | 'nightWatch'
+  | 'grapplingHook'
+  | 'throwSalt'
+  | 'shortKnife'
+  | 'doubleCut'
+  | 'plunder'
+  | 'brine'
+  | 'duckAway'
+  | 'falseLight'
+  | 'saltInTheWound'
+  | 'kitbag'
+  | 'fence'
+  | 'flotsam'
+  | 'smugglersPath'
+  | 'payday'
+  | 'pickle'
+  | 'causticSurf'
+  | 'fogBank'
+  | 'ambush'
+  | 'nimbleFingers'
+  | 'keelhaul'
+  | 'bribe'
+  | 'rightOfWreck'
+  | 'saltDesert'
+  | 'lastRaid'
+  | 'boardAndSeize'
+  | 'blackSails'
+  | 'goldFever'
+  | 'saltCrystal'
+  | 'toll'
+  | 'hum'
+  | 'clapperBlow'
+  | 'ringOut'
+  | 'bronzeShield'
+  | 'dissonance'
+  | 'scale'
+  | 'calmBeforeTheStorm'
+  | 'echoOfTheFlood'
+  | 'vespers'
+  | 'deathKnell'
+  | 'reverberation'
+  | 'stormBells'
+  | 'resonance'
+  | 'hourBell'
+  | 'canon'
+  | 'bronzeSkin'
+  | 'wardingWords'
+  | 'fallSilent'
+  | 'bellCasting'
+  | 'ghostChoir'
+  | 'tideSong'
+  | 'hora'
+  | 'requiem'
+  | 'eternalTone'
+  | 'twelveStrokes'
+  | 'memento'
+  | 'note'
+  | 'lanternLight'
+  | 'turnOfTheTide'
+  | 'sailorsYarn'
+  | 'atAnchor'
+  | 'stonesThrow'
+  | 'carawaySchnapps'
+  | 'squall'
+  | 'compass'
+  | 'mudflatWalker'
+  | 'seaLegs'
+  | 'springTide'
+  | 'furyOfTheSea'
+  | 'eyeOfTheStorm'
+  | 'driftNet'
+  | 'bowWave'
+  | 'sandbank'
+  | 'dropBallast'
+  | 'twoFaces'
+  | 'driftwoodClub'
+  | 'overboard'
+  | 'beachFire'
+  | 'allHandsOnDeck'
+  | 'callAcrossTheFlats'
+  | 'lastLight'
+  | 'lunarPull'
+  | 'mud'
+  | 'wetBoots'
+  | 'regret'
+  | 'oldDebt'
+  | 'homesickness';
+export type StatusId =
+  | 'strength'
+  | 'footing'
+  | 'breach'
+  | 'numb'
+  | 'brittle'
+  | 'salt'
+  | 'stakes'
+  | 'ward'
+  | 'mending'
+  | 'turf'
+  | 'goldenRing'
+  | 'reserve'
+  | 'foresight'
+  | 'solidGround'
+  | 'flotsam'
+  | 'surf'
+  | 'nimble'
+  | 'wreckRight'
+  | 'blackSails'
+  | 'reverb'
+  | 'resonance'
+  | 'hourBell'
+  | 'bronzeSkin'
+  | 'eternalTone'
+  | 'memento'
+  | 'beachFire'
+  | 'lunarPull'
+  | 'compass'
+  | 'flatsWalker'
+  | 'seaLegs';
+export type RelicId =
+  | 'heirloomSpade'
+  | 'wreckersLamp'
+  | 'tuningFork'
+  | 'amber'
+  | 'horseshoe'
+  | 'whalebone'
+  | 'conch'
+  | 'potOfTar'
+  | 'seaChest'
+  | 'shipsBiscuit'
+  | 'tideClock'
+  | 'gullFeather'
+  | 'rustyNail'
+  | 'saltBarrel'
+  | 'ironHand'
+  | 'foghorn'
+  | 'sandpiper'
+  | 'caulkingHammer'
+  | 'trainOilLamp'
+  | 'coralComb'
+  | 'hagStone'
+  | 'boneDice'
+  | 'dykeLedger'
+  | 'brassButton'
+  | 'deadMansLantern'
+  | 'churchSilver'
+  | 'heartOfTheSea'
+  | 'parishBookOf1362'
+  | 'stormGlass'
+  | 'klabautermann'
+  | 'crownOfMud'
+  | 'shipsWheel'
+  | 'shroud'
+  | 'sealOfEdomsharde'
+  | 'sunkenAnvil'
+  | 'moonstone'
+  | 'eyeOfTheDeep';
+export type BrewId =
+  | 'doubleGrain'
+  | 'stiffGrog'
+  | 'teaPunch'
+  | 'codLiverOil'
+  | 'squidInk'
+  | 'jellyfishJuice'
+  | 'powderFlask'
+  | 'bottledFlood';
+export type CompanionId = 'nisPuk' | 'wiebke' | 'ole' | 'momme' | 'ekke' | 'hark';
+export type BuildingId =
+  | 'smithy'
+  | 'chapel'
+  | 'smokehouse'
+  | 'beacon'
+  | 'netHut'
+  | 'herbGarden'
+  | 'generalStore'
+  | 'sluice'
+  | 'boathouse'
+  | 'boardwalk';
+export type OmenId =
+  | 'racingTides'
+  | 'denseFog'
+  | 'leanYear'
+  | 'oldDebts'
+  | 'fullNets'
+  | 'breedingSeason'
+  | 'barrenCoast'
+  | 'buildingSeason';
+export type EnemyId =
+  | 'shoreCrab'
+  | 'lugworm'
+  | 'stormGull'
+  | 'lionsManeJelly'
+  | 'gonger'
+  | 'oldEdibleCrab'
+  | 'lostWalker'
+  | 'mudPrince'
+  | 'dykeRat'
+  | 'plunderer'
+  | 'saltWitch'
+  | 'drownedOx'
+  | 'tidewayEel'
+  | 'riderOnTheWhiteHorse'
+  | 'burrowerKing'
+  | 'stormMother'
+  | 'drownedSailor'
+  | 'giantClam'
+  | 'stingray'
+  | 'youngKraken'
+  | 'privateerCaptain'
+  | 'figurehead'
+  | 'diver'
+  | 'motherOfWrecks'
+  | 'bogOak'
+  | 'willOTheWisp'
+  | 'bogBody'
+  | 'antlerGhost'
+  | 'leech'
+  | 'rootWoman'
+  | 'wolfOfStrand'
+  | 'monkInTheMire'
+  | 'drownedGuard'
+  | 'facelessMerchant'
+  | 'choirOfTheDrowned'
+  | 'towerEel'
+  | 'organ'
+  | 'hangmanOfRungholt'
+  | 'blankeHans'
+  | 'dykeLordOfRungholt'
+  | 'voiceBeneathTheTower';
+export type EventId =
+  | 'tideway'
+  | 'porridge'
+  | 'footprints'
+  | 'altar'
+  | 'sealedChest'
+  | 'freshWater'
+  | 'forge'
+  | 'deadGamblers'
+  | 'children'
+  | 'pilot'
+  | 'stillPool'
+  | 'peddler'
+  | 'siren'
+  | 'refugees'
+  | 'register'
+  | 'twelveStrokes'
+  | 'twoLights'
+  | 'market'
+  | 'lookout'
+  | 'ownGrave';
+export const ACHIEVEMENT_IDS = [
+  'mudPrince',
+  'wrecks',
+  'win',
+  'winWarden',
+  'winWrecker',
+  'winRinger',
+  'allEndings',
+  'allLanterns',
+  'smallDeck',
+  'largeDeck',
+  'unscathed',
+  'groundSwell',
+  'village',
+  'storm4',
+  'storm8',
+] as const;
+export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
+export type EndingId = 'dyke' | 'sea' | 'watch' | 'voice';
+
+/* ---------- Heroes ---------- */
+export type HeroId = 'warden' | 'wrecker' | 'ringer';
+interface Hero {
+  life: number;
+  relic: RelicId;
+  deck: CardId[];
+  /* Has to be achieved before it can be chosen */ unlockedBy?: AchievementId;
+}
+export const HEROES: Record<HeroId, Hero> = {
+  warden: {
+    life: 80,
+    relic: 'heirloomSpade',
+    deck: [
+      'strike',
+      'strike',
+      'strike',
+      'strike',
+      'guard',
+      'guard',
+      'guard',
+      'guard',
+      'spadeThrust',
+      'laySod',
+    ],
+  },
+  wrecker: {
+    life: 76,
+    relic: 'wreckersLamp',
+    unlockedBy: 'mudPrince',
+    deck: [
+      'strike',
+      'strike',
+      'strike',
+      'strike',
+      'guard',
+      'guard',
+      'guard',
+      'guard',
+      'grapplingHook',
+      'throwSalt',
+    ],
+  },
+  ringer: {
+    life: 76,
+    relic: 'tuningFork',
+    unlockedBy: 'wrecks',
+    deck: [
+      'strike',
+      'strike',
+      'strike',
+      'strike',
+      'guard',
+      'guard',
+      'guard',
+      'guard',
+      'toll',
+      'hum',
+    ],
+  },
+};
+
+/* ---------- Cards ---------- */
+export type CardClass = HeroId | 'any' | 'none';
+export type CardType = 'attack' | 'skill' | 'power' | 'burden';
+/* 0 is never found, 4 only belongs to relics of bosses. */
+export type Rarity = 0 | 1 | 2 | 3 | 4;
+interface CardBase {
+  class: CardClass;
+  type: CardType;
+  rarity: Rarity;
+  /* Level of the chronicle from which on it can be found */
+  level?: number;
+  cost: number;
+  upgradedCost?: number;
+  /* Is gone for the rest of the fight after it was played */
+  fades?: boolean;
+  icon: IconId;
+}
+export interface Card extends CardBase {
+  /* Needs an enemy as its target */
+  aimed: boolean;
+  values: readonly number[];
+  upgraded: readonly number[];
+  play: (values: readonly number[], enemy: Enemy | undefined) => void;
+}
+/* As many numbers as the card has, so that a missing one is an error */
+type Values<V extends readonly number[]> = { readonly [K in keyof V]: number };
+interface Definition<V extends readonly number[], Play> extends CardBase {
+  values: V;
+  upgraded: NoInfer<Values<V>>;
+  play: Play;
+}
+const card = <const V extends readonly number[]>(
+  definition: Definition<V, (values: Values<V>) => void>,
+): Card => ({
+  ...definition,
+  aimed: false,
+  play: (values) => definition.play(values as Values<V>),
+});
+const aimed = <const V extends readonly number[]>(
+  definition: Definition<V, (values: Values<V>, enemy: Enemy) => void>,
+): Card => ({
+  ...definition,
+  aimed: true,
+  play: (values, enemy) => {
+    if (enemy) definition.play(values as Values<V>, enemy);
+  },
+});
+const burden = (definition: Pick<CardBase, 'cost' | 'icon' | 'fades'>): Card =>
+  card({
+    ...definition,
+    class: 'none',
+    type: 'burden',
+    rarity: 0,
+    values: [],
+    upgraded: [],
+    play: () => {},
+  });
+
+export const CARDS: Record<CardId, Card> = {
+  strike: aimed({
+    class: 'any',
+    type: 'attack',
+    rarity: 0,
+    cost: 1,
+    icon: 'blade',
+    values: [6],
+    upgraded: [9],
+    play: (v, enemy) => attack(enemy, v[0]),
+  }),
+  guard: card({
+    class: 'any',
+    type: 'skill',
+    rarity: 0,
+    cost: 1,
+    icon: 'shield',
+    values: [5],
+    upgraded: [8],
+    play: (v) => block(v[0]),
+  }),
+
+  /* Dyke Warden */
+  spadeThrust: aimed({
+    class: 'warden',
+    type: 'attack',
+    rarity: 0,
+    cost: 2,
+    icon: 'spade',
+    values: [9, 2],
+    upgraded: [12, 3],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      affect(enemy, 'breach', v[1]);
+    },
+  }),
+  laySod: card({
+    class: 'warden',
+    type: 'skill',
+    rarity: 0,
+    cost: 1,
+    icon: 'dyke',
+    values: [6, 4],
+    upgraded: [8, 6],
+    play: (v) => {
+      block(v[0]);
+      if (isEbb()) block(v[1]);
+    },
+  }),
+  sandbags: card({
+    class: 'warden',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    icon: 'dyke',
+    values: [8],
+    upgraded: [11],
+    play: (v) => {
+      block(v[0]);
+      if (isFlood()) draw(1);
+    },
+  }),
+  stakeThrust: aimed({
+    class: 'warden',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    icon: 'stakes',
+    values: [7, 2],
+    upgraded: [9, 3],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      gain('stakes', v[1]);
+    },
+  }),
+  shoulderCharge: aimed({
+    class: 'warden',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    icon: 'hammer',
+    values: [5, 5],
+    upgraded: [7, 7],
+    play: (v, enemy) => {
+      block(v[1]);
+      attack(enemy, v[0]);
+    },
+  }),
+  clodOfClay: aimed({
+    class: 'warden',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    icon: 'stone',
+    values: [8, 1],
+    upgraded: [10, 2],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      affect(enemy, 'numb', v[1]);
+    },
+  }),
+  pileDriver: aimed({
+    class: 'warden',
+    type: 'attack',
+    rarity: 1,
+    cost: 2,
+    icon: 'stakes',
+    values: [15, 2],
+    upgraded: [20, 3],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      if (isEbb()) affect(enemy, 'breach', v[1]);
+    },
+  }),
+  dykeInspection: card({
+    class: 'warden',
+    type: 'skill',
+    rarity: 1,
+    cost: 0,
+    icon: 'eye',
+    values: [3],
+    upgraded: [6],
+    play: (v) => {
+      block(v[0]);
+      draw(1);
+    },
+  }),
+  floodWall: card({
+    class: 'warden',
+    type: 'skill',
+    rarity: 1,
+    cost: 2,
+    icon: 'dyke',
+    values: [13, 6],
+    upgraded: [17, 8],
+    play: (v) => {
+      block(v[0]);
+      if (isFlood()) block(v[1]);
+    },
+  }),
+  sweepingBlow: card({
+    class: 'warden',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    icon: 'spade',
+    values: [7],
+    upgraded: [10],
+    play: (v) => attackAll(v[0]),
+  }),
+  dykeBreach: aimed({
+    class: 'warden',
+    type: 'attack',
+    rarity: 2,
+    cost: 1,
+    upgradedCost: 0,
+    icon: 'wave',
+    values: [],
+    upgraded: [],
+    play: (v, enemy) => attack(enemy, fight.block),
+  }),
+  palisade: card({
+    class: 'warden',
+    type: 'power',
+    rarity: 2,
+    cost: 1,
+    icon: 'stakes',
+    values: [4],
+    upgraded: [6],
+    play: (v) => gain('stakes', v[0]),
+  }),
+  turf: card({
+    class: 'warden',
+    type: 'power',
+    rarity: 2,
+    cost: 1,
+    icon: 'dyke',
+    values: [3],
+    upgraded: [5],
+    play: (v) => gain('turf', v[0]),
+  }),
+  lawOfTheSpade: aimed({
+    class: 'warden',
+    type: 'attack',
+    rarity: 2,
+    cost: 2,
+    icon: 'spade',
+    values: [17, 20],
+    upgraded: [23, 30],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      if (enemy.life <= 0) gainThalers(v[1]);
+    },
+  }),
+  dykeOrDepart: card({
+    class: 'warden',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    icon: 'hand',
+    values: [2, 5],
+    upgraded: [3, 7],
+    play: (v) => {
+      affectAll('numb', v[0]);
+      block(v[1]);
+    },
+  }),
+  raiseTheTerp: card({
+    class: 'warden',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    upgradedCost: 0,
+    fades: true,
+    icon: 'dyke',
+    values: [],
+    upgraded: [],
+    play: () => gainBlock(fight.block),
+  }),
+  mudTrench: aimed({
+    class: 'warden',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    icon: 'wave',
+    values: [2, 2],
+    upgraded: [3, 3],
+    play: (v, enemy) => {
+      affect(enemy, 'breach', v[0]);
+      affect(enemy, 'numb', v[1]);
+    },
+  }),
+  stormWatch: card({
+    class: 'warden',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    icon: 'lantern',
+    values: [7],
+    upgraded: [10],
+    play: (v) => {
+      block(v[0]);
+      gain('reserve', 1);
+    },
+  }),
+  counterPressure: card({
+    class: 'warden',
+    type: 'attack',
+    rarity: 2,
+    cost: 1,
+    icon: 'stakes',
+    values: [2],
+    upgraded: [3],
+    play: (v) => damageAll((fight.status.stakes || 0) * v[0]),
+  }),
+  offshoreWind: card({
+    class: 'warden',
+    type: 'skill',
+    rarity: 2,
+    cost: 0,
+    fades: true,
+    icon: 'storm',
+    values: [2, 8],
+    upgraded: [3, 12],
+    play: (v) => {
+      if (isEbb()) gainEnergy(v[0]);
+      else block(v[1]);
+    },
+  }),
+  theGoldenRing: card({
+    class: 'warden',
+    type: 'power',
+    rarity: 3,
+    cost: 3,
+    upgradedCost: 2,
+    icon: 'dyke',
+    values: [],
+    upgraded: [],
+    play: () => gain('goldenRing', 1),
+  }),
+  whiteHorseRide: card({
+    class: 'warden',
+    type: 'attack',
+    rarity: 3,
+    cost: 2,
+    icon: 'storm',
+    values: [10],
+    upgraded: [14],
+    play: (v) => gainBlock(attackAll(v[0])),
+  }),
+  dykeOfTheCentury: card({
+    class: 'warden',
+    type: 'skill',
+    rarity: 3,
+    cost: 2,
+    fades: true,
+    icon: 'dyke',
+    values: [28],
+    upgraded: [38],
+    play: (v) => block(v[0]),
+  }),
+  dykeSacrifice: card({
+    class: 'warden',
+    type: 'skill',
+    rarity: 3,
+    cost: 0,
+    fades: true,
+    icon: 'hand',
+    values: [2, 2],
+    upgraded: [3, 3],
+    play: (v) => {
+      wound(5);
+      gainEnergy(v[0]);
+      draw(v[1]);
+    },
+  }),
+  solidGround: card({
+    class: 'warden',
+    type: 'power',
+    rarity: 3,
+    level: 2,
+    cost: 2,
+    icon: 'stone',
+    values: [4],
+    upgraded: [6],
+    play: (v) => gain('solidGround', v[0]),
+  }),
+  oakStakes: aimed({
+    class: 'warden',
+    type: 'attack',
+    rarity: 3,
+    level: 5,
+    cost: 2,
+    icon: 'stakes',
+    values: [5, 4],
+    upgraded: [6, 5],
+    play: (v, enemy) => {
+      for (let i = 0; i < v[1]; i++) {
+        attack(enemy, v[0]);
+        gain('stakes', 1);
+      }
+    },
+  }),
+  nightWatch: card({
+    class: 'warden',
+    type: 'skill',
+    rarity: 2,
+    level: 8,
+    cost: 1,
+    icon: 'lantern',
+    values: [4],
+    upgraded: [6],
+    play: (v) => {
+      const n = living().length;
+      for (let i = 0; i <= n; i++) block(v[0]);
+    },
+  }),
+
+  /* Wrecker */
+  grapplingHook: aimed({
+    class: 'wrecker',
+    type: 'attack',
+    rarity: 0,
+    cost: 0,
+    icon: 'hook',
+    values: [4, 1],
+    upgraded: [6, 2],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      gainLoot(v[1]);
+    },
+  }),
+  throwSalt: aimed({
+    class: 'wrecker',
+    type: 'skill',
+    rarity: 0,
+    cost: 1,
+    icon: 'salt',
+    values: [6],
+    upgraded: [8],
+    play: (v, enemy) => affect(enemy, 'salt', v[0]),
+  }),
+  shortKnife: aimed({
+    class: 'wrecker',
+    type: 'attack',
+    rarity: 1,
+    cost: 0,
+    icon: 'blade',
+    values: [4, 3],
+    upgraded: [6, 4],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      if (isEbb()) attack(enemy, v[1]);
+    },
+  }),
+  doubleCut: aimed({
+    class: 'wrecker',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    icon: 'blade',
+    values: [5],
+    upgraded: [7],
+    play: (v, enemy) => attack(enemy, v[0], 2),
+  }),
+  plunder: aimed({
+    class: 'wrecker',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    icon: 'coin',
+    values: [8, 2],
+    upgraded: [11, 3],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      gainLoot(v[1]);
+    },
+  }),
+  brine: card({
+    class: 'wrecker',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    icon: 'salt',
+    values: [4],
+    upgraded: [6],
+    play: (v) => affectAll('salt', v[0]),
+  }),
+  duckAway: card({
+    class: 'wrecker',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    icon: 'shield',
+    values: [7],
+    upgraded: [10],
+    play: (v) => {
+      block(v[0]);
+      draw(1);
+    },
+  }),
+  falseLight: aimed({
+    class: 'wrecker',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    icon: 'lantern',
+    values: [2, 6],
+    upgraded: [3, 9],
+    play: (v, enemy) => {
+      affect(enemy, 'numb', v[0]);
+      block(v[1]);
+    },
+  }),
+  saltInTheWound: aimed({
+    class: 'wrecker',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    icon: 'salt',
+    values: [6],
+    upgraded: [8],
+    play: (v, enemy) => attack(enemy, v[0], enemy.status.salt ? 2 : 1),
+  }),
+  kitbag: card({
+    class: 'wrecker',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    icon: 'sack',
+    values: [3],
+    upgraded: [4],
+    play: (v) => {
+      draw(v[0]);
+      discardRandom();
+    },
+  }),
+  fence: card({
+    class: 'wrecker',
+    type: 'skill',
+    rarity: 1,
+    cost: 0,
+    icon: 'coin',
+    values: [2, 1],
+    upgraded: [2, 2],
+    play: (v) => {
+      if (spendLoot(3)) {
+        gainEnergy(v[0]);
+        draw(v[1]);
+      } else gainLoot(2);
+    },
+  }),
+  flotsam: card({
+    class: 'wrecker',
+    type: 'power',
+    rarity: 2,
+    cost: 1,
+    icon: 'sack',
+    values: [2],
+    upgraded: [3],
+    play: (v) => gain('flotsam', v[0]),
+  }),
+  smugglersPath: card({
+    class: 'wrecker',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    icon: 'sack',
+    values: [4, 4],
+    upgraded: [6, 5],
+    play: (v) => {
+      block(v[0]);
+      gainBlock(spendAllLoot() * v[1]);
+    },
+  }),
+  payday: aimed({
+    class: 'wrecker',
+    type: 'attack',
+    rarity: 2,
+    cost: 1,
+    icon: 'coin',
+    values: [6, 5],
+    upgraded: [8, 7],
+    play: (v, enemy) => {
+      const n = spendAllLoot();
+      attack(enemy, v[0]);
+      damage(enemy, n * v[1]);
+    },
+  }),
+  pickle: aimed({
+    class: 'wrecker',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    fades: true,
+    icon: 'salt',
+    values: [2],
+    upgraded: [3],
+    play: (v, enemy) => affect(enemy, 'salt', (enemy.status.salt ?? 0) * (v[0] - 1)),
+  }),
+  causticSurf: card({
+    class: 'wrecker',
+    type: 'power',
+    rarity: 2,
+    cost: 1,
+    icon: 'wave',
+    values: [2],
+    upgraded: [3],
+    play: (v) => gain('surf', v[0]),
+  }),
+  fogBank: card({
+    class: 'wrecker',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    icon: 'storm',
+    values: [8, 1],
+    upgraded: [11, 2],
+    play: (v) => {
+      block(v[0]);
+      if (isFlood()) affectAll('numb', v[1]);
+    },
+  }),
+  ambush: aimed({
+    class: 'wrecker',
+    type: 'attack',
+    rarity: 2,
+    cost: 2,
+    icon: 'blade',
+    values: [13],
+    upgraded: [18],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      if (isEbb()) gainEnergy(2);
+    },
+  }),
+  nimbleFingers: card({
+    class: 'wrecker',
+    type: 'power',
+    rarity: 2,
+    cost: 1,
+    upgradedCost: 0,
+    icon: 'hand',
+    values: [],
+    upgraded: [],
+    play: () => gain('nimble', 1),
+  }),
+  keelhaul: aimed({
+    class: 'wrecker',
+    type: 'attack',
+    rarity: 2,
+    cost: 2,
+    icon: 'hook',
+    values: [6],
+    upgraded: [8],
+    play: (v, enemy) => attack(enemy, v[0], 3),
+  }),
+  bribe: aimed({
+    class: 'wrecker',
+    type: 'skill',
+    rarity: 2,
+    cost: 0,
+    icon: 'coin',
+    values: [2],
+    upgraded: [3],
+    play: (v, enemy) => {
+      if (spendLoot(3)) {
+        affect(enemy, 'breach', v[0]);
+        affect(enemy, 'numb', v[0]);
+      } else affect(enemy, 'breach', 1);
+    },
+  }),
+  rightOfWreck: card({
+    class: 'wrecker',
+    type: 'power',
+    rarity: 3,
+    cost: 2,
+    icon: 'coin',
+    values: [3],
+    upgraded: [2],
+    play: (v) => {
+      fight.status.wreckRight = Math.min(fight.status.wreckRight || 9, v[0]);
+    },
+  }),
+  saltDesert: card({
+    class: 'wrecker',
+    type: 'attack',
+    rarity: 3,
+    cost: 2,
+    icon: 'salt',
+    values: [1],
+    upgraded: [2],
+    play: (v) => {
+      for (let i = 0; i < v[0]; i++)
+        for (const enemy of living()) damage(enemy, enemy.status.salt ?? 0, true);
+    },
+  }),
+  lastRaid: aimed({
+    class: 'wrecker',
+    type: 'attack',
+    rarity: 3,
+    cost: 1,
+    icon: 'blade',
+    values: [4],
+    upgraded: [5],
+    play: (v, enemy) => attack(enemy, v[0], fight.played),
+  }),
+  boardAndSeize: aimed({
+    class: 'wrecker',
+    type: 'attack',
+    rarity: 3,
+    cost: 3,
+    fades: true,
+    icon: 'hook',
+    values: [26, 40],
+    upgraded: [35, 60],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      if (enemy.life <= 0) gainThalers(v[1]);
+    },
+  }),
+  blackSails: card({
+    class: 'wrecker',
+    type: 'power',
+    rarity: 3,
+    level: 2,
+    cost: 3,
+    upgradedCost: 2,
+    icon: 'boat',
+    values: [],
+    upgraded: [],
+    play: () => gain('blackSails', 1),
+  }),
+  goldFever: card({
+    class: 'wrecker',
+    type: 'skill',
+    rarity: 3,
+    level: 5,
+    cost: 0,
+    fades: true,
+    icon: 'coin',
+    values: [2],
+    upgraded: [5],
+    play: (v) => {
+      gainLoot(v[0]);
+      gainLoot(fight.loot);
+    },
+  }),
+  saltCrystal: aimed({
+    class: 'wrecker',
+    type: 'attack',
+    rarity: 2,
+    level: 8,
+    cost: 1,
+    icon: 'salt',
+    values: [5, 4],
+    upgraded: [7, 5],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      affect(enemy, 'salt', v[1]);
+      if (isFlood()) draw(1);
+    },
+  }),
+
+  /* Bell Ringer */
+  toll: aimed({
+    class: 'ringer',
+    type: 'attack',
+    rarity: 0,
+    cost: 1,
+    icon: 'bell',
+    values: [7, 2],
+    upgraded: [10, 3],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      gainChime(v[1]);
+    },
+  }),
+  hum: card({
+    class: 'ringer',
+    type: 'skill',
+    rarity: 0,
+    cost: 0,
+    icon: 'note',
+    values: [2],
+    upgraded: [3],
+    play: (v) => gainChime(v[0]),
+  }),
+  clapperBlow: aimed({
+    class: 'ringer',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    icon: 'bell',
+    values: [8, 1],
+    upgraded: [11, 2],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      gainChime(v[1]);
+    },
+  }),
+  ringOut: card({
+    class: 'ringer',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    icon: 'bell',
+    values: [3],
+    upgraded: [4],
+    play: (v) => {
+      gainChime(v[0]);
+      draw(1);
+    },
+  }),
+  bronzeShield: card({
+    class: 'ringer',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    icon: 'shield',
+    values: [8, 1],
+    upgraded: [11, 2],
+    play: (v) => {
+      block(v[0]);
+      gainChime(v[1]);
+    },
+  }),
+  dissonance: card({
+    class: 'ringer',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    icon: 'note',
+    values: [5, 1],
+    upgraded: [7, 2],
+    play: (v) => {
+      attackAll(v[0]);
+      affectAll('numb', v[1]);
+    },
+  }),
+  scale: aimed({
+    class: 'ringer',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    icon: 'note',
+    values: [3],
+    upgraded: [4],
+    play: (v, enemy) => attack(enemy, v[0], 3),
+  }),
+  calmBeforeTheStorm: card({
+    class: 'ringer',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    icon: 'eye',
+    values: [8, 2],
+    upgraded: [11, 3],
+    play: (v) => {
+      block(v[0]);
+      if (isEbb()) gainChime(v[1]);
+    },
+  }),
+  echoOfTheFlood: aimed({
+    class: 'ringer',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    icon: 'wave',
+    values: [7],
+    upgraded: [9],
+    play: (v, enemy) => attack(enemy, v[0], isFlood() ? 2 : 1),
+  }),
+  vespers: card({
+    class: 'ringer',
+    type: 'skill',
+    rarity: 1,
+    cost: 0,
+    fades: true,
+    icon: 'lantern',
+    values: [5, 2],
+    upgraded: [8, 3],
+    play: (v) => {
+      block(v[0]);
+      healInFight(v[1]);
+    },
+  }),
+  deathKnell: aimed({
+    class: 'ringer',
+    type: 'attack',
+    rarity: 1,
+    cost: 2,
+    icon: 'bell',
+    values: [15],
+    upgraded: [20],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      if (enemy.life <= 0) gainChime(6);
+    },
+  }),
+  reverberation: card({
+    class: 'ringer',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    upgradedCost: 0,
+    icon: 'note',
+    values: [],
+    upgraded: [],
+    play: () => gain('reverb', 1),
+  }),
+  stormBells: card({
+    class: 'ringer',
+    type: 'attack',
+    rarity: 2,
+    cost: 2,
+    icon: 'storm',
+    values: [8, 4],
+    upgraded: [11, 5],
+    play: (v) => {
+      attackAll(v[0]);
+      gainChime(v[1]);
+    },
+  }),
+  resonance: card({
+    class: 'ringer',
+    type: 'power',
+    rarity: 2,
+    cost: 1,
+    icon: 'bell',
+    values: [5],
+    upgraded: [8],
+    play: (v) => gain('resonance', v[0]),
+  }),
+  hourBell: card({
+    class: 'ringer',
+    type: 'power',
+    rarity: 2,
+    cost: 1,
+    icon: 'bell',
+    values: [2],
+    upgraded: [3],
+    play: (v) => gain('hourBell', v[0]),
+  }),
+  canon: card({
+    class: 'ringer',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    icon: 'note',
+    values: [2, 1],
+    upgraded: [3, 2],
+    play: (v) => {
+      draw(v[0]);
+      gainChime(v[1]);
+    },
+  }),
+  bronzeSkin: card({
+    class: 'ringer',
+    type: 'power',
+    rarity: 2,
+    cost: 1,
+    icon: 'shield',
+    values: [6],
+    upgraded: [9],
+    play: (v) => gain('bronzeSkin', v[0]),
+  }),
+  wardingWords: card({
+    class: 'ringer',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    fades: true,
+    icon: 'eye',
+    values: [1, 8],
+    upgraded: [2, 11],
+    play: (v) => {
+      gain('ward', v[0]);
+      block(v[1]);
+    },
+  }),
+  fallSilent: card({
+    class: 'ringer',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    icon: 'hand',
+    values: [5, 4],
+    upgraded: [7, 5],
+    play: (v) => {
+      block(v[0]);
+      gainBlock(fight.chime * v[1]);
+      fight.chime = 0;
+    },
+  }),
+  bellCasting: card({
+    class: 'ringer',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    upgradedCost: 0,
+    fades: true,
+    icon: 'fire',
+    values: [],
+    upgraded: [],
+    play: () => upgradeHand(),
+  }),
+  ghostChoir: card({
+    class: 'ringer',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    icon: 'ghost',
+    values: [2],
+    upgraded: [3],
+    play: (v) => createInHand('note', v[0]),
+  }),
+  tideSong: card({
+    class: 'ringer',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    icon: 'wave',
+    values: [4],
+    upgraded: [6],
+    play: (v) => {
+      turnTide();
+      gainChime(v[0]);
+    },
+  }),
+  hora: card({
+    class: 'ringer',
+    type: 'attack',
+    rarity: 3,
+    cost: 3,
+    icon: 'bell',
+    values: [2],
+    upgraded: [3],
+    play: (v) => {
+      for (let i = 0; i < v[0]; i++) bellStrike();
+    },
+  }),
+  requiem: card({
+    class: 'ringer',
+    type: 'attack',
+    rarity: 3,
+    cost: 2,
+    icon: 'ghost',
+    values: [4, 4],
+    upgraded: [6, 5],
+    play: (v) => {
+      attackAll(v[0]);
+      damageAll(fight.faded.length * v[1]);
+    },
+  }),
+  eternalTone: card({
+    class: 'ringer',
+    type: 'power',
+    rarity: 3,
+    level: 2,
+    cost: 3,
+    upgradedCost: 2,
+    icon: 'note',
+    values: [],
+    upgraded: [],
+    play: () => gain('eternalTone', 1),
+  }),
+  twelveStrokes: card({
+    class: 'ringer',
+    type: 'attack',
+    rarity: 3,
+    level: 5,
+    cost: 2,
+    icon: 'bell',
+    values: [3, 8],
+    upgraded: [3, 12],
+    play: (v) => {
+      for (let i = 0; i < v[1]; i++) attackRandom(v[0]);
+    },
+  }),
+  memento: card({
+    class: 'ringer',
+    type: 'power',
+    rarity: 3,
+    level: 8,
+    cost: 1,
+    icon: 'ghost',
+    values: [2],
+    upgraded: [3],
+    play: (v) => gain('memento', v[0]),
+  }),
+  note: card({
+    class: 'none',
+    type: 'skill',
+    rarity: 0,
+    cost: 0,
+    fades: true,
+    icon: 'note',
+    values: [2],
+    upgraded: [3],
+    play: (v) => gainChime(v[0]),
+  }),
+
+  /* For everybody */
+  lanternLight: card({
+    class: 'any',
+    type: 'skill',
+    rarity: 2,
+    cost: 0,
+    fades: true,
+    icon: 'lantern',
+    values: [2],
+    upgraded: [3],
+    play: (v) => draw(v[0]),
+  }),
+  turnOfTheTide: card({
+    class: 'any',
+    type: 'skill',
+    rarity: 2,
+    cost: 0,
+    fades: true,
+    icon: 'wave',
+    values: [1],
+    upgraded: [2],
+    play: (v) => {
+      turnTide();
+      draw(v[0]);
+    },
+  }),
+  sailorsYarn: card({
+    class: 'any',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    upgradedCost: 0,
+    fades: true,
+    icon: 'note',
+    values: [],
+    upgraded: [],
+    play: () => createInHand(pick(cardPool(run.hero)), 1, true),
+  }),
+  atAnchor: card({
+    class: 'any',
+    type: 'skill',
+    rarity: 1,
+    cost: 2,
+    icon: 'anchor',
+    values: [12],
+    upgraded: [16],
+    play: (v) => {
+      block(v[0]);
+      gain('foresight', 1);
+    },
+  }),
+  stonesThrow: aimed({
+    class: 'any',
+    type: 'attack',
+    rarity: 1,
+    cost: 0,
+    icon: 'stone',
+    values: [5],
+    upgraded: [8],
+    play: (v, enemy) => attack(enemy, v[0]),
+  }),
+  carawaySchnapps: card({
+    class: 'any',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    fades: true,
+    icon: 'bottle',
+    values: [5],
+    upgraded: [8],
+    play: (v) => healInFight(v[0]),
+  }),
+  squall: card({
+    class: 'any',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    icon: 'storm',
+    values: [5],
+    upgraded: [7],
+    play: (v) => {
+      attackAll(v[0]);
+      if (isFlood()) attackAll(v[0]);
+    },
+  }),
+  compass: card({
+    class: 'any',
+    type: 'power',
+    rarity: 2,
+    cost: 1,
+    icon: 'eye',
+    values: [1],
+    upgraded: [2],
+    play: (v) => gain('compass', v[0]),
+  }),
+  mudflatWalker: card({
+    class: 'any',
+    type: 'power',
+    rarity: 2,
+    cost: 1,
+    icon: 'boot',
+    values: [3],
+    upgraded: [4],
+    play: (v) => gain('flatsWalker', v[0]),
+  }),
+  seaLegs: card({
+    class: 'any',
+    type: 'power',
+    rarity: 2,
+    cost: 1,
+    icon: 'boat',
+    values: [3],
+    upgraded: [4],
+    play: (v) => gain('seaLegs', v[0]),
+  }),
+  springTide: card({
+    class: 'any',
+    type: 'attack',
+    rarity: 3,
+    level: 3,
+    cost: 2,
+    icon: 'wave',
+    values: [14],
+    upgraded: [19],
+    play: (v) => {
+      attackAll(v[0]);
+      if (isEbb()) turnTide();
+      fight.tideLeft = 3;
+    },
+  }),
+  furyOfTheSea: card({
+    class: 'any',
+    type: 'power',
+    rarity: 3,
+    level: 6,
+    cost: 2,
+    icon: 'storm',
+    values: [2],
+    upgraded: [3],
+    play: (v) => gain('strength', v[0]),
+  }),
+  eyeOfTheStorm: card({
+    class: 'any',
+    type: 'skill',
+    rarity: 3,
+    level: 9,
+    cost: 1,
+    fades: true,
+    icon: 'eye',
+    values: [10, 1],
+    upgraded: [14, 2],
+    play: (v) => {
+      block(v[0]);
+      gain('strength', v[1]);
+      gain('footing', v[1]);
+    },
+  }),
+  driftNet: card({
+    class: 'any',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    icon: 'sack',
+    values: [6],
+    upgraded: [9],
+    play: (v) => {
+      block(v[0]);
+      retrieve();
+    },
+  }),
+  bowWave: aimed({
+    class: 'any',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    icon: 'boat',
+    values: [8, 5],
+    upgraded: [11, 7],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      if (isFlood()) block(v[1]);
+    },
+  }),
+  sandbank: card({
+    class: 'any',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    icon: 'dyke',
+    values: [5],
+    upgraded: [8],
+    play: (v) => {
+      block(v[0]);
+      if (isEbb()) gainEnergy(1);
+    },
+  }),
+  dropBallast: card({
+    class: 'any',
+    type: 'skill',
+    rarity: 1,
+    cost: 0,
+    icon: 'anchor',
+    values: [4, 1],
+    upgraded: [6, 2],
+    play: (v) => {
+      block(v[0]);
+      draw(fadeBurdens() * v[1]);
+    },
+  }),
+  twoFaces: aimed({
+    class: 'any',
+    type: 'attack',
+    rarity: 2,
+    cost: 1,
+    icon: 'eye',
+    values: [12, 12],
+    upgraded: [16, 16],
+    play: (v, enemy) => {
+      if (isEbb()) attack(enemy, v[0]);
+      else block(v[1]);
+    },
+  }),
+  driftwoodClub: aimed({
+    class: 'any',
+    type: 'attack',
+    rarity: 2,
+    cost: 2,
+    icon: 'wood',
+    values: [12],
+    upgraded: [17],
+    play: (v, enemy) => attack(enemy, v[0] + Math.min(10, run.wood)),
+  }),
+  overboard: card({
+    class: 'any',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    icon: 'hand',
+    values: [3],
+    upgraded: [4],
+    play: (v) => {
+      fadeRandom();
+      draw(v[0]);
+    },
+  }),
+  beachFire: card({
+    class: 'any',
+    type: 'power',
+    rarity: 2,
+    cost: 1,
+    icon: 'fire',
+    values: [3],
+    upgraded: [5],
+    play: (v) => gain('beachFire', v[0]),
+  }),
+  allHandsOnDeck: aimed({
+    class: 'any',
+    type: 'attack',
+    rarity: 2,
+    cost: 1,
+    icon: 'hammer',
+    values: [3],
+    upgraded: [4],
+    play: (v, enemy) => attack(enemy, v[0], fight.hand.length),
+  }),
+  callAcrossTheFlats: card({
+    class: 'any',
+    type: 'skill',
+    rarity: 2,
+    level: 4,
+    cost: 1,
+    upgradedCost: 0,
+    fades: true,
+    icon: 'note',
+    values: [1],
+    upgraded: [1],
+    play: (v) => {
+      fight.cooldowns = {};
+      draw(v[0]);
+    },
+  }),
+  lastLight: card({
+    class: 'any',
+    type: 'skill',
+    rarity: 3,
+    cost: 1,
+    fades: true,
+    icon: 'lantern',
+    values: [10, 10],
+    upgraded: [14, 14],
+    play: (v) => {
+      block(v[0]);
+      if (run.life <= run.maxLife / 2) block(v[1]);
+    },
+  }),
+  lunarPull: card({
+    class: 'any',
+    type: 'power',
+    rarity: 3,
+    level: 10,
+    cost: 2,
+    upgradedCost: 1,
+    icon: 'wave',
+    values: [1],
+    upgraded: [1],
+    play: (v) => gain('lunarPull', v[0]),
+  }),
+
+  /* Burdens, which cannot be played or are a nuisance */
+  mud: burden({ cost: -1, icon: 'wave' }),
+  wetBoots: burden({ cost: 1, icon: 'boot', fades: true }),
+  regret: burden({ cost: -1, icon: 'ghost' }),
+  oldDebt: burden({ cost: -1, icon: 'coin' }),
+  homesickness: burden({ cost: 1, icon: 'lantern', fades: true }),
+};
+
+/* ---------- Relics ---------- */
+export interface Relic {
+  rarity: Rarity;
+  level?: number;
+  icon: IconId;
+  fightStart?: () => void;
+  turnStart?: () => void;
+  turnEnd?: () => void;
+  cardPlayed?: (type: CardType) => void;
+  tideTurned?: () => void;
+  defeated?: () => void;
+  won?: () => void;
+  wounded?: () => void;
+  gained?: () => void;
+}
+export const RELICS: Record<RelicId, Relic> = {
+  heirloomSpade: {
+    rarity: 0,
+    icon: 'spade',
+    fightStart: () => {
+      gainBlock(8);
+      gain('stakes', 1);
+    },
+  },
+  wreckersLamp: {
+    rarity: 0,
+    icon: 'lantern',
+    fightStart: () => {
+      gainLoot(2);
+      gain('foresight', 1);
+      affectAll('numb', 1);
+    },
+  },
+  tuningFork: {
+    rarity: 0,
+    icon: 'note',
+    fightStart: () => {
+      gainChime(3);
+      gainBlock(5);
+    },
+  },
+  amber: { rarity: 1, icon: 'stone', won: () => heal(4) },
+  horseshoe: { rarity: 1, icon: 'hook', fightStart: () => gain('strength', 1) },
+  whalebone: { rarity: 1, icon: 'hook', fightStart: () => gain('footing', 1) },
+  conch: { rarity: 1, icon: 'note', fightStart: () => affectAll('breach', 1) },
+  potOfTar: {
+    rarity: 1,
+    icon: 'bottle',
+    turnStart: () => {
+      if (fight.turn % 3 === 0) gainBlock(8);
+    },
+  },
+  seaChest: {
+    rarity: 1,
+    icon: 'sack',
+    gained: () => {
+      run.thalers += 120;
+    },
+  },
+  shipsBiscuit: { rarity: 1, icon: 'stone', gained: () => changeMaxLife(10) },
+  tideClock: { rarity: 1, icon: 'eye', tideTurned: () => gainBlock(4) },
+  gullFeather: { rarity: 1, icon: 'bird', fightStart: () => gain('foresight', 2) },
+  rustyNail: { rarity: 1, icon: 'stakes', fightStart: () => gain('stakes', 3) },
+  saltBarrel: { rarity: 1, icon: 'salt', fightStart: () => affectAll('salt', 3) },
+  ironHand: { rarity: 2, icon: 'hammer' },
+  foghorn: {
+    rarity: 2,
+    icon: 'storm',
+    tideTurned: () => {
+      if (isFlood()) affectAll('numb', 1);
+    },
+  },
+  sandpiper: {
+    rarity: 2,
+    icon: 'bird',
+    tideTurned: () => {
+      if (isEbb()) {
+        draw(1);
+        gainEnergy(1);
+      }
+    },
+  },
+  caulkingHammer: {
+    rarity: 2,
+    icon: 'hammer',
+    cardPlayed: (type) => {
+      if (type === 'attack' && ++fight.attacks === 3) gain('strength', 1);
+    },
+  },
+  trainOilLamp: {
+    rarity: 2,
+    icon: 'lantern',
+    turnStart: () => {
+      if (fight.turn === 4) gainEnergy(2);
+    },
+  },
+  coralComb: {
+    rarity: 2,
+    icon: 'hook',
+    cardPlayed: (type) => {
+      if (type === 'power') draw(1);
+    },
+  },
+  hagStone: {
+    rarity: 2,
+    icon: 'stone',
+    wounded: () => {
+      if (!fight.hagStoneUsed) {
+        fight.hagStoneUsed = true;
+        gainBlock(12);
+      }
+    },
+  },
+  boneDice: { rarity: 2, icon: 'stone' },
+  dykeLedger: {
+    rarity: 2,
+    icon: 'sack',
+    turnEnd: () => {
+      if (!fight.block) gainBlock(7);
+    },
+  },
+  brassButton: {
+    rarity: 2,
+    icon: 'coin',
+    defeated: () => {
+      gainEnergy(1);
+      gainThalers(5);
+    },
+  },
+  deadMansLantern: { rarity: 3, icon: 'lantern' },
+  churchSilver: {
+    rarity: 3,
+    icon: 'coin',
+    fightStart: () => {
+      const strength = Math.min(4, Math.floor(run.thalers / 100));
+      if (strength) gain('strength', strength);
+    },
+  },
+  heartOfTheSea: {
+    rarity: 3,
+    icon: 'wave',
+    turnStart: () => {
+      if (isFlood()) draw(1);
+    },
+  },
+  parishBookOf1362: {
+    rarity: 3,
+    icon: 'sack',
+    fightStart: () => {
+      gain('ward', 2);
+      gain('mending', 2);
+    },
+  },
+  stormGlass: {
+    rarity: 3,
+    level: 4,
+    icon: 'bottle',
+    fightStart: () => {
+      gain('strength', 2);
+      gain('breach', 1);
+    },
+  },
+  klabautermann: { rarity: 3, level: 7, icon: 'ghost', fightStart: () => gain('reverb', 1) },
+  crownOfMud: {
+    rarity: 4,
+    icon: 'storm',
+    fightStart: () => affectAll('strength', 1),
+    turnStart: () => gainEnergy(1),
+  },
+  shipsWheel: { rarity: 4, icon: 'boat', turnStart: () => gainEnergy(1) },
+  shroud: { rarity: 4, icon: 'ghost', turnStart: () => draw(2), gained: () => changeMaxLife(-15) },
+  sealOfEdomsharde: { rarity: 4, icon: 'coin', turnStart: () => gainEnergy(1) },
+  sunkenAnvil: { rarity: 4, icon: 'hammer', gained: () => upgradeRandom(6) },
+  moonstone: { rarity: 4, icon: 'eye', tideTurned: () => gainEnergy(2) },
+  eyeOfTheDeep: {
+    rarity: 4,
+    level: 3,
+    icon: 'eye',
+    won: () => heal(6),
+    gained: () => changeMaxLife(30),
+  },
+};
+
+/* ---------- Brews, companions, buildings, omens ---------- */
+export const BREWS: Record<BrewId, { colour: string; drink: () => void }> = {
+  doubleGrain: { colour: '#d9a441', drink: () => gain('strength', 3) },
+  stiffGrog: { colour: '#b5452c', drink: () => healInFight(Math.ceil(run.maxLife * 0.2)) },
+  teaPunch: { colour: '#b98a5c', drink: () => gainEnergy(2) },
+  codLiverOil: { colour: '#d6c56a', drink: () => gainBlock(18) },
+  squidInk: { colour: '#8f8cc4', drink: () => affectAll('numb', 3) },
+  jellyfishJuice: { colour: '#9ec7b5', drink: () => affectAll('salt', 9) },
+  powderFlask: { colour: '#9aa3a3', drink: () => damageAll(22) },
+  bottledFlood: {
+    colour: '#3f8f95',
+    drink: () => {
+      turnTide();
+      draw(3);
+    },
+  },
+};
+/* pause: turns until they can help again */
+export const COMPANIONS: Record<CompanionId, { pause: number; icon: IconId; help: () => void }> = {
+  nisPuk: { pause: 3, icon: 'hand', help: () => draw(2) },
+  wiebke: {
+    pause: 3,
+    icon: 'boot',
+    help: () => {
+      turnTide();
+      gainBlock(5);
+    },
+  },
+  ole: { pause: 4, icon: 'hammer', help: () => gainBlock(8 + 4 * run.chapter) },
+  momme: {
+    pause: 4,
+    icon: 'eye',
+    help: () => {
+      affectAll('numb', 1);
+      affectAll('breach', 1);
+    },
+  },
+  ekke: { pause: 4, icon: 'wave', help: () => damageAll(6 * run.chapter) },
+  hark: {
+    pause: 4,
+    icon: 'lantern',
+    help: () => {
+      for (const id of ['breach', 'numb', 'brittle'] as const) fight.status[id] = 0;
+      gain('ward', 1);
+      healInFight(3);
+    },
+  },
+};
+export const BUILDINGS: Record<BuildingId, { cost: number }> = {
+  smithy: { cost: 9 },
+  chapel: { cost: 9 },
+  smokehouse: { cost: 8 },
+  beacon: { cost: 12 },
+  netHut: { cost: 10 },
+  herbGarden: { cost: 9 },
+  generalStore: { cost: 8 },
+  sluice: { cost: 11 },
+  boathouse: { cost: 11 },
+  boardwalk: { cost: 8 },
+};
+export const OMENS: Record<OmenId, { level?: number; begin?: () => void }> = {
+  racingTides: { begin: () => addRelic('tideClock') },
+  denseFog: {},
+  leanYear: {
+    begin: () => {
+      run.thalers += 200;
+    },
+  },
+  oldDebts: {
+    begin: () => {
+      addCard('oldDebt');
+      addCard('regret');
+      addRelic(drawRelic(3));
+    },
+  },
+  fullNets: {
+    begin: () => {
+      for (let i = 0; i < 4; i++) {
+        const [offer] = offerCards('normal');
+        if (offer) addCard(offer.id);
+      }
+    },
+  },
+  breedingSeason: {},
+  barrenCoast: {
+    level: 3,
+    begin: () => {
+      for (const id of ['strike', 'strike', 'guard', 'guard'] as const)
+        run.deck.splice(
+          run.deck.findIndex((card) => card.id === id),
+          1,
+        );
+    },
+  },
+  buildingSeason: { level: 4 },
+};
+
+/* ---------- Enemies ---------- */
+export interface Move {
+  damage?: number;
+  hits?: number;
+  block?: number;
+  heals?: number;
+  /* What the player, the enemy itself and all enemies get */
+  player?: Status;
+  self?: Status;
+  allies?: Status;
+  /* Puts this card into the discard pile, count times */
+  adds?: CardId;
+  count?: number;
+  summons?: EnemyId;
+  turnsTide?: boolean;
+}
+interface EnemyKind {
+  life: readonly [min: number, max: number];
+  rank?: 'monster' | 'boss';
+  sprite: SpriteId;
+  colours: readonly [light: string, dark: string];
+  /* Share of additional damage */
+  floodBonus?: number;
+  ebbBonus?: number;
+  status?: Status;
+  moves: readonly Move[];
+  /* Moves from half of the life on */
+  rage?: readonly Move[];
+}
+export const ENEMIES: Record<EnemyId, EnemyKind> = {
+  shoreCrab: {
+    life: [18, 22],
+    sprite: 'crab',
+    colours: ['#c8583c', '#8e3527'],
+    moves: [{ damage: 6 }, { damage: 3, block: 6 }],
+  },
+  lugworm: {
+    life: [24, 28],
+    sprite: 'worm',
+    colours: ['#a98a78', '#6f5348'],
+    ebbBonus: 0.3,
+    moves: [{ damage: 8 }, { damage: 4, adds: 'mud' }],
+  },
+  stormGull: {
+    life: [14, 17],
+    sprite: 'bird',
+    colours: ['#e9ebe6', '#8b979b'],
+    moves: [{ damage: 3, hits: 2 }, { player: { breach: 1 } }],
+  },
+  lionsManeJelly: {
+    life: [22, 26],
+    sprite: 'jellyfish',
+    colours: ['#d9768a', '#923f59'],
+    floodBonus: 0.3,
+    status: { stakes: 2 },
+    moves: [{ damage: 6 }, { damage: 3, player: { numb: 1 } }],
+  },
+  gonger: {
+    life: [30, 35],
+    sprite: 'ghost',
+    colours: ['#b9cfc9', '#64857f'],
+    moves: [{ damage: 7, player: { brittle: 1 } }, { self: { strength: 2 } }, { damage: 9 }],
+  },
+  oldEdibleCrab: {
+    life: [62, 66],
+    rank: 'monster',
+    sprite: 'crab',
+    colours: ['#8a4a63', '#55293d'],
+    moves: [
+      { damage: 10, player: { breach: 1 } },
+      { block: 14, self: { strength: 2 } },
+      { damage: 6, hits: 2 },
+    ],
+  },
+  lostWalker: {
+    life: [56, 60],
+    rank: 'monster',
+    sprite: 'human',
+    colours: ['#6c7f74', '#3c4a45'],
+    ebbBonus: 0.25,
+    moves: [{ block: 8, player: { numb: 2 } }, { damage: 13 }, { block: 4, summons: 'stormGull' }],
+  },
+  mudPrince: {
+    life: [118, 118],
+    rank: 'boss',
+    sprite: 'mud',
+    colours: ['#8b7767', '#54443a'],
+    ebbBonus: 0.25,
+    moves: [
+      { damage: 7, adds: 'mud', count: 2 },
+      { block: 12, self: { strength: 2 } },
+      { damage: 14 },
+    ],
+    rage: [
+      { block: 10, summons: 'lugworm' },
+      { damage: 5, hits: 3 },
+      { damage: 16 },
+      { block: 16, player: { brittle: 2 } },
+    ],
+  },
+  dykeRat: {
+    life: [22, 26],
+    sprite: 'rat',
+    colours: ['#8d7f73', '#574b44'],
+    moves: [{ damage: 7 }, { player: { brittle: 2 } }, { damage: 9 }],
+  },
+  plunderer: {
+    life: [38, 43],
+    sprite: 'human',
+    colours: ['#a8543a', '#62301f'],
+    moves: [{ damage: 11 }, { damage: 5, block: 9 }, { allies: { strength: 2 } }],
+  },
+  saltWitch: {
+    life: [44, 48],
+    sprite: 'ghost',
+    colours: ['#e2d6ea', '#8a72a0'],
+    moves: [{ player: { numb: 2, breach: 1 } }, { damage: 12 }, { damage: 6, heals: 8 }],
+  },
+  drownedOx: {
+    life: [58, 64],
+    sprite: 'ox',
+    colours: ['#6a5a52', '#3d322d'],
+    floodBonus: 0.25,
+    moves: [{ self: { strength: 3 } }, { damage: 12 }, { damage: 5, hits: 2 }],
+  },
+  tidewayEel: {
+    life: [34, 38],
+    sprite: 'eel',
+    colours: ['#4d7467', '#28443c'],
+    floodBonus: 0.4,
+    moves: [
+      { damage: 4, hits: 2 },
+      { damage: 9, player: { numb: 1 } },
+    ],
+  },
+  riderOnTheWhiteHorse: {
+    life: [118, 124],
+    rank: 'monster',
+    sprite: 'rider',
+    colours: ['#dfe4e2', '#7d8b8c'],
+    floodBonus: 0.2,
+    moves: [
+      { block: 10, self: { strength: 2 } },
+      { damage: 7, hits: 2 },
+      { damage: 15, player: { breach: 2 } },
+    ],
+  },
+  burrowerKing: {
+    life: [126, 132],
+    rank: 'monster',
+    sprite: 'rat',
+    colours: ['#70574f', '#3b2b28'],
+    moves: [
+      { block: 8, summons: 'dykeRat' },
+      { damage: 14, player: { brittle: 2 } },
+      { damage: 5, hits: 3 },
+    ],
+  },
+  stormMother: {
+    life: [235, 235],
+    rank: 'boss',
+    sprite: 'wave',
+    colours: ['#8fb3b8', '#3f6a75'],
+    floodBonus: 0.2,
+    moves: [
+      { damage: 5, hits: 3 },
+      { block: 15, self: { strength: 2 } },
+      { damage: 20 },
+      { damage: 8, player: { numb: 2 } },
+    ],
+    rage: [
+      { damage: 14, turnsTide: true },
+      { damage: 4, hits: 5 },
+      { block: 22, self: { strength: 3 } },
+      { damage: 24 },
+    ],
+  },
+  drownedSailor: {
+    life: [52, 58],
+    sprite: 'human',
+    colours: ['#5b7f86', '#2e474c'],
+    moves: [
+      { damage: 14 },
+      { block: 6, allies: { strength: 2 } },
+      { damage: 9, player: { brittle: 2 } },
+    ],
+  },
+  giantClam: {
+    life: [60, 66],
+    sprite: 'clam',
+    colours: ['#9a8db0', '#584c70'],
+    status: { stakes: 3 },
+    moves: [{ damage: 17 }, { block: 18 }, { damage: 6, hits: 2 }],
+  },
+  stingray: {
+    life: [56, 62],
+    sprite: 'ray',
+    colours: ['#6f6a62', '#3e3a35'],
+    ebbBonus: 0.25,
+    moves: [
+      { damage: 10, player: { salt: 3 } },
+      { block: 12, self: { strength: 2 } },
+      { damage: 17 },
+    ],
+  },
+  youngKraken: {
+    life: [72, 78],
+    sprite: 'kraken',
+    colours: ['#a5485e', '#5f2536'],
+    floodBonus: 0.25,
+    moves: [
+      { damage: 5, hits: 3 },
+      { player: { numb: 2 }, adds: 'wetBoots', count: 1 },
+      { damage: 15 },
+    ],
+  },
+  privateerCaptain: {
+    life: [66, 72],
+    sprite: 'human',
+    colours: ['#47506f', '#242a40'],
+    moves: [
+      { block: 8, allies: { strength: 2 } },
+      { damage: 18 },
+      { damage: 6, hits: 2, player: { breach: 1 } },
+    ],
+  },
+  figurehead: {
+    life: [176, 184],
+    rank: 'monster',
+    sprite: 'figurehead',
+    colours: ['#b98a4e', '#6a4a28'],
+    moves: [
+      { player: { breach: 2, numb: 2 } },
+      { damage: 24 },
+      { damage: 6, hits: 3 },
+      { block: 20, self: { strength: 2 } },
+    ],
+  },
+  diver: {
+    life: [168, 176],
+    rank: 'monster',
+    sprite: 'diver',
+    colours: ['#b0793c', '#5d3d1f'],
+    floodBonus: 0.25,
+    moves: [
+      { block: 16, self: { strength: 3 } },
+      { damage: 21, player: { brittle: 2 } },
+      { damage: 9, hits: 2 },
+    ],
+  },
+  motherOfWrecks: {
+    life: [345, 345],
+    rank: 'boss',
+    sprite: 'kraken',
+    colours: ['#7c3f68', '#41203a'],
+    floodBonus: 0.2,
+    moves: [
+      { damage: 7, hits: 3 },
+      { damage: 8, player: { numb: 2 }, adds: 'wetBoots', count: 2 },
+      { damage: 26 },
+      { block: 24, self: { strength: 2 } },
+    ],
+    rage: [
+      { block: 14, summons: 'tidewayEel' },
+      { damage: 5, hits: 6 },
+      { damage: 18, player: { breach: 2 }, turnsTide: true },
+      { damage: 30 },
+    ],
+  },
+  bogOak: {
+    life: [92, 100],
+    sprite: 'tree',
+    colours: ['#5a4a3a', '#2e251d'],
+    moves: [
+      { damage: 12, player: { brittle: 2 } },
+      { block: 20, self: { strength: 2 } },
+      { damage: 22 },
+    ],
+  },
+  willOTheWisp: {
+    life: [48, 54],
+    sprite: 'wisp',
+    colours: ['#c9f0d8', '#5fae91'],
+    moves: [
+      { player: { numb: 1, breach: 1 } },
+      { damage: 8, hits: 2 },
+      { allies: { strength: 2 } },
+    ],
+  },
+  bogBody: {
+    life: [84, 92],
+    sprite: 'human',
+    colours: ['#6d5b3f', '#392e1e'],
+    status: { mending: 4 },
+    moves: [
+      { damage: 16, player: { numb: 1 } },
+      { damage: 10, adds: 'regret', count: 1 },
+      { damage: 21 },
+    ],
+  },
+  antlerGhost: {
+    life: [88, 94],
+    sprite: 'stag',
+    colours: ['#a9c0ae', '#566f60'],
+    ebbBonus: 0.25,
+    moves: [{ block: 10, self: { strength: 3 } }, { damage: 19 }, { damage: 8, hits: 2 }],
+  },
+  leech: {
+    life: [60, 66],
+    sprite: 'worm',
+    colours: ['#6d2f3c', '#38151d'],
+    floodBonus: 0.3,
+    moves: [
+      { damage: 12, heals: 10 },
+      { damage: 6, hits: 2, player: { brittle: 1 } },
+    ],
+  },
+  rootWoman: {
+    life: [256, 266],
+    rank: 'monster',
+    sprite: 'tree',
+    colours: ['#6c7a4c', '#37411f'],
+    moves: [
+      { block: 16, summons: 'willOTheWisp' },
+      { damage: 11, hits: 2 },
+      { damage: 28 },
+      { self: { strength: 2 }, heals: 18 },
+    ],
+  },
+  wolfOfStrand: {
+    life: [240, 250],
+    rank: 'monster',
+    sprite: 'wolf',
+    colours: ['#7e8788', '#3c4345'],
+    ebbBonus: 0.25,
+    moves: [
+      { player: { breach: 2 }, self: { strength: 3 } },
+      { damage: 10, hits: 2 },
+      { damage: 27 },
+    ],
+  },
+  monkInTheMire: {
+    life: [500, 500],
+    rank: 'boss',
+    sprite: 'monk',
+    colours: ['#4f4a57', '#25222b'],
+    moves: [
+      { block: 20, self: { strength: 2 } },
+      { damage: 9, hits: 3 },
+      { damage: 14, player: { numb: 2 }, adds: 'regret', count: 1 },
+      { damage: 33 },
+    ],
+    rage: [
+      { self: { strength: 3 }, heals: 20 },
+      { damage: 15, player: { breach: 2, brittle: 2 } },
+      { damage: 9, hits: 4 },
+      { damage: 36, turnsTide: true },
+    ],
+  },
+  drownedGuard: {
+    life: [112, 120],
+    sprite: 'human',
+    colours: ['#6b8a8a', '#33494b'],
+    moves: [{ damage: 24 }, { block: 20, allies: { strength: 1 } }, { damage: 11, hits: 2 }],
+  },
+  facelessMerchant: {
+    life: [104, 112],
+    sprite: 'human',
+    colours: ['#8a3f4e', '#471c26'],
+    moves: [
+      { damage: 13, adds: 'mud', count: 2 },
+      { block: 12, self: { strength: 3 } },
+      { damage: 27 },
+    ],
+  },
+  choirOfTheDrowned: {
+    life: [126, 134],
+    sprite: 'ghost',
+    colours: ['#a5c9cf', '#4d757e'],
+    floodBonus: 0.2,
+    moves: [{ player: { numb: 2, brittle: 2 } }, { damage: 6, hits: 4 }, { damage: 25 }],
+  },
+  towerEel: {
+    life: [110, 118],
+    sprite: 'eel',
+    colours: ['#365f6b', '#18333b'],
+    floodBonus: 0.3,
+    moves: [
+      { damage: 10, hits: 2 },
+      { damage: 21, player: { breach: 1 } },
+      { block: 18, self: { strength: 2 } },
+    ],
+  },
+  organ: {
+    life: [330, 340],
+    rank: 'monster',
+    sprite: 'organ',
+    colours: ['#a39a86', '#585040'],
+    moves: [
+      { damage: 8, hits: 4 },
+      { block: 20, player: { breach: 2, numb: 2 } },
+      { damage: 36 },
+      { block: 15, self: { strength: 3 } },
+    ],
+  },
+  hangmanOfRungholt: {
+    life: [320, 330],
+    rank: 'monster',
+    sprite: 'monk',
+    colours: ['#8f3230', '#451615'],
+    moves: [
+      { block: 12, self: { strength: 4 } },
+      { damage: 34 },
+      { damage: 10, hits: 2, player: { brittle: 2 } },
+    ],
+  },
+  blankeHans: {
+    life: [640, 640],
+    rank: 'boss',
+    sprite: 'wave',
+    colours: ['#5fa3a3', '#1f5560'],
+    floodBonus: 0.25,
+    moves: [
+      { damage: 30 },
+      { damage: 8, hits: 4 },
+      { block: 28, self: { strength: 3 } },
+      { damage: 16, player: { breach: 2, brittle: 2 } },
+    ],
+    rage: [
+      { damage: 24, self: { strength: 2 }, turnsTide: true },
+      { damage: 7, hits: 6 },
+      { damage: 38 },
+      { block: 30, player: { numb: 2 }, adds: 'wetBoots', count: 2 },
+    ],
+  },
+  dykeLordOfRungholt: {
+    life: [610, 610],
+    rank: 'boss',
+    sprite: 'monk',
+    colours: ['#a07a3a', '#4f3814'],
+    ebbBonus: 0.25,
+    status: { stakes: 3 },
+    moves: [
+      { damage: 20, adds: 'mud', count: 2 },
+      { block: 32, self: { strength: 2 } },
+      { damage: 32 },
+      { block: 10, summons: 'drownedGuard' },
+    ],
+    rage: [
+      { block: 20, self: { strength: 4, stakes: 2 } },
+      { damage: 11, hits: 4 },
+      { damage: 14, player: { breach: 2, numb: 2, brittle: 2 } },
+      { damage: 40 },
+    ],
+  },
+  voiceBeneathTheTower: {
+    life: [720, 720],
+    rank: 'boss',
+    sprite: 'bell',
+    colours: ['#b08d57', '#584224'],
+    moves: [
+      { damage: 28 },
+      { damage: 9, hits: 4 },
+      { block: 30, player: { breach: 2, numb: 2 } },
+      { self: { strength: 3 }, turnsTide: true },
+    ],
+    rage: [
+      { damage: 4, hits: 12 },
+      { self: { strength: 3 }, heals: 30 },
+      { damage: 42 },
+      { damage: 24, adds: 'regret', count: 1, turnsTide: true },
+    ],
+  },
+};
+
+/* ---------- Chapters ---------- */
+interface Chapter {
+  /* Groups of enemies: the first three fights, then the others */
+  early: EnemyId[][];
+  late: EnemyId[][];
+  monsters: EnemyId[];
+  /* In the last chapter, the decisions of the player choose the boss. */
+  boss: EnemyId;
+}
+export const CHAPTERS: Chapter[] = [
+  {
+    early: [
+      ['shoreCrab', 'shoreCrab'],
+      ['lugworm'],
+      ['stormGull', 'stormGull'],
+      ['lionsManeJelly'],
+      ['shoreCrab', 'stormGull'],
+    ],
+    late: [
+      ['gonger'],
+      ['lugworm', 'shoreCrab'],
+      ['lionsManeJelly', 'stormGull'],
+      ['stormGull', 'stormGull', 'shoreCrab'],
+      ['shoreCrab', 'shoreCrab', 'shoreCrab'],
+      ['lugworm', 'stormGull'],
+    ],
+    monsters: ['oldEdibleCrab', 'lostWalker'],
+    boss: 'mudPrince',
+  },
+  {
+    early: [['dykeRat', 'dykeRat'], ['plunderer'], ['tidewayEel', 'dykeRat'], ['saltWitch']],
+    late: [
+      ['drownedOx'],
+      ['plunderer', 'plunderer'],
+      ['saltWitch', 'dykeRat'],
+      ['tidewayEel', 'tidewayEel'],
+      ['dykeRat', 'dykeRat', 'dykeRat'],
+      ['plunderer', 'saltWitch'],
+    ],
+    monsters: ['riderOnTheWhiteHorse', 'burrowerKing'],
+    boss: 'stormMother',
+  },
+  {
+    early: [['drownedSailor'], ['giantClam'], ['stingray'], ['drownedSailor', 'tidewayEel']],
+    late: [
+      ['youngKraken'],
+      ['drownedSailor', 'drownedSailor'],
+      ['giantClam', 'stingray'],
+      ['privateerCaptain', 'drownedSailor'],
+      ['youngKraken', 'tidewayEel'],
+      ['stingray', 'drownedSailor'],
+    ],
+    monsters: ['figurehead', 'diver'],
+    boss: 'motherOfWrecks',
+  },
+  {
+    early: [['bogOak'], ['willOTheWisp', 'willOTheWisp'], ['bogBody'], ['leech', 'willOTheWisp']],
+    late: [
+      ['antlerGhost', 'willOTheWisp'],
+      ['bogBody', 'leech'],
+      ['bogOak', 'willOTheWisp'],
+      ['leech', 'leech'],
+      ['antlerGhost', 'bogBody'],
+      ['willOTheWisp', 'willOTheWisp', 'leech'],
+    ],
+    monsters: ['rootWoman', 'wolfOfStrand'],
+    boss: 'monkInTheMire',
+  },
+  {
+    early: [['drownedGuard'], ['facelessMerchant'], ['towerEel'], ['choirOfTheDrowned']],
+    late: [
+      ['drownedGuard', 'drownedGuard'],
+      ['facelessMerchant', 'drownedGuard'],
+      ['choirOfTheDrowned', 'willOTheWisp'],
+      ['towerEel', 'facelessMerchant'],
+      ['choirOfTheDrowned', 'drownedSailor'],
+    ],
+    monsters: ['organ', 'hangmanOfRungholt'],
+    boss: 'blankeHans',
+  },
+];
+
+/* ---------- Events ---------- */
+/* take returns which of its texts tells what happened, the first one if there is only one. */
+export interface Choice {
+  can?: () => boolean;
+  take: () => number | undefined;
+}
+interface GameEvent {
+  chapters?: number[];
+  when?: () => boolean;
+  choices: Choice[];
+}
+export const EVENTS: Record<EventId, GameEvent> = {
+  tideway: {
+    choices: [
+      {
+        take: () => {
+          hurt(8);
+          run.thalers += 70;
+        },
+      },
+      {
+        take: () => {
+          heal(10);
+        },
+      },
+    ],
+  },
+  porridge: {
+    when: () => !run.companionsMet.includes('nisPuk'),
+    choices: [
+      {
+        can: () => run.thalers >= 40,
+        take: () => {
+          run.thalers -= 40;
+          addCompanion('nisPuk');
+        },
+      },
+      {
+        take: () => {
+          upgradeRandom(1);
+        },
+      },
+    ],
+  },
+  footprints: {
+    chapters: [1, 2, 3],
+    when: () => !run.companionsMet.includes('wiebke'),
+    choices: [
+      {
+        take: () => {
+          addCompanion('wiebke');
+        },
+      },
+      {
+        take: () => {
+          run.wood += 4;
+          run.thalers += 30;
+        },
+      },
+    ],
+  },
+  altar: {
+    choices: [
+      {
+        take: () => {
+          run.tasks.push({ kind: 'remove', count: 1 });
+        },
+      },
+      {
+        take: () => {
+          hurt(12);
+          addRelic(drawRelic());
+        },
+      },
+      { take: () => {} },
+    ],
+  },
+  sealedChest: {
+    choices: [
+      {
+        take: () => {
+          addRelic(drawRelic());
+          if (random() < 0.5) {
+            addCard('oldDebt');
+            return 0;
+          }
+          return 1;
+        },
+      },
+      {
+        take: () => {
+          run.thalers += 60;
+        },
+      },
+    ],
+  },
+  freshWater: {
+    choices: [
+      {
+        take: () => {
+          heal(Math.ceil(run.maxLife * 0.25));
+        },
+      },
+      {
+        take: () => {
+          run.thalers += 90;
+          addCard('homesickness');
+        },
+      },
+      {
+        can: () => run.thalers >= 25,
+        take: () => {
+          run.thalers -= 25;
+          changeMaxLife(5);
+        },
+      },
+    ],
+  },
+  forge: {
+    choices: [
+      {
+        can: () => run.thalers >= 50,
+        take: () => {
+          run.thalers -= 50;
+          run.tasks.push({ kind: 'upgrade', count: 2 });
+        },
+      },
+      {
+        take: () => {
+          hurt(5);
+          run.tasks.push({ kind: 'upgrade', count: 1 });
+        },
+      },
+    ],
+  },
+  deadGamblers: {
+    choices: [
+      {
+        can: () => run.thalers >= 50,
+        take: () => {
+          run.thalers -= 50;
+          if (random() < 0.55) {
+            run.thalers += 140;
+            return 0;
+          }
+          return 1;
+        },
+      },
+      {
+        take: () => {
+          swapCard();
+          return 0;
+        },
+      },
+      { take: () => {} },
+    ],
+  },
+  children: {
+    chapters: [1, 2, 3],
+    choices: [
+      {
+        can: () => run.wood >= 1,
+        take: () => {
+          run.coast++;
+          run.wood--;
+        },
+      },
+      {
+        take: () => {
+          run.sea++;
+        },
+      },
+      {
+        can: () => run.thalers >= 20,
+        take: () => {
+          run.thalers -= 20;
+          heal(15);
+        },
+      },
+    ],
+  },
+  pilot: {
+    choices: [
+      {
+        can: () => run.wood >= 4,
+        take: () => {
+          run.wood -= 4;
+          run.tasks.push({ kind: 'card', cards: offerCards('uncommon') });
+        },
+      },
+      {
+        take: () => {
+          addBrew();
+        },
+      },
+    ],
+  },
+  stillPool: {
+    choices: [
+      {
+        take: () => {
+          run.tasks.push({ kind: 'duplicate', count: 1 });
+        },
+      },
+      {
+        take: () => {
+          hurt(6);
+          run.tasks.push({ kind: 'remove', count: 1 });
+        },
+      },
+    ],
+  },
+  peddler: {
+    choices: [
+      {
+        can: () => run.thalers >= 30,
+        take: () => {
+          run.thalers -= 30;
+          addBrew();
+          addBrew();
+        },
+      },
+      {
+        can: () => run.thalers >= 110,
+        take: () => {
+          run.thalers -= 110;
+          addRelic(drawRelic());
+        },
+      },
+      { take: () => {} },
+    ],
+  },
+  siren: {
+    chapters: [2, 3, 4],
+    choices: [
+      {
+        take: () => {
+          hurt(15);
+          run.tasks.push({ kind: 'card', cards: offerCards('rare') });
+        },
+      },
+      {
+        take: () => {
+          run.sea++;
+          heal(12);
+        },
+      },
+      { take: () => {} },
+    ],
+  },
+  refugees: {
+    chapters: [1, 2, 3],
+    choices: [
+      {
+        take: () => {
+          run.coast++;
+          hurt(6);
+          addBrew();
+        },
+      },
+      {
+        can: () => run.thalers >= 30,
+        take: () => {
+          run.thalers -= 30;
+          run.wood += 5;
+        },
+      },
+    ],
+  },
+  register: {
+    chapters: [3, 4, 5],
+    choices: [
+      {
+        take: () => {
+          changeMaxLife(-10);
+          addRelic(drawRelic(3));
+        },
+      },
+      {
+        take: () => {
+          run.tasks.push({ kind: 'remove', count: 2 });
+        },
+      },
+    ],
+  },
+  twelveStrokes: {
+    chapters: [3, 4, 5],
+    choices: [
+      {
+        take: () => {
+          run.tasks.push({ kind: 'upgrade', count: 2 });
+        },
+      },
+      {
+        take: () => {
+          run.life = run.maxLife;
+          addCard('homesickness');
+        },
+      },
+    ],
+  },
+  twoLights: {
+    chapters: [3, 4],
+    choices: [
+      {
+        take: () => {
+          if (random() < 0.6) {
+            heal(20);
+            return 0;
+          }
+          hurt(12);
+          return 1;
+        },
+      },
+      {
+        take: () => {
+          hurt(9);
+          addRelic(drawRelic());
+        },
+      },
+      {
+        take: () => {
+          run.wood += 4;
+        },
+      },
+    ],
+  },
+  market: {
+    chapters: [5],
+    choices: [
+      {
+        take: () => {
+          changeMaxLife(-12);
+          addRelic(drawRelic());
+          addRelic(drawRelic());
+        },
+      },
+      {
+        can: () => run.thalers >= 60,
+        take: () => {
+          run.thalers = 0;
+          run.life = run.maxLife;
+          run.tasks.push({ kind: 'upgrade', count: 3 });
+        },
+      },
+      {
+        take: () => {
+          if (run.coast >= run.sea) run.coast++;
+          else run.sea++;
+        },
+      },
+    ],
+  },
+  lookout: {
+    choices: [
+      {
+        take: () => {
+          if (random() < 0.65) {
+            const relics = [drawRelic(), drawRelic()].filter((relic) => relic !== null);
+            run.tasks.push({ kind: 'relic', relics, boss: false });
+            return 0;
+          }
+          hurt(10);
+          return 1;
+        },
+      },
+      {
+        take: () => {
+          run.wood += 5;
+        },
+      },
+    ],
+  },
+  ownGrave: {
+    chapters: [4, 5],
+    choices: [
+      {
+        take: () => {
+          addCard('regret');
+          changeMaxLife(15);
+        },
+      },
+      {
+        take: () => {
+          heal(20);
+        },
+      },
+    ],
+  },
+};
+/* Decisions after the chapters 1 to 4 */
+export const TURNING_POINTS: Choice[][] = [
+  [
+    {
+      take: () => {
+        run.sea++;
+        addCompanion('momme');
+      },
+    },
+    {
+      take: () => {
+        run.coast++;
+        run.thalers += 130;
+        addCompanion('ole');
+      },
+    },
+    {
+      take: () => {
+        run.shards++;
+        changeMaxLife(-8);
+      },
+    },
+  ],
+  [
+    {
+      take: () => {
+        run.coast++;
+        run.wood = Math.max(0, run.wood - 5);
+        addCompanion('hark');
+      },
+    },
+    {
+      take: () => {
+        run.sea++;
+        addCompanion('ekke');
+      },
+    },
+    {
+      take: () => {
+        run.shards++;
+        addCard('regret');
+      },
+    },
+  ],
+  [
+    {
+      take: () => {
+        run.coast++;
+        run.tasks.push({ kind: 'upgrade', count: 3 });
+      },
+    },
+    {
+      take: () => {
+        run.sea++;
+        addRelic(drawRelic(3));
+      },
+    },
+    {
+      take: () => {
+        run.shards++;
+        if (run.thalers >= 100) run.thalers -= 100;
+        else changeMaxLife(-10);
+      },
+    },
+  ],
+  [
+    {
+      take: () => {
+        run.coast++;
+        changeMaxLife(20);
+      },
+    },
+    {
+      take: () => {
+        run.sea++;
+        run.tasks.push({ kind: 'card', cards: offerCards('rare') });
+      },
+    },
+    {
+      take: () => {
+        run.shards++;
+        addCard('regret');
+        addCard('oldDebt');
+      },
+    },
+  ],
+];
+
+/* ---------- Chronicle ---------- */
+/* Memories needed for each level */
+export const LEVELS = [0, 25, 60, 105, 160, 225, 300, 385, 480, 600];
