@@ -2,6 +2,13 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.8] - 2027-01-01 14:56 UTC - Frames by rarity
+
+### Changed
+
+- **The frame of a card shows how rare it is:** grey is common, blue uncommon and gold rare. It is wider and easier to see. ([#9](https://github.com/enr-beck/ebb-and-toll/pull/9))
+- The circle with the cost has the colour of the hero the card belongs to. If a card costs less than usual, the circle has a light edge. ([#9](https://github.com/enr-beck/ebb-and-toll/pull/9))
+
 ## [0.1.7] - 2027-01-01 14:55 UTC - Pictures on every card
 
 ### Added
