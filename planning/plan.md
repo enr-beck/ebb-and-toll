@@ -11,7 +11,7 @@ A single-player roguelite deck-building game for the browser on a PC, with a cam
 - **Heroes:** each has its own cards and its own resource, and there are neutral cards for all of them. The second and the third hero have to be unlocked.
 - **Lanterns:** a defeat costs a lantern and leads back to the start of the chapter. Only the last one ends the campaign, because losing several hours to one bad fight would be frustrating.
 - **Name:** *Ebb & Toll: The Bells of Rungholt*, in German *Ebb & Toll: Die Glocken von Rungholt*. “Ebb & Toll” stays the same everywhere.
-- **PC first:** the game is made for mouse and keyboard. On a phone everything is usable, but small.
+- **PC and phone:** the game is made for mouse and keyboard first, and since 2027-01-01 also for a finger. On phones, upright and on their side, it has its own layout, a tap shows a card before it is played, and holding something shows its tooltip.
 - **No files for pictures and sounds:** SVG and the Web Audio API keep the game small and complete without a network.
 - **Animations are separate from the rules:** the rules collect effects, and the page shows them afterwards. That way the tests and the bot can play whole campaigns in moments.
 

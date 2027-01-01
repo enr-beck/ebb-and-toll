@@ -2,6 +2,22 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.22] - 2027-01-01 19:54 UTC - Made for phones
+
+### Added
+
+- With a finger, the first tap shows the whole card and the second plays it. Dragging still works ([#28](https://github.com/enr-beck/ebb-and-toll/pull/28))
+- Press and hold a card, brew or enemy to read what it does ([#28](https://github.com/enr-beck/ebb-and-toll/pull/28))
+
+### Changed
+
+- On phones, the fight has more room, and rewards, decks and the merchant show three cards side by side ([#28](https://github.com/enr-beck/ebb-and-toll/pull/28))
+- On phones, pages are shorter, and the button to close long ones stays in reach ([#28](https://github.com/enr-beck/ebb-and-toll/pull/28))
+
+### Fixed
+
+- With a phone on its side, the button to end the turn and your energy were out of sight ([#28](https://github.com/enr-beck/ebb-and-toll/pull/28))
+
 ## [0.1.21] - 2027-01-01 19:46 UTC - More room in large windows
 
 ### Changed

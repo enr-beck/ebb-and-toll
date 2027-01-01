@@ -43,6 +43,7 @@ Out of scope: phones. They only have to stay usable.
 - 2027-01-01: Five views that were mostly text got pictures: signs for what decisions bring, buildings, companions, loot, relics and brews. All checks pass.
 - 2027-01-01: Every status has an icon, shown in fights, on cards, in tooltips and in the rulebook, where every entry now has an icon or a picture. All checks pass.
 - 2027-01-01: Large windows show rewards, decks, the merchant, pages of paper and the hand larger (`zoom` in `src/style.css`, by width and height of the window). Checked at 1366 x 768, 1916 x 953 and 1920 x 1080. All checks pass.
+- 2027-01-01: Optimized for phones, upright and on their side: one row at the top, three cards next to each other, a fight that fits on a phone on its side. With a finger, the first tap shows a card and the second plays it, and holding something shows its tooltip. Checked at 360 x 560, 390 x 664 and 800 x 360. All checks pass.
 
 ## Open items
 

@@ -2,6 +2,22 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.22] - 2027-01-01 19:54 UTC - Fürs Handy gemacht
+
+### Neu
+
+- Mit dem Finger zeigt das erste Antippen die ganze Karte, das zweite spielt sie. Ziehen geht weiterhin
+- Halte eine Karte, einen Trank oder einen Gegner gedrückt, um zu lesen, was sie tun
+
+### Geändert
+
+- Auf dem Handy hat der Kampf mehr Platz, und Belohnungen, Decks und der Händler zeigen drei Karten nebeneinander
+- Auf dem Handy sind die Seiten kürzer, und bei langen bleibt der Knopf zum Schließen in Reichweite
+
+### Behoben
+
+- Im Querformat waren auf dem Handy der Knopf zum Beenden der Runde und deine Energie nicht zu sehen
+
 ## [0.1.21] - 2027-01-01 19:46 UTC - Mehr Platz in großen Fenstern
 
 ### Geändert
