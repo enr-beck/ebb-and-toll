@@ -22,6 +22,8 @@ const wait = (ms: number) =>
   new Promise((done) => setTimeout(done, ms * (chronicle.fast ? 0.5 : 1)));
 const isShown = () => !$('game').hidden;
 
+const isMarked = ({ key }: rules.Enemy) => key === ui.marked;
+
 /* ---------- Drawing ---------- */
 
 let shownScene = 0;
@@ -42,6 +44,8 @@ export function drawScene() {
   document.body.classList.toggle('dim', isShown() && !inFight);
 }
 function draw(keepScroll = false) {
+  const marked = ui.page === 'campaign' && rules.inFight() && rules.living().some(isMarked);
+  if (!marked) ui.marked = null;
   $('tip').hidden = true;
   drawScene();
   if (isShown()) {
@@ -269,13 +273,16 @@ async function endTurn() {
 const canAct = () =>
   ui.page === 'campaign' && rules.inFight() && !ui.busy && !fight.result && !run.tasks.length;
 
+function checkPlayable(card: rules.CardCopy) {
+  if (rules.isPlayable(card)) return true;
+  toast(CARDS[card.id].cost < 0 ? texts.toasts.unplayable : texts.toasts.noEnergy);
+  return false;
+}
 function playCard(index: number): Result {
   const card = fight.hand[index];
-  if (!canAct() || !card) return 'drawn';
-  if (!rules.isPlayable(card)) {
-    toast(CARDS[card.id].cost < 0 ? texts.toasts.unplayable : texts.toasts.noEnergy);
-    return 'drawn';
-  }
+  if (!canAct() || !card || !checkPlayable(card)) return 'drawn';
+  const { marked } = ui;
+  if (CARDS[card.id].aimed && marked !== null) return move(() => rules.play(index, marked));
   if (CARDS[card.id].aimed && rules.living().length > 1) {
     ui.selected = ui.selected === index ? null : index;
     return;
@@ -288,6 +295,95 @@ function move(action: () => unknown): Result {
   action();
   void afterMove();
   return 'drawn';
+}
+
+/* ---------- Dragging a card from the hand ---------- */
+
+/* So far the pointer may move while it is still a click */
+const CLICK_REACH = 8;
+interface Drag {
+  pointer: number;
+  index: number;
+  card: HTMLElement;
+  from: [x: number, y: number];
+  /* Middle of the card in the hand, once it follows the pointer */
+  home: [x: number, y: number] | null;
+}
+let drag: Drag | null = null;
+/* The browser also reports a click when the card is let go. */
+let ignoreClick = false;
+
+const isOver = (element: Element, { clientX: x, clientY: y }: PointerEvent) => {
+  const { left, right, top, bottom } = element.getBoundingClientRect();
+  return x >= left && x <= right && y >= top && y <= bottom;
+};
+const enemyFigures = () => [...$('stage').querySelectorAll<HTMLElement>('.enemies .figure')];
+/* An enemy for an aimed card, for all others anywhere above the hand */
+function dropTarget(index: number, e: PointerEvent) {
+  const card = fight.hand[index];
+  if (!card) return null;
+  if (CARDS[card.id].aimed) return enemyFigures().find((figure) => isOver(figure, e)) ?? null;
+  const field = $('stage').querySelector<HTMLElement>('.field');
+  return field && isOver(field, e) ? field : null;
+}
+
+function pressCard(e: PointerEvent) {
+  ignoreClick = false;
+  if (drag || !e.isPrimary || e.button !== 0 || !(e.target instanceof Element)) return;
+  const card = e.target.closest<HTMLElement>('.hand .card');
+  if (!card || !canAct()) return;
+  const from: Drag['from'] = [e.clientX, e.clientY];
+  drag = { pointer: e.pointerId, index: Number(card.dataset.value), card, from, home: null };
+}
+/* Only changes classes: drawing again would remove the card that the pointer holds. */
+function liftCard({ index, card }: Drag): Drag['home'] {
+  ignoreClick = true;
+  const copy = fight.hand[index];
+  if (!canAct() || !copy || !checkPlayable(copy)) return null;
+  ui.selected = null;
+  $('tip').hidden = true;
+  $('stage').querySelector('.hand .selected')?.classList.remove('selected');
+  for (const figure of enemyFigures()) figure.classList.toggle('targetable', CARDS[copy.id].aimed);
+  /* Without "drawn", or the card would fly in again when it is let go */
+  card.classList.remove('drawn');
+  card.classList.add('dragged');
+  const { left, top, width, height } = card.getBoundingClientRect();
+  return [left + width / 2, top + height / 2];
+}
+function dragCard(e: PointerEvent) {
+  if (drag?.pointer !== e.pointerId) return;
+  /* Let go where the page did not notice */
+  if (!e.buttons) {
+    dropCard();
+    return;
+  }
+  const { clientX: x, clientY: y } = e;
+  if (!drag.home) {
+    if (Math.hypot(x - drag.from[0], y - drag.from[1]) < CLICK_REACH) return;
+    drag.home = liftCard(drag);
+    if (!drag.home) {
+      drag = null;
+      return;
+    }
+  }
+  const { card, home, index } = drag;
+  card.style.setProperty('--x', `${x - home[0]}px`);
+  card.style.setProperty('--y', `${y - home[1]}px`);
+  const target = dropTarget(index, e);
+  card.classList.toggle('ready', !!target);
+  for (const figure of enemyFigures()) figure.classList.toggle('over', figure === target);
+}
+/* Without an event, the card goes back to the hand. */
+function dropCard(e?: PointerEvent) {
+  if (!drag || (e && drag.pointer !== e.pointerId)) return;
+  const { card, home, index } = drag;
+  drag = null;
+  if (!home) return;
+  const target = e && dropTarget(index, e);
+  card.classList.remove('dragged', 'ready');
+  for (const figure of enemyFigures()) figure.classList.remove('targetable', 'over');
+  /* The field has no key, and cards that are not aimed need none. */
+  if (target) move(() => rules.play(index, Number(target.dataset.key)));
 }
 
 /* ---------- Input: what data-do="…" in src/screens.ts does ---------- */
@@ -471,7 +567,11 @@ const ACTIONS: Record<string, (value: string) => Result> = {
   play: (value) => playCard(Number(value)),
   target: (value) => {
     const { selected } = ui;
-    return selected === null ? 'drawn' : move(() => rules.play(selected, Number(value)));
+    const key = Number(value);
+    if (selected !== null) return move(() => rules.play(selected, key));
+    if (!canAct()) return 'drawn';
+    ui.marked = ui.marked === key ? null : key;
+    return 'keepScroll';
   },
   drink: (value) => move(() => rules.drink(Number(value))),
   call: (value) => move(() => rules.call(value as CompanionId)),
@@ -513,8 +613,10 @@ export function openDialog(name: Exclude<Dialog, null>) {
   act('open', name);
 }
 
+/* A card that waits for its target, or an enemy that waits for cards */
+const isChoosing = () => !ui.dialog && (ui.selected !== null || ui.marked !== null);
 function cancel() {
-  if (ui.selected !== null) ui.selected = null;
+  if (isChoosing()) ui.selected = ui.marked = null;
   else if (ui.dialog) ui.dialog = null;
   else if (isShown() && ui.page === 'campaign' && !ui.busy) ui.dialog = 'settings';
   else return;
@@ -531,6 +633,7 @@ function pressDigit(index: number) {
 
 /* Next to what it explains, where there is room */
 function showTip({ target }: Event) {
+  if (drag?.home) return;
   const element = target instanceof Element ? target.closest<HTMLElement>('[data-tip]') : null;
   const box = $('tip');
   box.hidden = !element?.dataset.tip;
@@ -550,18 +653,38 @@ export function prepareGame(goHome: () => void) {
   onHome = goHome;
   loadAll();
   $('water').innerHTML = water();
-  document.addEventListener('click', ({ target }) => {
+  document.addEventListener('pointerdown', pressCard);
+  document.addEventListener('pointermove', dragCard);
+  document.addEventListener('pointerup', dropCard);
+  document.addEventListener('pointercancel', () => {
+    dropCard();
+  });
+  document.addEventListener('click', ({ target, detail }) => {
+    /* Clicks from the keyboard have no detail. */
+    if (ignoreClick && detail) {
+      ignoreClick = false;
+      return;
+    }
     const element = target instanceof Element ? target.closest<HTMLElement>('[data-do]') : null;
     if (element?.dataset.do) act(element.dataset.do, element.dataset.value);
-    else if (ui.selected !== null) cancel();
+    else if (isChoosing() && canAct()) cancel();
   });
   document.addEventListener('contextmenu', (e) => {
-    if (ui.selected === null) return;
+    if (drag?.home) {
+      e.preventDefault();
+      dropCard();
+      return;
+    }
+    if (!isChoosing() || !canAct()) return;
     e.preventDefault();
     cancel();
   });
   document.addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLTextAreaElement || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (drag?.home) {
+      if (e.key === 'Escape') dropCard();
+      return;
+    }
     if (e.key === 'Escape') cancel();
     if (!isShown() || ui.dialog || !canAct()) return;
     if (e.key.toLowerCase() === 'e') act('endTurn');

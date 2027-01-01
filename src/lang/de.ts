@@ -142,7 +142,7 @@ const de = {
   },
   hints: [
     'Über jedem Gegner steht, was er als Nächstes tut. Eine Klinge mit Zahl ist Schaden. Dein Block fängt ihn ab, verfällt aber zu Beginn deiner nächsten Runde.',
-    'Karten kosten Energie. Klicke eine Karte an und danach, wenn nötig, einen Gegner. Oder drücke die Zifferntasten, und E beendet die Runde.',
+    'Karten kosten Energie. Ziehe eine Karte auf einen Gegner oder ins Feld. Du kannst auch beide nacheinander anklicken, egal in welcher Reihenfolge. Oder drücke die Zifferntasten, und E beendet die Runde.',
     'Oben siehst du die Gezeit. Manche Karten wirken nur bei Ebbe oder Flut, und manche Gegner werden dann stärker. Die Punkte zeigen, wie viele Runden sie noch bleibt.',
   ],
   understood: 'Verstanden',
