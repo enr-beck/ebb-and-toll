@@ -1,0 +1,11 @@
+{
+  "name": "ebb-and-toll",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A tide-driven roguelite deckbuilder set on the drowned North Sea coast. Playable in the browser, in German.",
+  "scripts": {
+    "start": "node test/server.js",
+    "test": "node test/karten.js && node test/sim.js 5",
+    "sim": "node test/sim.js"
+  }
+}
