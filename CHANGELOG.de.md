@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Ebb & Toll: The Bells of Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.5] - 2027-01-01 14:45 UTC - Spiegelbilder im Wasser
+
+### Behoben
+
+- Bei Flut liegen die Spiegelbilder der Figuren wieder im Wasser, statt am Himmel zu schweben.
+
 ## [0.1.4] - 2027-01-01 14:36 UTC - Die Seekarte
 
 ### Geändert
