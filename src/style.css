@@ -998,11 +998,11 @@ body:not(.flood) .body {
   margin-top: 2px;
 }
 .status span {
-  font-size: 13px;
-  line-height: 20px;
+  font-size: 14px;
+  line-height: 24px;
   font-weight: 700;
-  border-radius: 4px;
-  padding: 0 5px;
+  border-radius: 12px;
+  padding: 0 9px 0 5px;
   background: var(--deep);
   color: #d9ece8;
 }
@@ -1967,13 +1967,71 @@ button.item:hover {
   display: flex;
   gap: 10px;
 }
-.signed > .icon {
-  flex: none;
-  margin-top: 1px;
-  font-size: 20px;
-}
 .between.top {
   align-items: flex-start;
+}
+.signed > :first-child {
+  flex: none;
+}
+.signed > .token {
+  font-size: 22px;
+}
+.signed > .medal,
+.signed .thing {
+  width: 44px;
+  height: 44px;
+}
+/* An icon in a coloured circle, as large as the text around it asks for */
+.token {
+  --tone: #3f6269;
+  display: inline-grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: 50%;
+  background: var(--tone);
+  color: #fff;
+  vertical-align: middle;
+}
+.token .icon {
+  width: 1.15em;
+  height: 1.15em;
+  font-size: inherit;
+}
+.token.harm {
+  --tone: #b0391f;
+}
+.token.help {
+  --tone: #2c7d57;
+}
+.token.lasting {
+  --tone: #97680c;
+}
+/* On the picture of a card */
+.gives {
+  position: absolute;
+  top: 40px;
+  right: 7px;
+  z-index: 1;
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+}
+.gives .token,
+.status .token,
+.intent .token {
+  box-shadow: 0 0 0 1.5px var(--paper);
+}
+.status .token {
+  margin: 0 5px 0 -3px;
+  font-size: 11px;
+}
+.intent .token {
+  font-size: 14px;
+}
+#tip .token {
+  margin-right: 6px;
+  font-size: 12px;
 }
 /* A small card that shows only the frame, or only the colour of the cost */
 .swatch.card {
@@ -2424,6 +2482,15 @@ body:has(#game:not([hidden])) #update {
     width: 44px !important;
     height: 44px !important;
     font-size: 22px !important;
+  }
+  .status span {
+    font-size: 12px;
+    line-height: 18px;
+    padding: 0 5px 0 3px;
+  }
+  .status .token {
+    margin-right: 3px;
+    font-size: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
