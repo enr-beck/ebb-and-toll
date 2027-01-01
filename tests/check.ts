@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { ADDRESS, SERVER } from '../src/address.ts';
 import { scene, START_SCENE } from '../src/art.ts';
 import {
+  type Card,
   CARDS,
   type CardId,
   type Choice,
@@ -41,11 +42,17 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
     flood?: boolean;
     hand?: CardId[];
     discard?: CardId[];
+    /* Already on the enemy */
+    salt?: number;
+    loot?: number;
     run?: Partial<rules.Run>;
   }
   const ids = (cards: rules.CardCopy[]) => cards.map((card) => card.id);
   let enemy!: rules.Enemy;
-  function playFirst(id: CardId, { flood = false, hand = [], discard = [], run }: Situation = {}) {
+  function playFirst(
+    id: CardId,
+    { flood = false, hand = [], discard = [], salt = 0, loot = 0, run }: Situation = {},
+  ) {
     rules.newRun('warden', 0, 'denseFog', 10, 5);
     rules.run.relics = [];
     Object.assign(rules.run, run);
@@ -56,10 +63,29 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
     fight.discard = discard.map((card) => rules.newCard(card));
     enemy = fight.enemies[0]!;
     Object.assign(enemy, { life: 200, maxLife: 200, block: 0 });
+    fight.loot = loot;
+    if (salt) enemy.status.salt = salt;
     rules.play(0, enemy.key);
     return fight;
   }
   const dealt = () => 200 - enemy.life;
+
+  /* The icons on a card show the statuses that it gives */
+  for (const [id, { gives = [], type }] of Object.entries(CARDS) as [CardId, Card][]) {
+    if (type === 'burden') continue;
+    const given = new Set<string>();
+    for (const flood of [false, true]) {
+      const { status } = playFirst(id, {
+        flood,
+        hand: ['strike', 'strike', 'guard'],
+        salt: 1,
+        loot: 9,
+      });
+      for (const [key, value] of Object.entries({ ...status, ...enemy.status }))
+        if (value > (key === 'salt' ? 1 : 0)) given.add(key);
+    }
+    assert.deepEqual([...given].sort(), [...gives].sort(), `Statuses of ${id}`);
+  }
 
   let fight = playFirst('driftNet', { discard: ['strike'] });
   assert.deepEqual(

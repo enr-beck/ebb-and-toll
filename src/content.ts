@@ -439,6 +439,8 @@ interface CardBase {
   upgradedCost?: number;
   /* Is gone for the rest of the fight after it was played */
   fades?: boolean;
+  /* Statuses that it gives, shown as icons on the card */
+  gives?: readonly StatusId[];
 }
 export interface Card extends CardBase {
   /* Needs an enemy as its target */
@@ -507,6 +509,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'attack',
     rarity: 0,
     cost: 2,
+    gives: ['breach'],
     values: [9, 2],
     upgraded: [12, 3],
     play: (v, enemy) => {
@@ -543,6 +546,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'attack',
     rarity: 1,
     cost: 1,
+    gives: ['stakes'],
     values: [7, 2],
     upgraded: [9, 3],
     play: (v, enemy) => {
@@ -567,6 +571,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'attack',
     rarity: 1,
     cost: 1,
+    gives: ['numb'],
     values: [8, 1],
     upgraded: [10, 2],
     play: (v, enemy) => {
@@ -579,6 +584,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'attack',
     rarity: 1,
     cost: 2,
+    gives: ['breach'],
     values: [15, 2],
     upgraded: [20, 3],
     play: (v, enemy) => {
@@ -634,6 +640,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'power',
     rarity: 2,
     cost: 1,
+    gives: ['stakes'],
     values: [4],
     upgraded: [6],
     play: (v) => gain('stakes', v[0]),
@@ -643,6 +650,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'power',
     rarity: 2,
     cost: 1,
+    gives: ['turf'],
     values: [3],
     upgraded: [5],
     play: (v) => gain('turf', v[0]),
@@ -664,6 +672,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'skill',
     rarity: 2,
     cost: 1,
+    gives: ['numb'],
     values: [2, 5],
     upgraded: [3, 7],
     play: (v) => {
@@ -687,6 +696,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'skill',
     rarity: 2,
     cost: 1,
+    gives: ['breach', 'numb'],
     values: [2, 2],
     upgraded: [3, 3],
     play: (v, enemy) => {
@@ -699,6 +709,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'skill',
     rarity: 2,
     cost: 1,
+    gives: ['reserve'],
     values: [7],
     upgraded: [10],
     play: (v) => {
@@ -734,6 +745,7 @@ export const CARDS: Record<CardId, Card> = {
     rarity: 3,
     cost: 3,
     upgradedCost: 2,
+    gives: ['goldenRing'],
     values: [],
     upgraded: [],
     play: () => gain('goldenRing', 1),
@@ -777,6 +789,7 @@ export const CARDS: Record<CardId, Card> = {
     rarity: 3,
     level: 2,
     cost: 2,
+    gives: ['solidGround'],
     values: [4],
     upgraded: [6],
     play: (v) => gain('solidGround', v[0]),
@@ -787,6 +800,7 @@ export const CARDS: Record<CardId, Card> = {
     rarity: 3,
     level: 5,
     cost: 2,
+    gives: ['stakes'],
     values: [5, 4],
     upgraded: [6, 5],
     play: (v, enemy) => {
@@ -828,6 +842,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'skill',
     rarity: 0,
     cost: 1,
+    gives: ['salt'],
     values: [6],
     upgraded: [8],
     play: (v, enemy) => affect(enemy, 'salt', v[0]),
@@ -870,6 +885,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'skill',
     rarity: 1,
     cost: 1,
+    gives: ['salt'],
     values: [4],
     upgraded: [6],
     play: (v) => affectAll('salt', v[0]),
@@ -891,6 +907,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'skill',
     rarity: 1,
     cost: 1,
+    gives: ['numb'],
     values: [2, 6],
     upgraded: [3, 9],
     play: (v, enemy) => {
@@ -938,6 +955,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'power',
     rarity: 2,
     cost: 1,
+    gives: ['flotsam'],
     values: [2],
     upgraded: [3],
     play: (v) => gain('flotsam', v[0]),
@@ -973,6 +991,7 @@ export const CARDS: Record<CardId, Card> = {
     rarity: 2,
     cost: 1,
     fades: true,
+    gives: ['salt'],
     values: [2],
     upgraded: [3],
     play: (v, enemy) => affect(enemy, 'salt', (enemy.status.salt ?? 0) * (v[0] - 1)),
@@ -982,6 +1001,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'power',
     rarity: 2,
     cost: 1,
+    gives: ['surf'],
     values: [2],
     upgraded: [3],
     play: (v) => gain('surf', v[0]),
@@ -991,6 +1011,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'skill',
     rarity: 2,
     cost: 1,
+    gives: ['numb'],
     values: [8, 1],
     upgraded: [11, 2],
     play: (v) => {
@@ -1016,6 +1037,7 @@ export const CARDS: Record<CardId, Card> = {
     rarity: 2,
     cost: 1,
     upgradedCost: 0,
+    gives: ['nimble'],
     values: [],
     upgraded: [],
     play: () => gain('nimble', 1),
@@ -1034,6 +1056,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'skill',
     rarity: 2,
     cost: 0,
+    gives: ['breach', 'numb'],
     values: [2],
     upgraded: [3],
     play: (v, enemy) => {
@@ -1048,6 +1071,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'power',
     rarity: 3,
     cost: 2,
+    gives: ['wreckRight'],
     values: [3],
     upgraded: [2],
     play: (v) => {
@@ -1095,6 +1119,7 @@ export const CARDS: Record<CardId, Card> = {
     level: 2,
     cost: 3,
     upgradedCost: 2,
+    gives: ['blackSails'],
     values: [],
     upgraded: [],
     play: () => gain('blackSails', 1),
@@ -1119,6 +1144,7 @@ export const CARDS: Record<CardId, Card> = {
     rarity: 2,
     level: 8,
     cost: 1,
+    gives: ['salt'],
     values: [5, 4],
     upgraded: [7, 5],
     play: (v, enemy) => {
@@ -1191,6 +1217,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'attack',
     rarity: 1,
     cost: 1,
+    gives: ['numb'],
     values: [5, 1],
     upgraded: [7, 2],
     play: (v) => {
@@ -1259,6 +1286,7 @@ export const CARDS: Record<CardId, Card> = {
     rarity: 2,
     cost: 1,
     upgradedCost: 0,
+    gives: ['reverb'],
     values: [],
     upgraded: [],
     play: () => gain('reverb', 1),
@@ -1280,6 +1308,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'power',
     rarity: 2,
     cost: 1,
+    gives: ['resonance'],
     values: [5],
     upgraded: [8],
     play: (v) => gain('resonance', v[0]),
@@ -1289,6 +1318,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'power',
     rarity: 2,
     cost: 1,
+    gives: ['hourBell'],
     values: [2],
     upgraded: [3],
     play: (v) => gain('hourBell', v[0]),
@@ -1310,6 +1340,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'power',
     rarity: 2,
     cost: 1,
+    gives: ['bronzeSkin'],
     values: [6],
     upgraded: [9],
     play: (v) => gain('bronzeSkin', v[0]),
@@ -1320,6 +1351,7 @@ export const CARDS: Record<CardId, Card> = {
     rarity: 2,
     cost: 1,
     fades: true,
+    gives: ['ward'],
     values: [1, 8],
     upgraded: [2, 11],
     play: (v) => {
@@ -1402,6 +1434,7 @@ export const CARDS: Record<CardId, Card> = {
     level: 2,
     cost: 3,
     upgradedCost: 2,
+    gives: ['eternalTone'],
     values: [],
     upgraded: [],
     play: () => gain('eternalTone', 1),
@@ -1424,6 +1457,7 @@ export const CARDS: Record<CardId, Card> = {
     rarity: 3,
     level: 8,
     cost: 1,
+    gives: ['memento'],
     values: [2],
     upgraded: [3],
     play: (v) => gain('memento', v[0]),
@@ -1479,6 +1513,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'skill',
     rarity: 1,
     cost: 2,
+    gives: ['foresight'],
     values: [12],
     upgraded: [16],
     play: (v) => {
@@ -1522,6 +1557,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'power',
     rarity: 2,
     cost: 1,
+    gives: ['compass'],
     values: [1],
     upgraded: [2],
     play: (v) => gain('compass', v[0]),
@@ -1531,6 +1567,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'power',
     rarity: 2,
     cost: 1,
+    gives: ['flatsWalker'],
     values: [3],
     upgraded: [4],
     play: (v) => gain('flatsWalker', v[0]),
@@ -1540,6 +1577,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'power',
     rarity: 2,
     cost: 1,
+    gives: ['seaLegs'],
     values: [3],
     upgraded: [4],
     play: (v) => gain('seaLegs', v[0]),
@@ -1564,6 +1602,7 @@ export const CARDS: Record<CardId, Card> = {
     rarity: 3,
     level: 6,
     cost: 2,
+    gives: ['strength'],
     values: [2],
     upgraded: [3],
     play: (v) => gain('strength', v[0]),
@@ -1575,6 +1614,7 @@ export const CARDS: Record<CardId, Card> = {
     level: 9,
     cost: 1,
     fades: true,
+    gives: ['strength', 'footing'],
     values: [10, 1],
     upgraded: [14, 2],
     play: (v) => {
@@ -1669,6 +1709,7 @@ export const CARDS: Record<CardId, Card> = {
     type: 'power',
     rarity: 2,
     cost: 1,
+    gives: ['beachFire'],
     values: [3],
     upgraded: [5],
     play: (v) => gain('beachFire', v[0]),
@@ -1717,6 +1758,7 @@ export const CARDS: Record<CardId, Card> = {
     level: 10,
     cost: 2,
     upgradedCost: 1,
+    gives: ['lunarPull'],
     values: [1],
     upgraded: [1],
     play: (v) => gain('lunarPull', v[0]),
