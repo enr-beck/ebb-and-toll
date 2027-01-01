@@ -1,0 +1,584 @@
+/* Pictures of the places, as SVG of 320 x 80. Everyone who meets you there looks to the left, you stand on
+   the left yourself. */
+import { heroDrawing, l, o, p, spriteDrawing } from './art.ts';
+import { type BuildingId, BUILDINGS, type EventId, type HeroId } from './content.ts';
+import {
+  bag,
+  DAY,
+  disc,
+  dyke,
+  EARTH_DARK,
+  EVENING,
+  figure,
+  flame,
+  FOAM,
+  GLOW,
+  GRASS,
+  GRASS_DARK,
+  house,
+  LANTERN,
+  leaf,
+  mud,
+  NIGHT,
+  put,
+  rain,
+  sailor,
+  sea,
+  SEA,
+  SEA_DARK,
+  SHIP,
+  sky,
+  SPADE,
+  splash,
+  STEEL_DARK,
+  STORM,
+  storm,
+  tufts,
+  WOOD,
+  WOOD_DARK,
+} from './things.ts';
+
+/* ---------- Things only found here ---------- */
+
+const wide = (...drawings: string[]) => `<g transform="scale(2 1)">${drawings.join('')}</g>`;
+const mirrored = (x: number, drawing: string) =>
+  `<g transform="translate(${2 * x} 0) scale(-1 1)">${drawing}</g>`;
+/* Looks to the left */
+const facing = (x: number, y: number, size: number, drawing: string) =>
+  mirrored(x, figure(x, y, size, drawing));
+const woman = (light: string, dark: string, hair: string) =>
+  p('M52 190Q58 120 80 78H122Q146 120 152 190Z', light) +
+  p('M152 190H108Q126 130 112 78H122Q146 120 152 190Z', dark) +
+  p('M74 96Q62 20 102 16Q142 20 130 96Q102 110 74 96Z', hair) +
+  l('M76 96Q58 116 72 138', light, 14) +
+  l('M128 96Q148 112 140 136', dark, 14) +
+  o(104, 54, 20, 23, '#e3b590') +
+  p('M80 50Q84 28 106 28Q126 30 126 50Q106 36 80 50Z', hair) +
+  o(112, 56, 2.8, 3.4, '#10201f') +
+  o(99, 56, 2.8, 3.4, '#10201f');
+const crate = (x: number, y: number, size = 1) =>
+  put(
+    x,
+    y,
+    0,
+    size,
+    p('M-20 -22H20V0H-20z', WOOD) +
+      p('M8 -22H20V0H8z', WOOD_DARK) +
+      l('M-20 -11H20', '#4f3420', 2) +
+      p('M-22 -22L-16 -36H24L20 -22z', '#8b6039'),
+  );
+const barrel = (x: number, y: number, size = 1) =>
+  put(
+    x,
+    y,
+    0,
+    size,
+    p('M-12 0Q-17 -14 -12 -28H12Q17 -14 12 0z', WOOD) +
+      p('M4 0Q9 -14 4 -28H12Q17 -14 12 0z', WOOD_DARK) +
+      l('M-14 -8H14M-14 -20H14', '#3c4a4a', 2.4),
+  );
+const table = (x: number, y: number) =>
+  p(`M${x - 40} ${y - 20}H${x + 40}V${y - 15}H${x - 40}z`, WOOD) +
+  l(`M${x - 34} ${y - 15}V${y}M${x + 34} ${y - 15}V${y}`, WOOD_DARK, 4);
+const awning = (x: number, y: number, tone: string) =>
+  l(`M${x - 40} ${y - 52}V${y}M${x + 40} ${y - 52}V${y}`, WOOD_DARK, 4) +
+  [0, 1, 2, 3, 4, 5]
+    .map((i) => {
+      const left = x - 48 + i * 16;
+      return p(
+        `M${left + 3} ${y - 64}H${left + 13}L${left + 16} ${y - 48}Q${left + 8} ${y - 41} ${left} ${y - 48}z`,
+        i % 2 ? '#efe6cc' : tone,
+      );
+    })
+    .join('');
+const coin = (x: number, y: number) =>
+  o(x, y, 3.6, 3.6, '#a3731f') + o(x - 0.5, y - 0.5, 2.6, 2.6, '#e8b84a');
+const bottle = (x: number, y: number, tone: string) =>
+  p(
+    `M${x - 4} ${y}V${y - 10}L${x - 1.5} ${y - 14}V${y - 19}H${x + 1.5}V${y - 14}L${x + 4} ${y - 10}V${y}z`,
+    tone,
+  );
+const reeds = (x: number, y: number) =>
+  l(`M${x} ${y}q-2 -14 -6 -22M${x + 4} ${y}V${y - 26}M${x + 8} ${y}q2 -12 7 -20`, GRASS_DARK, 2.4);
+const book = (x: number, y: number, size = 1) =>
+  put(
+    x,
+    y,
+    0,
+    size,
+    p('M-26 2L-24 -14Q-10 -20 0 -12Q10 -20 24 -14L26 2Q10 -4 0 4Q-10 -4 -26 2z', '#7a3526') +
+      p('M-22 -2L-21 -16Q-9 -21 0 -13Q9 -21 21 -16L22 -2Q9 -7 0 1Q-9 -7 -22 -2z', '#f1e8cf') +
+      l('M0 -13V1M-16 -12Q-9 -14 -5 -11M-16 -7Q-9 -9 -5 -6M5 -11Q10 -14 16 -12', '#7b6443', 1.3),
+  );
+const bell = (x: number, y: number, size: number) =>
+  put(
+    x,
+    y,
+    0,
+    size,
+    p('M0 -40Q20 -38 21 -14Q22 -2 30 4H-30Q-22 -2 -21 -14Q-20 -38 0 -40z', '#d0a34d') +
+      p('M0 -40Q20 -38 21 -14Q22 -2 30 4H4Q12 -14 0 -40z', '#93702c') +
+      o(0, 8, 5, 5, '#5b4318'),
+  );
+const hull = (x: number, y: number, size: number) =>
+  put(
+    x,
+    y,
+    0,
+    size,
+    p('M-60 -30Q-50 6 -10 8H30Q58 4 70 -38Q40 -22 0 -22 -40 -22 -60 -30z', '#6b4a33') +
+      p('M70 -38Q58 4 30 8H10Q40 -4 44 -26Q58 -30 70 -38z', '#452e1f') +
+      l('M-46 -16Q0 -6 52 -18M-34 -2Q0 4 40 -4', '#452e1f', 2),
+  );
+const town = (y: number, tone: string) =>
+  p(
+    `M176 ${y}V${y - 22}l12 -12 12 12v-8l10 -12 10 12v10h8V${y - 42}l10 -22 10 22v22l12 -12 12 12v-6l10 -10 10 10v20l10 -8 12 8V${y}z`,
+    tone,
+  ) + [188, 210, 262, 284].map((x) => p(`M${x - 2} ${y - 14}h4v6h-4z`, GLOW)).join('');
+const TUNIC = ['#7d8a5a', '#525d3c'] as const;
+const NAVY = ['#4d6f7a', '#2c4650'] as const;
+const RUST = ['#a8543a', '#62301f'] as const;
+const DROWNED = ['#5b7f86', '#2e474c'] as const;
+
+/* ---------- Pictures ---------- */
+
+/* The hero as a drawing */
+type Picture = (hero: string) => string;
+const you = (hero: string, x = 56, y = 68) => figure(x, y, 0.29, hero);
+
+const EVENTS: Record<EventId, Picture> = {
+  tideway: (hero) =>
+    wide(sky(EVENING), mud(50)) +
+    disc(240, 18, 9) +
+    p('M132 46H170L214 80H104z', EARTH_DARK) +
+    p('M138 48H166L200 80H114z', SEA) +
+    l('M136 56q8 -4 16 0t18 0M128 67q10 -4 20 0t22 0 14 0', FOAM, 2) +
+    you(hero) +
+    crate(250, 62, 0.95) +
+    coin(228, 63) +
+    coin(276, 64),
+  porridge: (hero) =>
+    wide(sky(NIGHT), mud(54)) +
+    o(160, 50, 60, 34, GLOW, 'opacity=".14"') +
+    you(hero) +
+    put(160, 64, 0, 0.6, l('M-22 2L20 -6M-20 -6L22 2', WOOD_DARK, 6) + flame(1)) +
+    p('M196 56H220Q218 67 208 67T196 56z', '#8d7350') +
+    o(208, 56, 12, 3, '#efe6cc') +
+    facing(
+      246,
+      68,
+      0.19,
+      sailor('#6b7a4a', '#454f30') +
+        p('M72 44Q84 -14 126 -6Q118 8 130 46Q100 30 72 44z', '#d8402c'),
+    ),
+  footprints: (hero) =>
+    wide(sky(EVENING), mud(46)) +
+    disc(160, 24, 12) +
+    [92, 110, 128, 146, 164, 182, 200, 218]
+      .map((x, i) => o(x, 64 + (i % 2) * 5, 5, 2.2, EARTH_DARK))
+      .join('') +
+    you(hero) +
+    figure(246, 66, 0.28, woman('#5f8f8c', '#3b6668', '#3c2a22')),
+  altar: (hero) =>
+    wide(sky(STORM), mud(54)) +
+    o(222, 40, 56, 32, GLOW, 'opacity=".16"') +
+    you(hero) +
+    p('M184 50H262V57H184z', '#b9a183') +
+    l('M192 57L188 70M254 57L258 70M206 50L198 20M240 50L250 18M198 26H250', '#8b7459', 5) +
+    bottle(206, 50, '#4f8a72') +
+    bottle(238, 50, '#a8432f') +
+    o(222, 42, 8, 7.5, '#efe6cc') +
+    p('M217 46H227V51H217z', '#efe6cc') +
+    o(219, 42, 2.2, 2.6, '#22312f') +
+    o(225, 42, 2.2, 2.6, '#22312f') +
+    p('M194 50q-3 -6 0 -10 4 5 0 10zM250 50q-3 -6 0 -10 4 5 0 10z', '#ffcf70'),
+  sealedChest: (hero) =>
+    wide(sky(NIGHT), mud(54)) +
+    you(hero) +
+    p('M196 68V42Q196 26 212 26H256Q272 26 272 42V68z', WOOD) +
+    p('M252 68V26H256Q272 26 272 42V68z', WOOD_DARK) +
+    l('M196 44H272M210 27V68M258 27V68', '#3c4a4a', 4) +
+    o(234, 46, 9, 9, '#a92d1a') +
+    p('M230 51V43H232V40L234 37 236 40V43H238V51z', '#f0c9a6') +
+    l('M182 36L174 32M182 48H172M184 24L178 18M286 36L294 32M286 48H296M284 24L290 18', GLOW, 2.6),
+  freshWater: (hero) =>
+    wide(sky(DAY), mud(54)) +
+    disc(120, 18, 9) +
+    you(hero) +
+    l('M200 48V18M260 48V18', WOOD_DARK, 5) +
+    p('M190 20L230 2 270 20z', '#8b6039') +
+    l('M230 18V36', '#d8c8a0', 2) +
+    p('M223 36H237L235 47H225z', WOOD) +
+    p('M192 46H268V68H192z', '#8d9791') +
+    p('M246 46H268V68H246z', '#626f6c') +
+    o(230, 46, 38, 6, '#a9b3ae') +
+    o(230, 46, 31, 4, '#6fc0c0') +
+    coin(216, 46) +
+    coin(240, 47) +
+    reeds(286, 68),
+  forge: (hero) =>
+    wide(p('M0 0H160V80H0z', '#2a1d18')) +
+    l(
+      'M20 80Q30 20 90 -6M90 80Q96 24 140 -6M230 80Q224 24 180 -6M300 80Q290 20 230 -6',
+      '#4f3628',
+      9,
+    ) +
+    p('M0 66H320V80H0z', '#3a281f') +
+    o(224, 46, 70, 40, '#ff9a4a', 'opacity=".2"') +
+    you(hero) +
+    p('M196 68V50H250V68z', '#6a6f6c') +
+    `<g transform="translate(222 52)">${flame(0.7)}</g>` +
+    p('M130 44H172L166 52H158V62H168V68H134V62H144V52Q132 52 130 44z', STEEL_DARK) +
+    facing(276, 70, 0.31, sailor('#5d4a3c', '#382b22') + l('M82 53H124', '#efe6cc', 9)),
+  deadGamblers: (hero) =>
+    wide(sky(NIGHT), mud(54)) +
+    disc(120, 18, 8) +
+    you(hero) +
+    facing(178, 66, 0.26, spriteDrawing('human', DROWNED)) +
+    facing(272, 66, 0.26, spriteDrawing('human', ['#47506f', '#242a40'])) +
+    facing(226, 60, 0.3, spriteDrawing('human', ['#6c7f74', '#3c4a45'])) +
+    barrel(226, 74, 1.1) +
+    o(226, 44, 17, 4, '#c69a68') +
+    put(220, 43, 60, 0.36, leaf(0, 0, 0, '#a8452f')) +
+    put(232, 43, 100, 0.36, leaf(0, 0, 0)) +
+    coin(238, 45),
+  children: (hero) =>
+    wide(sky(DAY), sea(44)) +
+    p('M0 68Q150 46 320 60V80H0z', '#e0c48e') +
+    you(hero) +
+    p('M180 66Q196 46 224 46T270 66z', '#bd9c66') +
+    l('M224 46V34', WOOD_DARK, 1.6) +
+    p('M224 34L234 37 224 41z', '#e2492f') +
+    figure(176, 68, 0.16, sailor('#c98a3f', '#8d5d26')) +
+    facing(282, 68, 0.13, woman('#a8543a', '#62301f', '#c9a25a')),
+  pilot: (hero) =>
+    wide(sky(EVENING), mud(50)) +
+    you(hero) +
+    facing(230, 68, 0.3, sailor(...NAVY)) +
+    p('M252 30L296 24 300 50 256 56z', '#efe6cc') +
+    l('M260 46Q268 34 278 42T294 34', '#c9402a', 2, 'stroke-dasharray="4 3"') +
+    l('M262 36q5 -4 10 0', SEA, 1.8) +
+    l('M150 68V30', WOOD_DARK, 4) +
+    p('M136 32H166L172 37 166 42H136z', WOOD),
+  stillPool: (hero) =>
+    wide(sky(NIGHT), mud(44)) +
+    disc(226, 16, 9) +
+    o(140, 66, 100, 12, '#5d96a0') +
+    o(140, 65, 92, 9, '#9cc7c9') +
+    figure(96, 60, 0.27, hero) +
+    `<g opacity=".5" transform="translate(0 122) scale(1 -1)">${figure(96, 60, 0.27, hero)}</g>` +
+    reeds(250, 68) +
+    reeds(32, 70),
+  peddler: (hero) =>
+    wide(sky(DAY), mud(52)) +
+    you(hero) +
+    facing(232, 68, 0.3, woman('#8a5a7a', '#5b3852', '#b8b2aa')) +
+    p('M198 44H250V54H198z', WOOD) +
+    l('M200 44L221 37M248 44L242 37', '#4a3526', 2) +
+    bottle(206, 44, '#4f8a72') +
+    bottle(216, 44, '#a8432f') +
+    o(229, 42, 5, 3, '#d8c8a0') +
+    o(240, 40, 4, 4, '#e8b84a') +
+    bag(286, 68),
+  siren: (hero) =>
+    wide(sky(NIGHT), sea(50, '#2b6a70', '#1d4a52')) +
+    disc(250, 20, 12) +
+    p('M0 80V56Q60 44 130 66T170 80z', '#a98a62') +
+    you(hero, 50, 62) +
+    p('M196 68Q210 46 236 48Q262 50 272 68z', '#55656a') +
+    facing(228, 56, 0.25, woman('#6fb5a8', '#3f8078', '#c9774a')) +
+    p('M232 52Q262 54 276 44L290 38 286 50 292 60 276 54Q254 66 230 58z', '#4f9a8c') +
+    l('M168 24v14M168 24l9 -3v14M146 38v11M146 38l7 -2v11', '#f3ead2', 2) +
+    o(165.5, 38, 3, 2.4, '#f3ead2') +
+    o(174.5, 35, 3, 2.4, '#f3ead2') +
+    o(143.8, 49, 2.6, 2, '#f3ead2') +
+    o(150.8, 47, 2.6, 2, '#f3ead2'),
+  refugees: (hero) =>
+    wide(sky(STORM), rain(), mud(54)) +
+    you(hero) +
+    `<g transform="rotate(4 230 60)">${p('M176 48H256V58H176z', WOOD)}${p('M196 18H226V48H196z', '#6b4a33')}${p('M216 18H226V48H216z', '#452e1f')}${o(210, 33, 1.6, 1.6, GLOW)}${p('M232 48V38Q232 32 240 32H248L252 26 254 34 250 40V48z', '#efe9da')}</g>` +
+    `<circle cx="192" cy="64" r="10" fill="none" stroke="${WOOD_DARK}" stroke-width="4"/><circle cx="240" cy="66" r="10" fill="none" stroke="${WOOD_DARK}" stroke-width="4"/>` +
+    facing(160, 70, 0.24, sailor(...TUNIC)) +
+    facing(276, 70, 0.25, woman('#7a5a4a', '#523b30', '#3c2a22')) +
+    facing(296, 71, 0.15, sailor(...RUST)),
+  register: (hero) =>
+    wide(sky(EVENING), mud(56)) +
+    disc(150, 22, 10) +
+    you(hero) +
+    p('M188 70L196 44H264L274 70z', '#8d9791') +
+    p('M246 44H264L274 70H252z', '#626f6c') +
+    book(230, 46, 1.25) +
+    l('M262 40L276 12', '#f4f7f4', 3) +
+    p('M276 12Q286 2 288 -4Q276 0 270 14z', '#f4f7f4'),
+  twelveStrokes: (hero) =>
+    wide(sky(EVENING), mud(56)) +
+    you(hero) +
+    l('M190 70L204 4M270 70L256 4M196 8H264', WOOD_DARK, 6) +
+    bell(230, 54, 1.05) +
+    l(
+      'M182 20Q172 34 180 48M168 14Q154 34 166 54M278 20Q288 34 280 48M292 14Q306 34 294 54',
+      GLOW,
+      3,
+    ) +
+    `<circle cx="132" cy="28" r="15" fill="#f2ead2" stroke="#6b5a3a" stroke-width="2.500"/>` +
+    l('M132 28V17M132 28L134 18', '#33474b', 2.4),
+  twoLights: (hero) =>
+    wide(sky(NIGHT), mud(56)) +
+    figure(160, 70, 0.29, hero) +
+    l('M132 74Q96 64 62 60M188 74Q224 64 258 60', '#927462', 4, 'stroke-dasharray="6 7"') +
+    figure(52, 62, 0.28, spriteDrawing('wisp', ['#ffe08a', '#e88a3a'])) +
+    figure(268, 62, 0.28, spriteDrawing('wisp', ['#c9f4ff', '#4a9ac0'])),
+  market: (hero) =>
+    wide(p('M0 0H160V80H0z', '#1b3f4a'), p('M0 66H160V80H0z', '#264d5a')) +
+    town(66, '#234a56') +
+    you(hero) +
+    facing(150, 68, 0.27, spriteDrawing('human', DROWNED)) +
+    facing(252, 68, 0.27, spriteDrawing('human', ['#8a3f4e', '#471c26'])) +
+    table(150, 74) +
+    table(252, 74) +
+    awning(150, 72, '#5d5794') +
+    awning(252, 72, '#a8452f') +
+    coin(136, 52) +
+    bottle(150, 54, '#4f8a72') +
+    o(164, 51, 4, 4, '#a6d6d4') +
+    put(244, 54, 0, 0.3, LANTERN) +
+    bottle(262, 54, '#a8432f'),
+  lookout: (hero) =>
+    wide(sky(DAY), sea(54), p('M0 80V62Q40 52 90 62T160 70V80z', GRASS)) +
+    disc(110, 18, 9) +
+    you(hero) +
+    l('M206 68L216 22M262 68L252 22M210 50H258M214 34L256 50M254 34L212 50', WOOD_DARK, 4) +
+    p('M204 18H264V24H204z', WOOD) +
+    l('M204 18V6H264V18', WOOD_DARK, 2.6) +
+    l(
+      'M186 70L206 20M196 72L216 22M189 62H199M192 54H202M195 46H205M198 38H208M201 30H211',
+      '#efe6cc',
+      3,
+    ) +
+    l('M284 20q5 -5 9 0q5 -5 9 0M160 14q4 -4 7 0q4 -4 7 0', '#33474b', 2),
+  ownGrave: (hero) =>
+    wide(sky(EVENING), mud(56)) +
+    tufts([176, 68], [282, 66]) +
+    you(hero) +
+    p('M206 66V30Q206 12 230 12Q254 12 254 30V66z', '#8d9791') +
+    p('M240 66V14Q254 18 254 30V66z', '#626f6c') +
+    l('M216 32H242M220 40H238', '#4d5a59', 2.6) +
+    l('M230 18V27M226 21H234', '#4d5a59', 2.4) +
+    p('M192 70Q230 56 270 70z', EARTH_DARK) +
+    l('M212 66V56M222 66V53M232 66V57', GRASS_DARK, 1.8) +
+    o(212, 55, 3.4, 3.4, '#f0c9d6') +
+    o(222, 52, 3.4, 3.4, '#f4e6a6') +
+    o(232, 56, 3.4, 3.4, '#e2492f'),
+};
+
+/* At the end of the chapters 1 to 4 */
+const TURNING_POINTS: readonly Picture[] = [
+  (hero) =>
+    wide(sky(EVENING), mud(54)) +
+    you(hero, 46) +
+    hull(226, 62, 0.95) +
+    facing(210, 48, 0.2, sailor(...NAVY)) +
+    facing(262, 46, 0.2, sailor(...RUST)) +
+    figure(138, 66, 0.24, woman('#4f9a8c', '#2f6f68', '#6b8a4a')) +
+    l(
+      'M112 34Q138 12 168 34M110 48Q138 40 168 50M114 62Q138 58 166 64M120 26L116 68M138 20V68M156 26L162 68M168 34L200 30',
+      '#d8c8a0',
+      1.8,
+    ),
+  (hero) =>
+    wide(sky(STORM), storm(14, '#25343c'), rain(), dyke(40)) +
+    p('M150 40H196L210 80H128z', EARTH_DARK) +
+    p('M156 42H188L204 80H140z', SEA) +
+    splash(172, 72, 0.7) +
+    you(hero, 60, 54) +
+    house(246, 56, 0.9) +
+    house(278, 64, 0.8),
+  (hero) =>
+    wide(p('M0 0H160V80H0z', '#33241c')) +
+    l('M0 20H320M0 44H320M60 0V20M180 20V44M110 44V66M260 0V20M280 44V66', '#4f3628', 2.4) +
+    p('M0 66H320V80H0z', '#4f3628') +
+    o(270, 30, 50, 40, GLOW, 'opacity=".14"') +
+    `<circle cx="146" cy="30" r="15" fill="${SEA_DARK}" stroke="#a3731f" stroke-width="4"/>` +
+    you(hero) +
+    p('M184 48H286V54H184z', WOOD) +
+    l('M192 54V72M278 54V72', WOOD_DARK, 5) +
+    book(226, 46, 1.1) +
+    put(270, 36, 0, 0.75, LANTERN),
+  (hero) =>
+    wide(p('M0 0H160V80H0z', '#1f4652'), p('M0 30Q60 20 160 28V80H0z', '#33646e')) +
+    town(62, '#1d404c') +
+    wide(p('M0 62Q80 56 160 62V80H0z', '#2a3b3b')) +
+    you(hero) +
+    facing(200, 70, 0.32, spriteDrawing('human', ['#d8a63e', '#93702c'])),
+];
+
+export const eventPicture = (id: EventId, hero: HeroId) => EVENTS[id](heroDrawing(hero));
+export const turningPointPicture = (chapter: number, hero: HeroId) =>
+  TURNING_POINTS[chapter - 1]?.(heroDrawing(hero)) ?? '';
+export const campfirePicture = (hero: HeroId) =>
+  wide(sky(NIGHT), mud(56)) +
+  [30, 92, 210, 256, 300].map((x, i) => o(x, 10 + ((i * 7) % 16), 1.2, 1.2, '#fff')).join('') +
+  disc(268, 20, 9) +
+  o(160, 48, 96, 42, '#ffb35c', 'opacity=".16"') +
+  o(160, 52, 56, 28, '#ffb35c', 'opacity=".2"') +
+  figure(104, 68, 0.29, heroDrawing(hero)) +
+  l('M134 72L184 62M138 62L182 72', WOOD_DARK, 7) +
+  `<g class="fire">${put(160, 66, 0, 1.15, flame(1))}</g>` +
+  p('M206 68Q208 58 222 58H246Q256 60 256 68z', '#8b6039') +
+  put(226, 62, 20, 0.5, SPADE) +
+  l('M206 70H262', WOOD_DARK, 5);
+export const merchantPicture = (hero: HeroId) =>
+  wide(sky(EVENING), mud(54)) +
+  disc(112, 20, 9) +
+  you(heroDrawing(hero)) +
+  facing(214, 66, 0.28, woman('#3f6f62', '#28483f', '#8a3a24')) +
+  table(214, 74) +
+  awning(214, 72, '#a8452f') +
+  bottle(190, 54, '#4f8a72') +
+  bottle(200, 54, '#a8432f') +
+  put(232, 46, 0, 0.5, LANTERN) +
+  coin(216, 53) +
+  coin(222, 53) +
+  crate(280, 72, 0.8) +
+  barrel(156, 74, 0.85);
+
+/* ---------- The terp, 640 x 96, with what was built ---------- */
+
+/* All of them stand on 0 0. */
+const wall = (w: number, h: number, light = '#b9614a', dark = '#8a4433') =>
+  p(`M${-w} 0V${-h}H${w}V0z`, light) + p(`M${w * 0.4} 0V${-h}H${w}V0z`, dark);
+const roof = (w: number, y: number, h: number) =>
+  p(`M${-w - 4} ${-y}L${-w * 0.6} ${-y - h}H${w * 0.6}L${w + 4} ${-y}z`, '#6b5440') +
+  p(`M${w * 0.6} ${-y - h}L${w + 4} ${-y}H${w * 0.3}z`, '#453528');
+const pane = (x: number, y: number) => p(`M${x} ${-y}h6v6h-6z`, GLOW);
+const BUILT: Record<BuildingId, { x: number; y: number; drawing: string }> = {
+  boathouse: {
+    x: 66,
+    y: 76,
+    drawing:
+      wall(19, 16, '#8b6039', '#5f4028') +
+      roof(19, 16, 13) +
+      p('M-11 0V-11H7V0z', '#2b2019') +
+      put(-28, 4, 0, 0.5, SHIP),
+  },
+  netHut: {
+    x: 128,
+    y: 64,
+    drawing:
+      wall(13, 15, '#a8774a', '#6f4a2d') +
+      roof(13, 15, 11) +
+      pane(-7, 11) +
+      l('M17 0V-20M38 0V-20', WOOD_DARK, 2.6) +
+      l('M17 -19Q28 -8 38 -19M17 -13Q28 -2 38 -13M22 -16V-6M28 -13V-3M33 -16V-6', '#d8c8a0', 1.3),
+  },
+  smokehouse: {
+    x: 188,
+    y: 56,
+    drawing:
+      wall(13, 19, '#7c7f78', '#565a55') +
+      roof(13, 19, 11) +
+      p('M-3 0V-10H5V0z', '#2b2019') +
+      l('M2 -32q-5 -5 0 -9t0 -9M9 -31q-4 -5 0 -8', '#dfe6e2', 2.6, 'opacity=".6"'),
+  },
+  smithy: {
+    x: 244,
+    y: 51,
+    drawing:
+      wall(17, 18) +
+      roof(17, 18, 12) +
+      p('M8 -26H15V-38H8z', '#565a55') +
+      p('M-12 0V-13H2V0z', '#2b2019') +
+      p('M-9 0Q-10 -7 -5 -10Q0 -6 -1 0z', '#ff9a4a') +
+      p('M20 -7H34L31 -4H29V0H24V-4Q20 -4 20 -7z', STEEL_DARK),
+  },
+  herbGarden: {
+    x: 428,
+    y: 51,
+    drawing:
+      p('M-22 0V-5H22V0z', EARTH_DARK) +
+      [-17, -9, -1, 7, 15]
+        .map(
+          (x, i) =>
+            l(`M${x} -5v-8M${x} -8l-3 -4M${x} -8l3 -4`, i % 2 ? '#a3b866' : GRASS_DARK, 2) +
+            o(x, -14, 2.2, 2.2, ['#f0c9d6', '#f4e6a6', '#fff'][i % 3] ?? '#fff'),
+        )
+        .join('') +
+      l('M-25 1V-8M25 1V-8M-25 -5H25', WOOD, 2),
+  },
+  chapel: {
+    x: 372,
+    y: 49,
+    drawing:
+      wall(13, 17, '#dfe4da', '#a9b3ae') +
+      roof(13, 17, 11) +
+      p('M-24 0V-28H-11V0z', '#efeee2') +
+      p('M-27 -27L-17.500 -48 -8 -27z', '#47626a') +
+      l('M-17.500 -48V-55M-20.500 -52H-14.500', '#33474b', 1.8) +
+      p('M-20 -15Q-17.500 -21 -15 -15V-10H-20z', GLOW) +
+      pane(-4, 12),
+  },
+  generalStore: {
+    x: 486,
+    y: 55,
+    drawing:
+      wall(17, 17, '#c98a5f', '#94603d') +
+      roof(17, 17, 11) +
+      p('M-16 -16H10L13 -10H-19z', '#e2492f') +
+      p('M-8 -16H-2L-2 -10H-9zM4 -16H10L13 -10H6z', '#efe6cc') +
+      pane(-10, 8) +
+      barrel(25, 1, 0.42),
+  },
+  beacon: {
+    x: 540,
+    y: 62,
+    drawing:
+      o(0, -48, 18, 18, GLOW, 'opacity=".3"') +
+      p('M-9 0L-6 -38H6L9 0z', '#efeee2') +
+      p('M2 0V-38H6L9 0z', '#b9beb4') +
+      p('M-8 -12H8L7.500 -21H-7.500z', '#c9402a') +
+      p('M-5 -40H5V-52H-5z', GLOW) +
+      p('M-8 -51L0 -60 8 -51zM-9 -41H9V-37H-9z', '#33474b'),
+  },
+  sluice: {
+    x: 586,
+    y: 77,
+    drawing:
+      p('M-19 2V-19H-9V2zM9 2V-19H19V2z', '#8d9791') +
+      p('M-9 2V-12H9V2z', WOOD) +
+      l('M-9 -5H9M0 -12V2', WOOD_DARK, 1.6) +
+      l('M-20 -20H20M0 -20V-12', '#33474b', 3),
+  },
+  boardwalk: {
+    x: 631,
+    y: 85,
+    drawing:
+      p('M-26 -6H34V-2H-26z', WOOD) +
+      l('M-18 -2V9M0 -2V9M20 -2V9', WOOD_DARK, 3) +
+      l('M-14 -6V-2M-2 -6V-2M10 -6V-2M22 -6V-2', WOOD_DARK, 1.3),
+  },
+};
+/* The sites that are still free are marked out faintly. */
+export const terpPicture = (built: readonly BuildingId[]) => {
+  const site = ({ x, y }: { x: number; y: number }) =>
+    l(
+      `M${x - 15} ${y}v-7M${x + 15} ${y}v-7M${x - 15} ${y - 5}H${x + 15}`,
+      '#e9dcb4',
+      1.6,
+      'opacity=".55" stroke-dasharray="3 3"',
+    );
+  return (
+    `<g transform="scale(4 1)">${sky(EVENING)}</g>` +
+    disc(124, 20, 9) +
+    `<g transform="translate(0 4) scale(4 1)">${sea(72)}</g>` +
+    p('M0 83H640V96H0z', SEA_DARK) +
+    p('M36 96Q110 70 190 60T310 50H400Q480 52 540 64T624 96z', GRASS_DARK) +
+    p('M52 92Q130 66 210 58T320 49H390Q450 50 510 60T596 92z', GRASS) +
+    house(308, 51, 1.15) +
+    (Object.keys(BUILDINGS) as BuildingId[])
+      .map((id) => {
+        const { x, y, drawing } = BUILT[id];
+        return built.includes(id) ? put(x, y, 0, 1, drawing) : site(BUILT[id]);
+      })
+      .join('')
+  );
+};

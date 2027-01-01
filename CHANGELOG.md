@@ -2,6 +2,13 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.6] - 2027-01-01 14:46 UTC - Places with pictures
+
+### Added
+
+- **Every encounter has a picture,** and so do the campfire, the merchant and the decisions at the end of a chapter. Your hero is in it. ([#7](https://github.com/enr-beck/ebb-and-toll/pull/7))
+- **You see your terp:** whatever you build stands on the hill, and free sites are marked out. ([#7](https://github.com/enr-beck/ebb-and-toll/pull/7))
+
 ## [0.1.5] - 2027-01-01 14:45 UTC - Reflections in the water
 
 ### Fixed
