@@ -1,11 +1,37 @@
 {
   "name": "ebb-and-toll",
-  "version": "0.1.0",
   "private": true,
-  "description": "A tide-driven roguelite deckbuilder set on the drowned North Sea coast. Playable in the browser, in German.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
-    "start": "node test/server.js",
-    "test": "node test/karten.js && node test/sim.js 5",
-    "sim": "node test/sim.js"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "tsc && tsc -p tsconfig.worker.json",
+    "test": "node tests/check.ts",
+    "simulate": "node tests/simulate.ts",
+    "test:deploy": "node tests/deploy.ts",
+    "test:browser": "npm run build && playwright test",
+    "icons": "node scripts/icons.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "@typescript/native": "npm:typescript@^7.1.2",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.79.0",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "^6.0.3",
+    "@fontsource/grenze-gotisch": "^6.0.3"
   }
 }

@@ -1,0 +1,238 @@
+/* Checks rules and texts without a browser: npm test. */
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { ADDRESS } from '../src/address.ts';
+import { CARDS, type CardId, ENEMIES, type HeroId, HEROES } from '../src/content.ts';
+import { readChronicle, readRun } from '../src/chronicle.ts';
+import { entryHtml, HEADING, KINDS, newer, parseChangelog } from '../src/changelog.ts';
+import { preferredLanguage } from '../src/i18n.ts';
+import { LANGUAGES } from '../src/lang/index.ts';
+import * as rules from '../src/rules.ts';
+import { simulate } from './simulate.ts';
+
+const root = new URL('../', import.meta.url);
+const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
+
+/* ---------- Single cards, with a sturdy enemy and nothing else that changes the values ---------- */
+{
+  interface Situation {
+    flood?: boolean;
+    hand?: CardId[];
+    discard?: CardId[];
+    run?: Partial<rules.Run>;
+  }
+  const ids = (cards: rules.CardCopy[]) => cards.map((card) => card.id);
+  let enemy!: rules.Enemy;
+  function playFirst(id: CardId, { flood = false, hand = [], discard = [], run }: Situation = {}) {
+    rules.newRun('warden', 0, 'denseFog', 10, 5);
+    rules.run.relics = [];
+    Object.assign(rules.run, run);
+    rules.startFight(['drownedOx'], 'fight');
+    const { fight } = rules;
+    Object.assign(fight, { block: 0, status: {}, startBlock: 0, flood, tideLeft: 2 });
+    fight.hand = [id, ...hand].map((card) => rules.newCard(card));
+    fight.discard = discard.map((card) => rules.newCard(card));
+    enemy = fight.enemies[0]!;
+    Object.assign(enemy, { life: 200, maxLife: 200, block: 0 });
+    rules.play(0, enemy.key);
+    return fight;
+  }
+  const dealt = () => 200 - enemy.life;
+
+  let fight = playFirst('driftNet', { discard: ['strike'] });
+  assert.deepEqual(
+    [fight.block, ids(fight.hand), ids(fight.discard)],
+    [6, ['strike'], ['driftNet']],
+  );
+  assert.deepEqual([playFirst('bowWave').block, dealt()], [0, 8]);
+  assert.deepEqual([playFirst('bowWave', { flood: true }).block, dealt()], [5, 8]);
+  fight = playFirst('sandbank');
+  assert.deepEqual([fight.block, fight.energy], [5, 3]);
+  fight = playFirst('sandbank', { flood: true });
+  assert.deepEqual([fight.block, fight.energy], [5, 2]);
+  playFirst('driftwoodClub', { run: { wood: 4 } });
+  assert.equal(dealt(), 16);
+  playFirst('driftwoodClub', { run: { wood: 30 } });
+  assert.equal(dealt(), 22, 'the club counts only some of the wood');
+  fight = playFirst('dropBallast', { hand: ['mud', 'strike', 'regret'] });
+  assert.deepEqual([fight.block, fight.faded.length, fight.hand.length], [4, 2, 3]);
+  fight = playFirst('overboard', { hand: ['strike'] });
+  assert.deepEqual([ids(fight.faded), fight.hand.length], [['strike'], 3]);
+  assert.equal(playFirst('lastLight').block, 10);
+  fight = playFirst('lastLight', { run: { life: 30 } });
+  assert.deepEqual([fight.block, fight.faded.length], [20, 1]);
+  fight = playFirst('lunarPull');
+  rules.turnTide();
+  rules.turnTide();
+  assert.equal(fight.status.strength, 2);
+  playFirst('allHandsOnDeck', { hand: ['strike', 'guard', 'guard'] });
+  assert.equal(dealt(), 9);
+  assert.deepEqual([playFirst('twoFaces').block, dealt()], [0, 12]);
+  assert.deepEqual([playFirst('twoFaces', { flood: true }).block, dealt()], [12, 0]);
+}
+
+/* ---------- Whole campaigns, which also have to survive being saved ---------- */
+for (const hero of Object.keys(HEROES) as HeroId[])
+  for (let seed = 1; seed <= 4; seed++) {
+    const first = structuredClone(simulate(hero, seed % 2 ? 0 : rules.MAX_STORM, 10, seed));
+    assert.deepEqual(
+      simulate(hero, seed % 2 ? 0 : rules.MAX_STORM, 10, seed),
+      first,
+      'the same seed leads to the same campaign',
+    );
+  }
+
+/* ---------- Saved data ---------- */
+{
+  const saved = () => JSON.parse(JSON.stringify(rules.run)) as Record<string, unknown>;
+  rules.newRun('ringer', 1, 'denseFog', 1, 3);
+  assert.ok(readRun(saved()), 'on the map');
+  rules.goTo(rules.targets()[0]!);
+  assert.ok(readRun(saved()), 'after the first step');
+  rules.startFight(['mudPrince'], 'boss');
+  assert.ok(readRun(saved()), 'in a fight');
+  const wrong = {
+    deck: [{ id: 'nothing' }],
+    hero: 'toString',
+    storm: 99,
+    snapshot: '',
+    version: 0,
+  };
+  for (const [field, value] of Object.entries(wrong))
+    assert.equal(readRun({ ...saved(), [field]: value }), null, `${field} is checked`);
+  for (const value of [null, 5, [], {}, 'run']) assert.equal(readRun(value), null);
+
+  const fresh = readChronicle(null);
+  assert.deepEqual(readChronicle({ memories: -3, achievements: ['x'], storms: [] }), fresh);
+  const used = { ...fresh, memories: 70, achievements: ['mudPrince'], sound: false };
+  assert.deepEqual(readChronicle(used), used);
+}
+
+/* ---------- Texts that depend on the content ---------- */
+for (const [language, texts] of Object.entries(LANGUAGES)) {
+  for (const [id, { values, upgraded }] of Object.entries(CARDS))
+    for (const [, index] of texts.cards[id as CardId].text.matchAll(/\{[db]?(\d)\}/g))
+      for (const list of [values, upgraded])
+        assert.ok(Number(index) < list.length, `${language}: ${id} has no value ${index}`);
+  for (const [id, kind] of Object.entries(ENEMIES)) {
+    const { moves, rage = [] } = kind;
+    const names = texts.enemies[id as keyof typeof ENEMIES].moves;
+    assert.equal(names.length, moves.length + rage.length, `${language}: names of ${id}`);
+  }
+}
+
+/* ---------- Languages ---------- */
+{
+  assert.equal(preferredLanguage(['fr-FR', 'de-AT', 'en']), 'de');
+  assert.equal(preferredLanguage(['fr']), 'en');
+  assert.equal(preferredLanguage([]), 'en');
+  for (const [k, texts] of Object.entries(LANGUAGES)) {
+    const manifest = JSON.parse(read(`public/manifest.${k}.webmanifest`)) as Record<
+      string,
+      unknown
+    >;
+    assert.equal(manifest.lang, k);
+    assert.equal(manifest.name, texts.title, `${k}: the app is called like the game`);
+    /* Browsers resolve it against the domain, so all games on GitHub Pages would be the same app */
+    assert.ok(!('id' in manifest), `${k}: the manifest must not have an id`);
+  }
+  const files = readdirSync(new URL('public', root)).filter((f) => f.endsWith('.webmanifest'));
+  assert.equal(files.length, Object.keys(LANGUAGES).length, 'one manifest per language');
+}
+
+/* ---------- Names that have to match in several files ---------- */
+{
+  const name = (JSON.parse(read('package.json')) as { name: string }).name;
+  const { host } = new URL(ADDRESS);
+  const expected = {
+    'src/store.ts': `'${name}.'`,
+    'src/pwa.ts': `'${name}-files-'`,
+    'src/service-worker.ts': `'${name}-files-'`,
+    'deploy/setup.sh': `DOMAIN=${host}\n`,
+    'deploy/deploy.sh': `/var/www/${name}}`,
+    '.github/workflows/ci.yml': `https://${host}/version.txt`,
+  };
+  for (const [file, text] of Object.entries(expected))
+    assert.ok(read(file).includes(text), `${file}: "${text.trim()}" is missing`);
+}
+
+/* ---------- Changelog: "What's new?" shows both files, so they have to match ---------- */
+{
+  const FILES = {
+    'CHANGELOG.md': ['Added', 'Changed', 'Fixed'],
+    'CHANGELOG.de.md': ['Neu', 'Geändert', 'Behoben'],
+  };
+  const outlines = Object.entries(FILES).map(([file, names]) => {
+    const text = read(file);
+    const lines = text.split('\n');
+    /* Whatever the game would silently leave out is an error */
+    for (const line of lines.slice(lines.findIndex((x) => x.startsWith('## '))))
+      if (line.startsWith('## '))
+        assert.match(
+          line,
+          HEADING,
+          `${file}: has to be "## [0.1.2] - 2026-12-28 14:05 UTC - Title"`,
+        );
+      else if (line.startsWith('### '))
+        assert.ok(names.includes(line.slice(4)), `${file}: unknown group "${line}"`);
+      else assert.match(line, /^(- \S.*)?$/, `${file}: neither a heading nor an entry`);
+
+    const versions = parseChangelog(text);
+    assert.equal(versions.at(-1)!.version, '0.1.0', `${file}: the first version`);
+    /* A little later than now is fine, because clocks differ */
+    let before = Date.now() + 10 * 60 * 1000;
+    versions.forEach(({ version, time, groups }, i) => {
+      const at = Date.parse(time);
+      assert.equal(new Date(at).toISOString().slice(0, 16) + 'Z', time, `${file}: no such time`);
+      assert.ok(
+        at <= before,
+        `${file}: ${version} is later than the version above it, or than now`,
+      );
+      before = at;
+      if (i) {
+        const [major, minor, patch] = version.split('.').map(Number) as [number, number, number];
+        const next = [`${major}.${minor}.${patch + 1}`, `${major}.${minor + 1}.0`];
+        const above = versions[i - 1]!.version;
+        assert.ok(next.includes(above), `${file}: ${above} does not follow ${version}`);
+      }
+      const order = groups.map((g) => names.indexOf(g.name));
+      assert.ok(order.length, `${file}: ${version} is empty`);
+      assert.deepEqual(order, [...new Set(order)].sort(), `${file}: order of groups in ${version}`);
+      for (const { name, entries } of groups)
+        assert.ok(entries.length, `${file}: ${name} in ${version} is empty`);
+    });
+    return versions.map(
+      ({ version, time, groups }) =>
+        `${version} ${time} ${groups.map((g) => `${g.kind}: ${g.entries.length}`).join(', ')}`,
+    );
+  });
+  assert.deepEqual(outlines[1], outlines[0], 'CHANGELOG.de.md does not match CHANGELOG.md');
+  assert.deepEqual(Object.keys(KINDS), Object.values(FILES).flat());
+
+  const [example] = parseChangelog(
+    '# Title\n- Not an entry\n## [0.1.2] - 2026-12-25 18:00 UTC - A & B\n\n### Added\n\n' +
+      '- **New** <img src=x onerror="x()"> & `code`. ([#1](https://example.org/1), [#2](https://example.org/2))\n',
+  );
+  assert.deepEqual(example, {
+    version: '0.1.2',
+    time: '2026-12-25T18:00Z',
+    title: 'A & B',
+    groups: [
+      {
+        kind: 'added',
+        name: 'Added',
+        entries: ['**New** <img src=x onerror="x()"> & `code`.'],
+      },
+    ],
+  });
+  assert.equal(
+    entryHtml(example.groups[0]!.entries[0]!),
+    '<b>New</b> &lt;img src=x onerror=&quot;x()&quot;&gt; &amp; code.',
+  );
+  assert.equal(entryHtml('See [this](javascript:x) <b>'), 'See this &lt;b&gt;');
+
+  assert.ok(newer('0.1.10', '0.1.9') && newer('0.2.0', '0.1.99'));
+  assert.ok(!newer('0.1.9', '0.1.10') && !newer('0.1.9', '0.1.9'));
+}
+
+console.log('Rules and texts are fine.');

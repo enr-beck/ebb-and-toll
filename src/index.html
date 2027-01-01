@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ebb &amp; Toll: The Bells of Rungholt</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Ebb &amp; Toll: The Bells of Rungholt, a deck-building game for your browser."
+    />
+    <!-- vite.config.ts fills in the version -->
+    <meta name="version" content="" />
+    <meta name="theme-color" content="#0f2b30" />
+    <!-- src/i18n.ts switches to the manifest of the chosen language -->
+    <link rel="manifest" id="manifest" href="./manifest.en.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./fonts.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- The intro of Soft Cap Games. First and not as a module, so that the game does not flash up before it -->
+    <script vite-ignore src="./softcap-splash.js"></script>
+
+    <div id="scene"></div>
+    <div id="water">
+      <svg viewBox="0 0 1600 18" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          d="M0 18V9Q50 0 100 9T200 9 300 9 400 9 500 9 600 9 700 9 800 9 900 9 1000 9 1100 9 1200 9 1300 9 1400 9 1500 9 1600 9V18z"
+          fill="#9fd0c9"
+        />
+      </svg>
+    </div>
+
+    <div id="update" role="status" hidden>
+      <span data-t="update.text"></span>
+      <button type="button" id="reload" class="btn" data-t="update.reload"></button>
+    </div>
+
+    <main id="start">
+      <h1><span id="name"></span><span class="unspoken">: </span><small id="subtitle"></small></h1>
+      <p data-t="start.intro"></p>
+      <div class="row left">
+        <button type="button" class="btn" id="resume" hidden></button>
+        <button type="button" class="btn" id="play" data-t="start.play"></button>
+        <button
+          type="button"
+          class="btn plain"
+          id="open-chronicle"
+          data-t="start.chronicle"
+        ></button>
+        <button type="button" class="btn plain" id="open-settings" data-t="start.settings"></button>
+        <button type="button" class="btn plain" id="whats-new">
+          <span data-t="changelog.title"></span> <b id="unread" hidden></b>
+        </button>
+      </div>
+      <footer>
+        <span>
+          <label for="language" data-t="start.language"></label>
+          <select id="language"></select>
+        </span>
+        <span id="version"></span>
+        <a data-legal="imprint" target="_blank" rel="noopener"></a>
+        <a data-legal="privacy" target="_blank" rel="noopener"></a>
+      </footer>
+    </main>
+
+    <!-- src/screens.ts fills the stage and the dialog -->
+    <main id="game" hidden><div id="stage"></div></main>
+
+    <main id="changelog" hidden>
+      <div class="sheet">
+        <button
+          type="button"
+          class="btn plain"
+          id="changelog-back"
+          data-t="changelog.back"
+        ></button>
+        <h2 data-t="changelog.title"></h2>
+        <div id="versions"></div>
+        <nav id="pages">
+          <button type="button" class="btn plain" id="newer" data-t="changelog.newer"></button>
+          <span id="page" aria-live="polite"></span>
+          <button type="button" class="btn plain" id="older" data-t="changelog.older"></button>
+        </nav>
+      </div>
+    </main>
+
+    <div id="dialog" role="dialog" aria-modal="true" hidden></div>
+    <div id="effects" aria-hidden="true"></div>
+    <div id="toasts" role="status"></div>
+    <div id="tip" role="tooltip" hidden></div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

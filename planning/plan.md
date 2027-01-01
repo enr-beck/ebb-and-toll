@@ -1,0 +1,23 @@
+# Plan
+
+## Goal
+
+A single-player roguelite deck-building game for the browser on a PC, with a campaign of several hours. It should motivate over a long time and be worth starting again: three heroes that play differently, four endings, storm levels, and a chronicle that unlocks new content.
+
+## Decisions
+
+- **Setting:** the mudflats of North Frisia and the legend of Rungholt, because it is fresh for this genre and its tide gives the game its own rule.
+- **Tide:** it turns every few rounds, and many cards work differently at ebb and at flood. That makes the order of the cards and the timing matter.
+- **Heroes:** each has its own cards and its own resource, and there are neutral cards for all of them. The second and the third hero have to be unlocked.
+- **Lanterns:** a defeat costs a lantern and leads back to the start of the chapter. Only the last one ends the campaign, because losing several hours to one bad fight would be frustrating.
+- **Name:** *Ebb & Toll: The Bells of Rungholt* in both languages.
+- **PC first:** the game is made for mouse and keyboard. On a phone everything is usable, but small.
+- **No files for pictures and sounds:** SVG and the Web Audio API keep the game small and complete without a network.
+- **Animations are separate from the rules:** the rules collect effects, and the page shows them afterwards. That way the tests and the bot can play whole campaigns in moments.
+
+## Phase index
+
+One file per phase, created with the skill `new-phase`. Small changes need none.
+
+| No. | File | Goal | Status |
+|---|---|---|---|

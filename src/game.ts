@@ -1,0 +1,494 @@
+/* The game on the page: draws it, takes the input and shows one after the other what happens in a fight.
+   The rules are in src/rules.ts, the HTML is in src/screens.ts. */
+import { scene } from './art.ts';
+import { chronicle, createCode, level, loadAll, loadCode, saveAll } from './chronicle.ts';
+import {
+  type BuildingId,
+  CARDS,
+  type CompanionId,
+  type HeroId,
+  OMENS,
+  type OmenId,
+  type RelicId,
+} from './content.ts';
+import { texts } from './i18n.ts';
+import * as rules from './rules.ts';
+import { fight, run } from './rules.ts';
+import { type Dialog, dialogHtml, pageHtml, sceneNumber, ui, unlockedAt } from './screens.ts';
+import { sound, useSound } from './sound.ts';
+import { $, show } from './view.ts';
+
+const wait = (ms: number) =>
+  new Promise((done) => setTimeout(done, ms * (chronicle.fast ? 0.5 : 1)));
+const isShown = () => !$('game').hidden;
+
+/* ---------- Drawing ---------- */
+
+let shownScene = 0;
+/* Where the figures stand, for the numbers that fly over them, also after one is gone */
+const places = new Map<string, [x: number, y: number]>();
+
+export function drawScene() {
+  const number = isShown() ? sceneNumber() : 5;
+  if (number !== shownScene) $('scene').innerHTML = scene(number);
+  shownScene = number;
+  const inFight = isShown() && ui.page === 'campaign' && rules.inFight();
+  document.body.classList.toggle('flood', inFight && rules.isFlood());
+  document.body.classList.toggle('dim', isShown() && !inFight);
+}
+function draw(keepScroll = false) {
+  $('tip').hidden = true;
+  drawScene();
+  if (isShown()) {
+    const stage = $('stage');
+    const before = stage.querySelector('.page')?.scrollTop ?? 0;
+    stage.innerHTML = pageHtml();
+    const page = stage.querySelector('.page');
+    if (keepScroll && page) page.scrollTop = before;
+    /* On phones, the map is wider than the page. */
+    const open = stage.querySelector('.place.open');
+    if (open) {
+      const { left, width } = open.getBoundingClientRect();
+      open.closest('.scroller')?.scrollBy(left + width / 2 - innerWidth / 2, 0);
+    }
+    ui.shownHand = new Set(
+      ui.page === 'campaign' && rules.inFight() ? fight.hand.map((card) => card.key) : [],
+    );
+    for (const figure of stage.querySelectorAll<HTMLElement>('.figure')) {
+      const { left, top, width, height } = figure.getBoundingClientRect();
+      places.set(figure.dataset.key ?? '', [left + width / 2, top + height * 0.45]);
+    }
+  }
+  const dialog = $('dialog');
+  const before = dialog.scrollTop;
+  const html = isShown() || ui.dialog ? dialogHtml() : '';
+  dialog.innerHTML = html;
+  dialog.hidden = !html;
+  dialog.scrollTop = keepScroll ? before : 0;
+}
+
+function toast(text: string) {
+  const note = document.createElement('div');
+  note.textContent = text;
+  $('toasts').append(note);
+  setTimeout(() => note.remove(), 4000);
+}
+
+const effectText = ({ kind, amount, word, card }: rules.Effect) => {
+  if (card) return texts.cards[card].name;
+  if (word === 'thalers') return texts.fight.thalers(amount ?? 0);
+  if (word) return texts.fight.effects[word];
+  return amount === undefined ? '' : `${kind === 'damage' ? '−' : '+'}${amount}`;
+};
+function showEffects() {
+  const perTarget = new Map<rules.Effect['at'], number>();
+  const heard = new Set<string>();
+  rules.takeEffects().forEach((effect, i) => {
+    const { at, kind } = effect;
+    const count = (perTarget.get(at) ?? 0) + 1;
+    perTarget.set(at, count);
+    setTimeout(
+      () => {
+        /* The same sound for several enemies at once is only played once. */
+        if (!heard.has(`${kind} ${count}`)) sound(kind);
+        heard.add(`${kind} ${count}`);
+        const figure = document.querySelector(`.figure[data-key="${at}"]`);
+        if (figure && (kind === 'damage' || kind === 'lunge')) {
+          const name = kind === 'damage' ? 'hit' : 'lunge';
+          figure.classList.remove(name);
+          /* Reading the layout lets the animation start again. */
+          figure.getBoundingClientRect();
+          figure.classList.add(name);
+        }
+        const text = effectText(effect);
+        if (!text) return;
+        const [x, y] =
+          kind === 'tide' || kind === 'bell'
+            ? [innerWidth / 2, innerHeight * 0.34]
+            : (places.get(String(at)) ?? [innerWidth / 2, innerHeight / 2]);
+        const note = document.createElement('span');
+        note.textContent = text;
+        note.className = kind;
+        note.style.left = `${x + ((count % 3) - 1) * 26}px`;
+        note.style.top = `${y - (count % 4) * 20}px`;
+        $('effects').append(note);
+        setTimeout(() => note.remove(), 1500);
+      },
+      Math.min(i * 70, 900),
+    );
+  });
+}
+
+/* ---------- Saving, and what stays after a campaign ---------- */
+
+function store() {
+  if (rules.hasRun())
+    for (const id of run.achievements) {
+      if (chronicle.achievements.includes(id)) continue;
+      chronicle.achievements.push(id);
+      toast(texts.toasts.achievement(texts.achievements[id].name));
+      if (id === 'mudPrince') toast(texts.toasts.hero(texts.heroes.wrecker.name));
+      if (id === 'wrecks') toast(texts.toasts.hero(texts.heroes.ringer.name));
+    }
+  saveAll();
+}
+function finishRun() {
+  const { ending, hero, storm } = run;
+  if (!ending) return;
+  const before = level();
+  ui.memories = rules.memories();
+  chronicle.memories += ui.memories;
+  ui.unlocked = [];
+  for (let reached = before + 1; reached <= level(); reached++)
+    ui.unlocked.push(...unlockedAt(reached));
+  if (ending === 'death') return;
+  chronicle.wins[hero]++;
+  chronicle.storms[hero] = Math.min(rules.MAX_STORM, Math.max(chronicle.storms[hero], storm + 1));
+  if (!chronicle.endings.includes(ending)) chronicle.endings.push(ending);
+  rules.achieveVictory();
+  if (chronicle.endings.length === 4) rules.achieve('allEndings');
+}
+
+/* ---------- Fight ---------- */
+
+async function afterMove() {
+  ui.selected = null;
+  const { result } = fight;
+  if (result) ui.busy = true;
+  draw();
+  showEffects();
+  if (!result) {
+    store();
+    return;
+  }
+  await wait(1100);
+  if (result === 'lost') rules.afterDefeat();
+  else rules.afterVictory();
+  rules.takeEffects();
+  ui.busy = false;
+  finishRun();
+  store();
+  draw();
+}
+async function endTurn() {
+  ui.busy = true;
+  ui.selected = null;
+  rules.endTurn();
+  draw();
+  showEffects();
+  await wait(350);
+  for (const enemy of fight.enemies.slice()) {
+    if (fight.result) break;
+    if (enemy.life <= 0) continue;
+    rules.enemyTurn(enemy);
+    draw();
+    showEffects();
+    await wait(650);
+  }
+  rules.nextTurn();
+  ui.busy = false;
+  await afterMove();
+}
+const canAct = () =>
+  ui.page === 'campaign' && rules.inFight() && !ui.busy && !fight.result && !run.tasks.length;
+
+function playCard(index: number): Result {
+  const card = fight.hand[index];
+  if (!canAct() || !card) return 'drawn';
+  if (!rules.isPlayable(card)) {
+    toast(CARDS[card.id].cost < 0 ? texts.toasts.unplayable : texts.toasts.noEnergy);
+    return 'drawn';
+  }
+  if (CARDS[card.id].aimed && rules.living().length > 1) {
+    ui.selected = ui.selected === index ? null : index;
+    return;
+  }
+  return move(() => rules.play(index));
+}
+function move(action: () => unknown): Result {
+  if (!canAct()) return 'drawn';
+  sound('card');
+  action();
+  void afterMove();
+  return 'drawn';
+}
+
+/* ---------- Input: what data-do="…" in src/screens.ts does ---------- */
+
+/* Without a result, the page is drawn again from the top. */
+type Result = 'drawn' | 'keepScroll' | undefined;
+
+function home() {
+  ui.dialog = null;
+  ui.page = 'setup';
+  onHome();
+  show('start');
+}
+let onHome = () => {};
+
+const nextTask = () => {
+  run.tasks.shift();
+};
+const ACTIONS: Record<string, (value: string) => Result> = {
+  home: () => {
+    home();
+  },
+  close: () => {
+    ui.dialog = null;
+  },
+  open: (value) => {
+    if (!ui.busy) ui.dialog = value as Dialog;
+  },
+  resume: () => {
+    resume();
+  },
+
+  /* Before a campaign */
+  hero: (value) => {
+    ui.setup.hero = value as HeroId;
+    ui.setup.storm = Math.min(ui.setup.storm, chronicle.storms[ui.setup.hero]);
+    return 'keepScroll';
+  },
+  omen: (value) => {
+    ui.setup.omen = value as OmenId;
+    return 'keepScroll';
+  },
+  storm: (value) => {
+    ui.setup.storm += Number(value);
+    return 'keepScroll';
+  },
+  begin: () => {
+    const { hero, storm, omen } = ui.setup;
+    rules.newRun(hero, storm, omen, level(), Math.floor(Math.random() * 2 ** 31));
+    ui.page = 'prologue';
+  },
+
+  /* Settings */
+  sound: () => {
+    chronicle.sound = !chronicle.sound;
+    useSound(chronicle.sound);
+    return 'keepScroll';
+  },
+  speed: () => {
+    chronicle.fast = !chronicle.fast;
+    return 'keepScroll';
+  },
+  hint: () => {
+    chronicle.hints++;
+  },
+  hints: () => {
+    chronicle.hints = 0;
+    ui.dialog = null;
+  },
+  createCode: () => {
+    const field = $('code', HTMLTextAreaElement);
+    field.value = createCode();
+    field.select();
+    void (async () => {
+      try {
+        await navigator.clipboard.writeText(field.value);
+        toast(texts.toasts.copied);
+      } catch {
+        toast(texts.toasts.marked);
+      }
+    })();
+    return 'drawn';
+  },
+  loadCode: () => {
+    if (!loadCode($('code', HTMLTextAreaElement).value)) {
+      toast(texts.toasts.unreadable);
+      return 'drawn';
+    }
+    toast(texts.toasts.loaded);
+    home();
+  },
+  giveUp: () => {
+    rules.giveUp();
+    ui.dialog = null;
+    finishRun();
+  },
+
+  /* Map and places */
+  go: (value) => {
+    rules.goTo(value === 'boss' ? value : Number(value));
+    ui.layingBoardwalk = false;
+    if (!rules.inFight()) return;
+    sound('tide');
+    rules.takeEffects();
+  },
+  boardwalk: () => {
+    ui.layingBoardwalk = !ui.layingBoardwalk;
+    return 'keepScroll';
+  },
+  takeAlong: (value) => {
+    const id = value as CompanionId;
+    if (!run.companions.includes(id)) rules.takeAlong(id);
+    return 'keepScroll';
+  },
+  choose: (value) => {
+    rules.choose(Number(value));
+  },
+  campfire: (value) => {
+    if (value === '0') toast(texts.campfire.healed(rules.rest()));
+    else if (value === '1') rules.sharpen();
+    else rules.backToMap();
+  },
+  buy: (value) => {
+    const ware = run.wares[Number(value)];
+    if (rules.buy(Number(value))) sound('gold');
+    else if (ware) {
+      const { noRoom, tooExpensive } = texts.merchant;
+      toast(rules.hasRoomFor(ware) ? tooExpensive : noRoom);
+    }
+    return 'keepScroll';
+  },
+  payRemoval: () => {
+    rules.payRemoval();
+  },
+  toMap: () => {
+    rules.backToMap();
+  },
+  toTerp: () => {
+    rules.goToTerp();
+  },
+  build: (value) => {
+    if (rules.build(value as BuildingId)) sound('block');
+    return 'keepScroll';
+  },
+  nextChapter: () => {
+    rules.startChapter(run.chapter + 1);
+  },
+  standUp: () => {
+    run.restarted = false;
+  },
+  finish: () => {
+    rules.useRun(null);
+    home();
+  },
+
+  /* Tasks */
+  takeCard: (value) => {
+    const [task] = run.tasks;
+    if (task?.kind !== 'card' && task?.kind !== 'reward') return;
+    const card = task.cards[Number(value)];
+    if (!card) return;
+    rules.addCard(card.id, card.upgraded);
+    sound('card');
+    nextTask();
+  },
+  takeRelic: (value) => {
+    nextTask();
+    rules.addRelic(value as RelicId);
+  },
+  chooseCard: (value) => {
+    const [task] = run.tasks;
+    if (!task || !('count' in task)) return;
+    rules.applyToCard(task.kind, Number(value));
+    sound('block');
+    if (--task.count <= 0) nextTask();
+    return 'keepScroll';
+  },
+  skip: nextTask as () => undefined,
+
+  /* Fight */
+  play: (value) => playCard(Number(value)),
+  target: (value) => {
+    const { selected } = ui;
+    return selected === null ? 'drawn' : move(() => rules.play(selected, Number(value)));
+  },
+  drink: (value) => move(() => rules.drink(Number(value))),
+  call: (value) => move(() => rules.call(value as CompanionId)),
+  sluice: () => move(rules.openSluice),
+  endTurn: () => {
+    if (canAct()) void endTurn();
+    return 'drawn';
+  },
+};
+function act(name: string, value = '') {
+  useSound(chronicle.sound);
+  const result = ACTIONS[name]?.(value);
+  if (result === 'drawn') return;
+  store();
+  draw(result === 'keepScroll');
+}
+
+/* ---------- Entry points for the start screen ---------- */
+
+export function resume() {
+  ui.page = 'campaign';
+  ui.dialog = null;
+  show('game');
+  draw();
+}
+export function chooseHero() {
+  const omens = (Object.keys(OMENS) as OmenId[])
+    .filter((id) => (OMENS[id].level ?? 0) <= level())
+    .map((id) => ({ id, order: Math.random() }))
+    .sort((a, b) => a.order - b.order)
+    .slice(0, 3)
+    .map(({ id }) => id);
+  ui.setup = { hero: 'warden', storm: 0, omens, omen: omens[0] ?? 'denseFog' };
+  ui.page = 'setup';
+  show('game');
+  draw();
+}
+export function openDialog(name: Exclude<Dialog, null>) {
+  act('open', name);
+}
+
+function cancel() {
+  if (ui.selected !== null) ui.selected = null;
+  else if (ui.dialog) ui.dialog = null;
+  else if (isShown() && ui.page === 'campaign' && !ui.busy) ui.dialog = 'settings';
+  else return;
+  draw();
+}
+function pressDigit(index: number) {
+  if (ui.selected === null) {
+    if (fight.hand[index]) act('play', String(index));
+    return;
+  }
+  const enemy = rules.living()[index];
+  if (enemy) act('target', String(enemy.key));
+}
+
+/* Next to what it explains, where there is room */
+function showTip({ target }: Event) {
+  const element = target instanceof Element ? target.closest<HTMLElement>('[data-tip]') : null;
+  const box = $('tip');
+  box.hidden = !element?.dataset.tip;
+  if (!element?.dataset.tip) return;
+  box.innerHTML = element.dataset.tip;
+  const { left, right, top } = element.getBoundingClientRect();
+  const { offsetWidth: width, offsetHeight: height } = box;
+  let x = right + 10;
+  if (x + width > innerWidth - 8) x = left - width - 10;
+  if (x < 8) x = Math.min(innerWidth - width - 8, Math.max(8, left));
+  box.style.left = `${x}px`;
+  box.style.top = `${Math.max(8, Math.min(innerHeight - height - 8, top))}px`;
+}
+
+/* goHome draws the start screen, which src/main.ts knows. */
+export function prepareGame(goHome: () => void) {
+  onHome = goHome;
+  loadAll();
+  document.addEventListener('click', ({ target }) => {
+    const element = target instanceof Element ? target.closest<HTMLElement>('[data-do]') : null;
+    if (element?.dataset.do) act(element.dataset.do, element.dataset.value);
+    else if (ui.selected !== null) cancel();
+  });
+  document.addEventListener('contextmenu', (e) => {
+    if (ui.selected === null) return;
+    e.preventDefault();
+    cancel();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLTextAreaElement || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape') cancel();
+    if (!isShown() || ui.dialog || !canAct()) return;
+    if (e.key.toLowerCase() === 'e') act('endTurn');
+    if (/^\d$/.test(e.key)) pressDigit((Number(e.key) + 9) % 10);
+  });
+  document.addEventListener('mouseover', showTip);
+  document.addEventListener('focusin', showTip);
+}

@@ -1,4 +1,7 @@
 node_modules/
-.claude/
+dist/
+test-results/
+playwright-report/
+deploy_key*
+.env*
 .DS_Store
-Thumbs.db

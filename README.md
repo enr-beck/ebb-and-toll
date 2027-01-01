@@ -1,58 +1,86 @@
 # Ebb & Toll: The Bells of Rungholt
 
-A tide-driven roguelite deckbuilder set on the drowned North Sea coast. Single player, runs in the browser, no build step and no dependencies. **The game itself is in German.**
+[![CI](https://github.com/enr-beck/ebb-and-toll/actions/workflows/ci.yml/badge.svg)](https://github.com/enr-beck/ebb-and-toll/actions/workflows/ci.yml)
 
-In January 1362 a storm flood took the town of Rungholt. Tonight the sea has gone out to the horizon, and the bells are ringing. You take three lanterns and walk out before the water comes back.
+A roguelite deck-building game on the mudflats of North Frisia. The sea has gone out to the horizon, and under the tide the bells of the drowned city of Rungholt are ringing. You set out with ten cards, three lanterns and one of three heroes. In every fight the tide turns every few rounds, and many cards do something else at ebb than at flood. A campaign has five chapters and four endings and takes several hours. What you remember of it unlocks cards, relics and omens for the next one.
 
-## What's in it
-
-- A campaign of five chapters with branching maps, events, merchants and bosses
-- Turn-based card combat in which ebb and flood alternate and change what cards and enemies do
-- Three classes, 115 cards, 37 relics and 41 enemies
-- A home mound (*Warft*) to build up between chapters, and companions who join you
-- Story decisions that lead to one of four endings
-- Unlocks, achievements and eight difficulty levels across campaigns
-
-Losing a fight costs a lantern and restarts the chapter. The campaign ends when the last lantern goes out.
-
-## Play
-
-Open `docs/index.html` in a browser, or start the small local server (needs Node.js):
-
-```
-npm start
-```
-
-Then go to http://localhost:4173.
-
-Progress is saved in the browser after every move. Under *Einstellungen* you can create a code to back up a save or move it to another computer.
-
-## Controls
-
-| Input | Action |
-| --- | --- |
-| Click, or `1` to `0` | Choose a card, then a target |
-| `E` | End turn |
-| `Esc` | Cancel the selection, or open the menu |
+It is available in English and German and starts in the preferred language of your browser. It can be installed as an app and then also runs without a network.
 
 ## Development
 
+You need Node.js 22.18 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Builds the game into `dist` |
+| `npm run lint` | Checks the code with ESLint |
+| `npm run typecheck` | Checks the types, also of the tests and of the service worker |
+| `npm test` | Checks rules and texts, both changelogs, and names that have to match in several files |
+| `npm run simulate -- 20 0 10` | Lets a simple bot play 20 campaigns per hero at storm level 0 and chronicle level 10, to judge the balance |
+| `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size (once before: `npx playwright install chromium`) |
+| `npm run test:deploy` | Checks publishing on the server, also with Caddy if `CADDY` is the path to it. Needs Linux |
+| `npm run icons` | Draws the app icons again from `scripts/icon.svg` |
+| `npm run format` | Formats the code |
+
+Every push is checked. On `main`, the checked build is then published, see [Publishing](#publishing). The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
+
 | File | Content |
-| --- | --- |
-| `docs/data.js` | Cards, relics, enemies, events and story |
-| `docs/engine.js` | Rules, independent of the page |
-| `docs/art.js` | All drawings, as SVG |
-| `docs/ui.js` | Display, input, sound and saves |
-| `test/karten.js` | Checks the effects of the general cards |
-| `test/sim.js` | Plays whole campaigns with a simple bot, for balancing |
+|---|---|
+| `src/index.html`, `src/style.css` | The page and all colours |
+| `src/main.ts` | Start screen and entry point |
+| `src/rules.ts` | The rules: campaign, map, fights, rewards |
+| `src/content.ts` | Heroes, cards, relics, enemies, events and everything else, with values and effects but without texts |
+| `src/game.ts`, `src/screens.ts` | The game on the page: input and animations, and the HTML of every screen |
+| `src/art.ts`, `src/sound.ts` | All pictures as SVG, and all sounds, made in the browser |
+| `src/chronicle.ts` | What stays from campaign to campaign, checking saved data, and the code for taking it along |
+| `src/lang/`, `src/i18n.ts` | All texts, one file per language, and the choice of language |
+| `src/store.ts` | What the browser remembers |
+| `src/changelog.ts`, `src/whats-new.ts` | Reads the changelog, and shows it under “What’s new?” |
+| `src/pwa.ts`, `src/service-worker.ts` | Installable app, offline copy and notice about new versions |
+| `src/address.ts` | Address of the game, imprint and privacy notice |
+| `public/softcap-splash.js` | The intro of Soft Cap Games, an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
+| `deploy/` | Setup of the server, and publishing there |
+| `planning/` | Goal and phases, backlog, known problems of the environment |
 
+**Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts`. The type check and `npm test` report anything missing. “What’s new?” then shows the English changelog.
+
+**TypeScript twice:** `tsc` is TypeScript 7 (`@typescript/native`). ESLint cannot use it yet, so the package `typescript` is version 6. Once typescript-eslint supports version 7, one of them is enough.
+
+## Publishing
+
+**GitHub Pages:** switch it on once, under Settings → Pages → Source: GitHub Actions, or with
+
+```bash
+gh api -X POST repos/enr-beck/ebb-and-toll/pages -f build_type=workflow
 ```
-npm test
-npm run sim -- 50
-```
 
-`npm run sim` takes the number of campaigns per class, then optionally the difficulty (0 to 8) and the unlock level (0 to 10).
+From the next push to `main` on, the game is at <https://enr-beck.github.io/ebb-and-toll/>. A private repository needs a paid plan for this.
 
-## Hosting
+**Own server:** the game then also runs at <https://ebb-and-toll.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign). Setting it up, once:
 
-The game is in `docs` so that GitHub Pages can serve it: *Settings → Pages → Deploy from a branch*, then `main` and `/docs`.
+1. **DNS:** `ebb-and-toll.softcapgames.com` gets an A record with the address of the server.
+2. **Server:** the key belongs only to GitHub Actions and may only publish this game.
+
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C ebb-and-toll-deploy -f deploy_key
+   scp deploy/setup.sh root@<server>:/root/ebb-and-toll-setup.sh
+   scp deploy_key.pub root@<server>:/root/ebb-and-toll_deploy_key.pub
+   ssh root@<server> bash /root/ebb-and-toll-setup.sh /root/ebb-and-toll_deploy_key.pub
+   ```
+
+3. **GitHub**, under Settings → Secrets and variables → Actions:
+
+   | Name | Kind | Content |
+   |---|---|---|
+   | `GAME_HOST` | variable | address of the server |
+   | `GAME_SSH_KEY` | secret | content of `deploy_key`, delete the file afterwards |
+   | `GAME_KNOWN_HOSTS` | secret | output of `ssh-keyscan -t ed25519 <server>`; compare the fingerprint with the known one first |
+
+4. Actions → CI → Run workflow, after each change to these settings.
+
+After a change to `deploy/setup.sh`, copy it to the server and run it there again with the same public key.
