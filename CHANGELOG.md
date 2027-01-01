@@ -6,11 +6,11 @@ What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. 
 
 ### Added
 
-- Now and then, a gull calls in the distance over the sound of the sea ([#36](https://github.com/enr-beck/ebb-and-toll/pull/36))
+- Now and then, a gull calls in the distance over the sound of the sea ([#37](https://github.com/enr-beck/ebb-and-toll/pull/37))
 
 ### Fixed
 
-- The sound of the sea swells and fades without short gaps ([#36](https://github.com/enr-beck/ebb-and-toll/pull/36))
+- The sound of the sea swells and fades without short gaps ([#37](https://github.com/enr-beck/ebb-and-toll/pull/37))
 
 ## [0.1.29] - 2027-01-01 22:42 UTC - The sea can be heard everywhere
 
