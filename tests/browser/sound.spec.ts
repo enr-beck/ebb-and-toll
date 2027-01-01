@@ -1,29 +1,40 @@
-/* The sea in the background: from the start screen on, and silent while the game is in the background. */
+/* The sea and the gulls in the background: from the start screen on, and silent while the game is in the background. */
 import { expect, type Page, test } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.ts';
 import { KEY, watchErrors } from './helpers.ts';
 
 const { de } = LANGUAGES;
 declare global {
-  /* Every AudioContext of the page, and how many tones have started (the sea has one oscillator too) */
+  /* Every AudioContext of the page, how often the sea has started, and the gulls with their start */
   var contexts: AudioContext[];
-  var tones: number;
+  var seas: number;
+  var seaNoise: Float32Array;
+  var gulls: { voice: OscillatorNode; start: number }[];
 }
 
 async function watchSound(page: Page) {
   watchErrors(page);
   await page.addInitScript(() => {
     globalThis.contexts = [];
-    globalThis.tones = 0;
+    globalThis.seas = 0;
+    globalThis.gulls = [];
     globalThis.AudioContext = class extends AudioContext {
       constructor() {
         super();
         contexts.push(this);
       }
     };
+    globalThis.AudioBufferSourceNode = class extends AudioBufferSourceNode {
+      override start() {
+        seas++;
+        globalThis.seaNoise = this.buffer!.getChannelData(0);
+        super.start();
+      }
+    };
     globalThis.OscillatorNode = class extends OscillatorNode {
-      override start(when?: number) {
-        tones++;
+      override start(when = 0) {
+        /* Only gulls are planned that far ahead. */
+        if (when > this.context.currentTime + 5) gulls.push({ voice: this, start: when });
         super.start(when);
       }
     };
@@ -140,7 +151,7 @@ for (const [name, setAway] of Object.entries(WAYS)) {
     await expectSound(page);
     await expect.poll(() => time(page)).toBeGreaterThan(before);
     /* Still the same sea */
-    expect(await page.evaluate(() => tones)).toBe(1);
+    expect(await page.evaluate(() => seas)).toBe(1);
   });
 
   test(`${name} does not silence the music if the player wants it`, async ({ page }) => {
@@ -160,6 +171,39 @@ for (const [name, setAway] of Object.entries(WAYS)) {
     await expectSound(page);
   });
 }
+
+test('the sea has no gap where its noise starts again', async ({ page }) => {
+  await page.goto('./');
+  await page.mouse.click(2, 2);
+  await expectSound(page);
+  const { seam, all, jump } = await page.evaluate(() => {
+    const loudness = (samples: number[]) =>
+      Math.sqrt(samples.reduce((sum, value) => sum + value ** 2, 0) / samples.length);
+    const samples = [...seaNoise];
+    const edge = Math.round(contexts[0]!.sampleRate / 50);
+    return {
+      seam: loudness([...samples.slice(-edge), ...samples.slice(0, edge)]),
+      all: loudness(samples),
+      jump: Math.abs(samples[0]! - samples.at(-1)!),
+    };
+  });
+  expect(seam).toBeGreaterThan(all / 4);
+  expect(jump).toBeLessThan(0.1);
+});
+
+test('a gull calls now and then, one after the other', async ({ page }) => {
+  await page.goto('./');
+  await page.mouse.click(2, 2);
+  await expectSound(page);
+  for (let n = 1; n <= 3; n++) {
+    expect(await page.evaluate(() => gulls.length)).toBe(n);
+    const pause = await page.evaluate(() => gulls.at(-1)!.start - contexts[0]!.currentTime);
+    expect(pause).toBeGreaterThan(5);
+    expect(pause).toBeLessThan(40);
+    /* Nobody waits for the gull. */
+    await page.evaluate(() => gulls.at(-1)!.voice.dispatchEvent(new Event('ended')));
+  }
+});
 
 test('the music stays off everywhere once the sound is off', async ({ page }) => {
   await page.goto('./');

@@ -2,6 +2,16 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.30] - 2027-01-01 22:48 UTC - Möwen über dem Meer
+
+### Neu
+
+- Ab und zu ruft in der Ferne eine Möwe über dem Meeresrauschen
+
+### Behoben
+
+- Das Meeresrauschen schwillt ohne kurze Unterbrechungen an und ab
+
 ## [0.1.29] - 2027-01-01 22:42 UTC - Das Meer ist überall zu hören
 
 ### Neu
