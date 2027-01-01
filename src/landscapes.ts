@@ -13,7 +13,7 @@ type Colours = readonly [
 const NIGHT_COLOURS: Colours = ['#172b38', '#6ea3a0', '#447480', '#264d5a', '#415452', '#2a3b3b'];
 /* The bell tower of Rungholt */
 const belfry = (c: Colours) =>
-  p('M690 520V250l10-10h100l10 10v270z', c[2]) +
+  p('M690 545V250l10-10h100l10 10v295z', c[2]) +
   p('M684 250L750 90l66 160z', c[3]) +
   p('M750 90l66 160h-50z', '#173a46') +
   p('M722 300q28-44 56 0v56h-56z', '#0f2a33') +
@@ -159,12 +159,15 @@ const wattSky = () =>
     ],
     FLYING_GULL,
   );
+/* A rise far away. It fades into the land at its foot, or it would seem to float. */
+const rise = (d: string, colour: string, id: string) =>
+  `<defs><linearGradient id="rise-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="${colour}"/><stop offset=".95" stop-color="${colour}" stop-opacity="0"/></linearGradient></defs>` +
+  p(d, `url(#rise-${id})`);
 const wattHorizon = (c: Colours) =>
   // Three halligen with their houses, sheep and a windmill
-  p(
-    'M640 474Q700 458 800 456Q900 458 960 476zM0 480Q120 448 260 462L330 480zM1330 482Q1440 452 1600 456V486z',
-    '#7c8a80',
-  ) +
+  rise('M610 492Q700 458 800 456Q900 458 990 492z', '#7c8a80', 'a') +
+  rise('M-60 496Q20 458 140 458Q260 458 360 496z', '#7c8a80', 'b') +
+  rise('M1290 498Q1400 458 1530 456H1600V498z', '#7c8a80', 'c') +
   all(
     [
       [740, 462, 0.62],
@@ -172,7 +175,7 @@ const wattHorizon = (c: Colours) =>
       [852, 462, 0.55],
       [90, 463, 0.9],
       [160, 459, 1.05],
-      [216, 463, 0.7],
+      [216, 465, 0.7],
       [1450, 466, 0.8],
       [1510, 463, 1],
     ],
@@ -203,7 +206,11 @@ const wattHorizon = (c: Colours) =>
     .join('') +
   l('M84 500L238 478 396 462', c[3], 2);
 const wattGround = (c: Colours) =>
-  p('M0 512Q300 500 620 514T1600 508V524Q800 530 0 524z', '#5f6650', 'opacity=".6"') +
+  p(
+    'M0 512Q300 500 620 514T1600 508V532Q1240 536 880 526Q700 518 500 520Q200 524 0 534z',
+    '#5f6650',
+    'opacity=".6"',
+  ) +
   ripples(150, 13, c[5]) +
   puddle('M930 612Q1010 598 1120 604Q1190 614 1150 628Q1040 640 960 630z') +
   puddle('M210 560Q270 551 340 556Q380 563 340 570Q260 574 210 560z') +
@@ -307,9 +314,9 @@ const halligSky = () =>
     2.2,
   );
 const mound = (c: Colours) =>
-  p('M-170 10Q-90 -50 0 -52 90 -50 170 10z', c[3]) +
-  p('M10 -52Q90 -50 170 10H96Q70 -34 10 -52z', '#3f5345', 'opacity=".55"') +
-  l('M-150 2Q-84 -42 -66 -46', '#8aa37f', 3, 'opacity=".7"') +
+  p('M-170 10Q-110 -50 -66 -52H66Q120 -48 170 10z', c[3]) +
+  p('M10 -52H66Q120 -48 170 10H96Q70 -34 10 -52z', '#3f5345', 'opacity=".55"') +
+  l('M-152 0Q-112 -42 -74 -47', '#8aa37f', 3, 'opacity=".7"') +
   // Path and garden fence
   p('M-22 -48Q-30 -24 -58 10H-30Q-10 -20 -8 -48z', '#a99a78', 'opacity=".75"') +
   // House with a thatched roof
@@ -337,14 +344,14 @@ const mound = (c: Colours) =>
   p('M-14 -48V-76Q-6 -82 2 -76V-48z', '#2f5a5c') +
   l('M-1 -60v2', '#d8b27a', 2) +
   // Tree, bent by the wind
-  p('M78 -46q-4-60 18-74 24 16 18 74z', '#4c6350') +
-  p('M96 -120q24 16 18 74h-14q8 -40 -4 -74z', '#37493b') +
+  p('M78 -40q-4-66 18-80 24 16 18 80z', '#4c6350') +
+  p('M96 -120q24 16 18 80h-14q8 -40 -4 -80z', '#37493b') +
   l('M-118 -18V-32M-104 -24V-38M-90 -30V-44M-122 -26L-86 -42', '#6b5a45', 2.5);
 const halligHorizon = (c: Colours) =>
-  at([180, 486, 1], mound(c)) +
-  at([620, 486, 0.6], mound(c)) +
-  at([1230, 486, 1.15], mound(c)) +
-  p('M760 482Q850 458 960 480z', '#7d9484') +
+  at([180, 520, 1], mound(c)) +
+  at([620, 516, 0.6], mound(c)) +
+  at([1230, 524, 1.15], mound(c)) +
+  rise('M730 496Q790 462 855 462Q920 462 980 496z', '#7d9484', 'a') +
   all(
     [
       [838, 470, 0.5],
@@ -352,11 +359,11 @@ const halligHorizon = (c: Colours) =>
     ],
     HOUSE,
   ) +
-  at([330, 498, 0.9], HAYSTACK) +
-  at([1040, 500, 1.1], HAYSTACK) +
-  at([1078, 502, 0.8], HAYSTACK) +
-  at([470, 500, 0.9], WIND_TREE) +
-  at([1468, 500, 1.2], WIND_TREE);
+  at([344, 519, 0.9], HAYSTACK) +
+  at([1030, 530, 1.1], HAYSTACK) +
+  at([1068, 531, 0.8], HAYSTACK) +
+  at([470, 519, 0.9], WIND_TREE) +
+  at([1468, 530, 1.2], WIND_TREE);
 const halligGround = (c: Colours) =>
   // Grass in two greens, with the dark edge of a ditch
   p('M0 540Q240 526 470 542T900 548Q760 566 520 562T0 566z', '#8a9868', 'opacity=".5"') +
@@ -482,7 +489,9 @@ const wreckHorizon = (c: Colours) =>
     '#6d5a62',
     4,
   ) +
-  p('M396 480Q440 466 494 482zM936 480Q980 468 1034 482zM1500 480Q1550 462 1590 480z', '#6d5a62') +
+  rise('M370 494Q410 470 445 470Q480 470 520 494z', '#6d5a62', 'a') +
+  rise('M910 494Q950 470 985 470Q1020 470 1060 494z', '#6d5a62', 'b') +
+  rise('M1470 494Q1510 468 1545 468Q1580 468 1620 494z', '#6d5a62', 'c') +
   `<g transform="translate(760 540) scale(.5) rotate(-5)">${wreck(c)}</g>` +
   `<g transform="translate(210 540) rotate(-8)">${wreck(c)}</g>` +
   `<g transform="translate(1290 540) scale(1.25) rotate(10)">${wreck(c)}</g>`;
@@ -617,10 +626,10 @@ const forestHorizon = (c: Colours) =>
     })
     .join('') +
   // A fallen trunk
-  l('M640 506L830 488', c[3], 20) +
-  l('M644 500L826 483', '#587363', 3, 'opacity=".8"') +
-  l('M700 498L690 466M760 492L776 462', c[3], 7) +
-  o(834, 488, 6, 10, '#8a7a5c');
+  l('M640 516L830 508', c[3], 20) +
+  l('M644 510L826 502', '#587363', 3, 'opacity=".8"') +
+  l('M700 510L690 478M760 508L776 476', c[3], 7) +
+  o(834, 508, 6, 10, '#8a7a5c');
 const forestGround = (c: Colours) =>
   // Dark pools with duckweed
   p(
@@ -733,7 +742,7 @@ const craters = (x: number, y: number) =>
     '#d9cfae',
     'opacity=".5"',
   ) + p(`M${x + 10} ${y - 32}q8 -2 10 6q-4 6 -10 2z`, '#d9cfae', 'opacity=".4"');
-/* Gabled houses, narrow and tall as in an old trading town, with their feet at 520 */
+/* Gabled houses, narrow and tall as in an old trading town, whose feet are hidden behind the edge of the ground */
 const TOWN_HOUSES = ['#264d5a', '#2c5866', '#214552'] as const;
 const townHouse = (x: number, width: number, high: number, i: number) => {
   const top = 520 - high;
@@ -754,15 +763,15 @@ const townHouse = (x: number, width: number, high: number, i: number) => {
       ? `M${x} ${top}v-14h${step}v-14h${step}v-14h${step}v-12h${step * 2}v12h${step}v14h${step}v14h${step}v14z`
       : `M${x - 4} ${top}L${middle} ${top - width * 0.72}L${x + width + 4} ${top}z`;
   return (
-    p(`M${x} 520V${top}H${x + width}V520z`, TOWN_HOUSES[i % 3] ?? '#264d5a') +
+    p(`M${x} 545V${top}H${x + width}V545z`, TOWN_HOUSES[i % 3] ?? '#264d5a') +
     p(gable, i % 2 ? (TOWN_HOUSES[i % 3] ?? '#264d5a') : '#1a3a46') +
     l(
-      i % 2 ? `M${x} ${top - 14}V520` : `M${x - 4} ${top}L${middle} ${top - width * 0.72}`,
+      i % 2 ? `M${x} ${top - 14}V545` : `M${x - 4} ${top}L${middle} ${top - width * 0.72}`,
       '#5d8f96',
       2,
       'opacity=".7"',
     ) +
-    p(`M${x + width * 0.72} 520V${top}H${x + width}V520z`, '#122b35', 'opacity=".4"') +
+    p(`M${x + width * 0.72} 545V${top}H${x + width}V545z`, '#122b35', 'opacity=".4"') +
     windows +
     o(middle, top - 14, 4, 4, i % 3 ? '#15323d' : '#ffe1a0')
   );
@@ -772,14 +781,14 @@ const town = (houses: readonly (readonly [x: number, width: number, high: number
 /* The bell tower with its stones, its clock and the bell */
 const tower = (c: Colours) =>
   belfry(c) +
-  p('M782 520V250l18 0l10 10v260z', '#264d5a', 'opacity=".55"') +
+  p('M782 520V250l18 0l10 10v285z', '#264d5a', 'opacity=".55"') +
   l('M690 380H810M690 440H810M686 262H814', '#6ea3a0', 3, 'opacity=".55"') +
   l(
     'M698 400h16M730 412h18M764 400h16M702 424h14M744 430h16M700 460h18M736 472h16M772 458h16M704 490h14M752 496h18M700 340h12M790 344h12M702 362h16',
     '#2f5f6b',
     3,
   ) +
-  p('M741 520V478Q750 466 759 478V520z', '#15323d') +
+  p('M741 545V478Q750 466 759 478V545z', '#15323d') +
   o(750, 404, 15, 15, '#15323d') +
   o(750, 404, 12, 12, '#d9cfae') +
   l('M750 404V395M750 404L756 408', '#15323d', 2) +
@@ -804,7 +813,7 @@ const BATS = l(
 const rungholtHorizon = (c: Colours) =>
   // Roofs far behind, then the houses on both sides of the tower
   p(
-    'M0 520V410l40-34 40 34v-26l50-40 46 40v40l60-44 50 44v-30l56-44 60 44v40l60-40 56 40v92zM980 520v-96l50-40 50 40v-36l60-46 54 46v36l60-42 60 42v-44l50-38 56 38v44l60-44 60 44v96z',
+    'M0 545V410l40-34 40 34v-26l50-40 46 40v40l60-44 50 44v-30l56-44 60 44v40l60-40 56 40v117zM980 545v-121l50-40 50 40v-36l60-46 54 46v36l60-42 60 42v-44l50-38 56 38v44l60-44 60 44v121z',
     c[2],
     'opacity=".55"',
   ) +
@@ -831,12 +840,12 @@ const rungholtHorizon = (c: Colours) =>
   ]) +
   // The town wall and its gate
   p(
-    'M0 520V500H14V492H28V500H42V492H56V500H70V492H84V500H98V492H112V500H126V492H140V500H640V520z',
+    'M0 545V500H14V492H28V500H42V492H56V500H70V492H84V500H98V492H112V500H126V492H140V500H640V545z',
     '#1a3a46',
     'opacity=".8"',
   ) +
-  p('M560 520V470Q590 440 620 470V520z', '#2c5866') +
-  p('M574 520V482Q590 466 606 482V520z', '#122b35') +
+  p('M560 545V470Q590 440 620 470V545z', '#2c5866') +
+  p('M574 545V482Q590 466 606 482V545z', '#122b35') +
   tower(c) +
   at([850, 210, 1.2], BATS) +
   at([600, 260, 1], BATS);
@@ -881,6 +890,7 @@ const LAMP_POST =
   p('M-5 -68H5L7 -82H-7z', '#ffe1a0') +
   p('M-12 -84H12L0 -94z', '#1a2c31');
 const ruin =
+  o(24, 1, 32, 5, '#0d1f22', 'opacity=".4"') +
   p('M0 0V-60L12 -54L20 -66L34 -48L48 -52V0z', '#3f5557') +
   p('M34 -48L48 -52V0H34z', '#2c4043') +
   p('M12 0V-26Q20 -36 28 -26V0z', '#1b2c2f') +
@@ -896,12 +906,12 @@ const rungholtGround = (c: Colours) =>
     [
       [330, 556, 0.8],
       [1180, 560, 0.85],
-      [1500, 590, 1.15],
+      [1565, 634, 1.25],
       [90, 590, 1.1],
     ],
     LAMP_POST,
   ) +
-  at([1300, 580, 1], ruin) +
+  at([1230, 598, 1], ruin) +
   at([190, 590, 1.1], ruin) +
   at([1430, 690, 1.1], PLANKED_BOAT) +
   p('M980 590L1040 580L1043 587L983 597zM440 690L500 704L497 711L437 697z', '#4b4a44') +
@@ -936,7 +946,7 @@ const startSky = () =>
   cloud([820, 130, 0.9], 0.3, '#1f3d49');
 const startHorizon = (c: Colours) =>
   p(
-    'M830 520v-70l48-38 50 38v-26l40-30 40 30v96zM1170 520v-90l52-40 52 40v-50l46-38 50 38v46l60-44 58 44v-30l56-42 56 42v104z',
+    'M830 545v-95l48-38 50 38v-26l40-30 40 30v121zM1170 545v-115l52-40 52 40v-50l46-38 50 38v46l60-44 58 44v-30l56-42 56 42v129z',
     c[2],
     'opacity=".5"',
   ) +
@@ -950,7 +960,7 @@ const startHorizon = (c: Colours) =>
     [1456, 64, 116],
     [1526, 58, 130],
   ]) +
-  p('M980 520V500H1400V520z', '#1a3a46', 'opacity=".7"') +
+  p('M980 545V500H1400V545z', '#1a3a46', 'opacity=".7"') +
   `<g transform="translate(330 0)">${tower(c)}</g>` +
   at([1180, 220, 1.2], BATS) +
   at([1330, 270, 1], BATS);
@@ -961,12 +971,12 @@ const startGround = (c: Colours) =>
   all(
     [
       [1180, 560, 0.85],
-      [1500, 590, 1.15],
+      [1565, 634, 1.25],
       [900, 548, 0.7],
     ],
     LAMP_POST,
   ) +
-  at([1330, 580, 1], ruin) +
+  at([1230, 598, 1], ruin) +
   at([1400, 690, 1.1], PLANKED_BOAT) +
   all(
     [
@@ -1082,8 +1092,8 @@ export function scene(chapter: number, lightX?: number) {
     `<defs><linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[4]}"/><stop offset="1" stop-color="${c[5]}"/></linearGradient>` +
     `<linearGradient id="wet" gradientUnits="userSpaceOnUse" x1="0" y1="530" x2="0" y2="800"><stop offset="0" stop-color="${c[1]}" stop-opacity=".95"/><stop offset=".5" stop-color="${c[1]}" stop-opacity=".5"/><stop offset="1" stop-color="${c[0]}" stop-opacity=".35"/></linearGradient>` +
     `<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}" stop-opacity="0"/><stop offset="1" stop-color="${c[1]}" stop-opacity=".5"/></linearGradient></defs>` +
-    p('M0 520V462Q180 436 420 452T880 440 1300 456 1600 444V520z', c[2], 'opacity=".45"') +
-    p('M0 520V476Q300 456 640 474T1200 462 1600 480V520z', c[2]) +
+    p('M0 545V462Q180 436 420 452T880 440 1300 456 1600 444V545z', c[2], 'opacity=".45"') +
+    p('M0 545V476Q300 456 640 474T1200 462 1600 480V545z', c[2]) +
     horizon(c) +
     p('M0 400H1600V530H0z', 'url(#haze)') +
     p('M0 900V528Q400 500 820 520T1600 516V900z', 'url(#ground)') +
