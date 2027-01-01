@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { ADDRESS, SERVER } from '../src/address.ts';
-import { scene, START_SCENE } from '../src/art.ts';
+import { scene, START_SCENE } from '../src/landscapes.ts';
 import {
   type Card,
   CARDS,

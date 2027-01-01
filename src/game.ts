@@ -1,6 +1,6 @@
 /* The game on the page: draws it, takes the input and shows one after the other what happens in a fight.
    The rules are in src/rules.ts, the HTML is in src/screens.ts. */
-import { impact, scene, sceneLight, START_SCENE, water } from './art.ts';
+import { impact } from './art.ts';
 import {
   chronicle,
   createCode,
@@ -22,6 +22,7 @@ import {
   type RelicId,
 } from './content.ts';
 import { texts } from './i18n.ts';
+import { scene, sceneLight, START_SCENE, water } from './landscapes.ts';
 import * as rules from './rules.ts';
 import { fight, run } from './rules.ts';
 import {

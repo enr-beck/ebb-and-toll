@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.25] - 2027-01-01 20:38 UTC - Das Watt aus der Nähe
+
+### Geändert
+
+- Die drei Helden und die Gegner des ersten Kapitels haben viel mehr Details, von der Laterne am Gürtel bis zu den Seepocken auf dem Panzer
+- Im Watt gibt es Halligen am Horizont, Wolken, Rippeln im Sand, Möwen und eine Salzwiese
+
 ## [0.1.24] - 2027-01-01 20:23 UTC - Lebensbalken, die sich abheben
 
 ### Geändert

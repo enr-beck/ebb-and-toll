@@ -5,7 +5,8 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { chromium, type Page } from '@playwright/test';
 import { preview } from 'vite';
-import { heroDrawing, scene, START_SCENE } from '../src/art.ts';
+import { heroDrawing } from '../src/art.ts';
+import { scene, START_SCENE } from '../src/landscapes.ts';
 import { highlights, parseChangelog } from '../src/changelog.ts';
 import { heroPicture } from '../src/chronicle-art.ts';
 import type { CardId, EnemyId, HeroId } from '../src/content.ts';

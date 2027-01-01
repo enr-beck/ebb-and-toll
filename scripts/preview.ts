@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
-import { heroDrawing, scene, START_SCENE } from '../src/art.ts';
+import { heroDrawing } from '../src/art.ts';
+import { scene, START_SCENE } from '../src/landscapes.ts';
 import type { HeroId } from '../src/content.ts';
 
 /* The size that most of them expect, with everything important away from the edges */

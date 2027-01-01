@@ -1,6 +1,6 @@
 /* Everything there is to find in the game: cards, relics, enemies, events and so on, without their texts,
    which are in src/lang/. What they do is written with the functions of src/rules.ts. */
-import type { SpriteId } from './art.ts';
+import type { SpriteId } from './sprites.ts';
 import {
   addBrew,
   addCard,
