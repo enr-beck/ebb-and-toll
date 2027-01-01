@@ -2,6 +2,18 @@
 
 Was sich für Spieler in Ebb & Toll: The Bells of Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.10] - 2027-01-01 15:44 UTC - Leichterer Einstieg
+
+### Neu
+
+- **Hinweise im richtigen Moment:** Triffst du zum ersten Mal einen Gefährten, findest ein Relikt, wählst eine Karte oder erreichst deine Warft, erklärt das Spiel es dir einmal. „Einführung wiederholen“ in den Einstellungen holt alle Hinweise zurück.
+- **Das Regelheft** erklärt Kämpfe, Karten, Gefährten, Orte und Zustände. Du findest es auf dem Startbildschirm und im Menü.
+- **Seltenheit und Klasse in Worten:** Fahre über eine Karte, um beides zu lesen.
+
+### Geändert
+
+- **Gefährten sind leichter zu verstehen:** Im Kampf leuchtet ihr Knopf, solange sie helfen können, sonst zeigt er, wie viele Runden sie noch ruhen. Auf der Karte steht, wer dabei ist und wann du wechseln kannst.
+
 ## [0.1.9] - 2027-01-01 15:19 UTC - Karten ziehen
 
 ### Neu

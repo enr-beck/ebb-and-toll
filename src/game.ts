@@ -1,12 +1,21 @@
 /* The game on the page: draws it, takes the input and shows one after the other what happens in a fight.
    The rules are in src/rules.ts, the HTML is in src/screens.ts. */
 import { impact, scene, sceneLight, water } from './art.ts';
-import { chronicle, createCode, level, loadAll, loadCode, saveAll } from './chronicle.ts';
+import {
+  chronicle,
+  createCode,
+  level,
+  loadAll,
+  loadCode,
+  saveAll,
+  saveChronicle,
+} from './chronicle.ts';
 import {
   type BuildingId,
   CARDS,
   type CompanionId,
   type HeroId,
+  type LessonId,
   OMENS,
   type OmenId,
   type RelicId,
@@ -14,7 +23,15 @@ import {
 import { texts } from './i18n.ts';
 import * as rules from './rules.ts';
 import { fight, run } from './rules.ts';
-import { type Dialog, dialogHtml, pageHtml, sceneNumber, ui, unlockedAt } from './screens.ts';
+import {
+  currentLesson,
+  type Dialog,
+  dialogHtml,
+  pageHtml,
+  sceneNumber,
+  ui,
+  unlockedAt,
+} from './screens.ts';
 import { sound, useSound } from './sound.ts';
 import { $, show } from './view.ts';
 
@@ -43,7 +60,20 @@ export function drawScene() {
   document.body.classList.toggle('flood', inFight && rules.isFlood());
   document.body.classList.toggle('dim', isShown() && !inFight);
 }
+/* Whoever goes on without confirming a hint has had it in view too. */
+function learn(id: LessonId) {
+  if (!chronicle.lessons.includes(id)) chronicle.lessons.push(id);
+}
+function followLesson() {
+  const lesson = currentLesson();
+  if (ui.lesson && ui.lesson !== lesson) {
+    learn(ui.lesson);
+    saveChronicle();
+  }
+  ui.lesson = lesson;
+}
 function draw(keepScroll = false) {
+  followLesson();
   const marked = ui.page === 'campaign' && rules.inFight() && rules.living().some(isMarked);
   if (!marked) ui.marked = null;
   $('tip').hidden = true;
@@ -393,6 +423,7 @@ type Result = 'drawn' | 'keepScroll' | undefined;
 
 function home() {
   ui.dialog = null;
+  ui.lesson = null;
   ui.page = 'setup';
   onHome();
   show('start');
@@ -449,8 +480,13 @@ const ACTIONS: Record<string, (value: string) => Result> = {
   hint: () => {
     chronicle.hints++;
   },
+  learn: (value) => {
+    learn(value as LessonId);
+    return 'keepScroll';
+  },
   hints: () => {
     chronicle.hints = 0;
+    chronicle.lessons = [];
     ui.dialog = null;
   },
   createCode: () => {

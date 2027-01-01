@@ -210,6 +210,94 @@ test('every screen fits', async ({ page }) => {
   await expectToFit(page);
 });
 
+test('each hint appears once, when it is needed', async ({ page }) => {
+  await skipHints(page);
+  const lesson = page.locator('.lesson');
+  const understood = lesson.locator('button');
+  rules.newRun('warden', 0, 'denseFog', 1, 3);
+  rules.addCompanion('nisPuk');
+  await openRun(page);
+  await expect(lesson).toContainText(de.lessons.companion);
+  await expectToFit(page);
+  await understood.click();
+  await expect(lesson).toHaveCount(0);
+
+  await page.locator('.place.open').first().click();
+  await expect(lesson).toContainText(de.lessons.call);
+  await expectToFit(page);
+  /* Doing it counts as having understood it */
+  await action(page, 'call').click();
+  await expect(lesson).toHaveCount(0);
+  await expect(page.locator('.companions button')).toBeDisabled();
+  await expect(page.locator('.companions button')).toContainText(de.fight.resting(3));
+
+  /* Not after a reload, because skipHints starts the chronicle anew with every load */
+  const stored = await page.evaluate((key) => localStorage.getItem(key), KEY + 'chronicle');
+  expect(JSON.parse(stored!)).toMatchObject({ lessons: ['companion', 'call'] });
+});
+
+test('a reward explains relics first, then cards', async ({ page }) => {
+  rules.newRun('warden', 0, 'denseFog', 1, 3);
+  const cards = [{ id: 'pileDriver' as const, upgraded: false }];
+  rules.run.tasks = [{ kind: 'reward', source: 'fight', lines: [], relics: ['amber'], cards }];
+  await openRun(page);
+  const lesson = page.locator('.lesson');
+  await expect(lesson).toContainText(de.lessons.relic);
+  await action(page, 'learn').click();
+  await expect(lesson).toContainText(de.lessons.cards);
+  await expectToFit(page);
+  await action(page, 'takeCard').click();
+  await expect(page.locator('.map')).toBeVisible();
+  await expect(lesson).toHaveCount(0);
+});
+
+test('companions show who comes along and how to switch', async ({ page }) => {
+  await skipHints(page);
+  rules.newRun('warden', 0, 'denseFog', 1, 3);
+  rules.addCompanion('nisPuk');
+  rules.addCompanion('ole');
+  await openRun(page);
+  const { map } = de;
+  const along = page.locator('.along');
+  await expect(along).toHaveText(`${map.companionsAlong(1, 1)}, ${map.changeCompanion}.`);
+  const chosen = page.locator('.side [data-do="takeAlong"].on');
+  await expect(chosen).toContainText(de.companions.ole.name);
+  await page.locator('[data-do="takeAlong"][data-value="nisPuk"]').click();
+  await expect(chosen).toHaveCount(1);
+  await expect(chosen).toContainText(de.companions.nisPuk.name);
+});
+
+test('the tooltip of a card names its rarity and class', async ({ page }, { project }) => {
+  test.skip(project.name === 'phone', 'there is nothing to hover with');
+  await openFight(page, 'pileDriver', 'mud');
+  const tip = page.locator('#tip');
+  await page.locator('[data-card="pileDriver"]').hover();
+  await expect(tip).toContainText(`${de.card.rarities[1]}, ${de.heroes.warden.name}`);
+  await expect(tip).toContainText(de.terms.ebb.text);
+  await page.locator('[data-card="mud"]').hover();
+  await expect(tip).toContainText(de.card.burden);
+});
+
+test('the rulebook opens from the start screen and from the menu', async ({ page }) => {
+  await page.goto('./');
+  const title = page.locator('#dialog h2');
+  for (const language of ['en', 'de'] as const) {
+    await page.locator('#language').selectOption(language);
+    await page.locator('#open-rules').click();
+    await expect(title).toHaveText(LANGUAGES[language].rulebook.title);
+    await expectToFit(page);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#dialog')).toBeHidden();
+  }
+  rules.newRun('warden', 0, 'denseFog', 1, 3);
+  await openRun(page);
+  await page.keyboard.press('Escape');
+  await page.locator('#dialog [data-value="rules"]').click();
+  await expect(title).toHaveText(de.rulebook.title);
+  await action(page, 'close').first().click();
+  await expect(page.locator('.map')).toBeVisible();
+});
+
 test('giving up ends the campaign and fills the chronicle', async ({ page }) => {
   rules.newRun('warden', 0, 'denseFog', 1, 3);
   await openRun(page);

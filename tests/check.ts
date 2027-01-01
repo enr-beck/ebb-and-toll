@@ -103,8 +103,17 @@ for (const hero of Object.keys(HEROES) as HeroId[])
   for (const value of [null, 5, [], {}, 'run']) assert.equal(readRun(value), null);
 
   const fresh = readChronicle(null);
-  assert.deepEqual(readChronicle({ memories: -3, achievements: ['x'], storms: [] }), fresh);
-  const used = { ...fresh, memories: 70, achievements: ['mudPrince'], sound: false };
+  assert.deepEqual(
+    readChronicle({ memories: -3, achievements: ['x'], storms: [], lessons: ['x'] }),
+    fresh,
+  );
+  const used = {
+    ...fresh,
+    memories: 70,
+    achievements: ['mudPrince'],
+    sound: false,
+    lessons: ['cards', 'terp'],
+  };
   assert.deepEqual(readChronicle(used), used);
 }
 

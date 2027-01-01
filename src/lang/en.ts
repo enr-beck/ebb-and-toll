@@ -55,6 +55,10 @@ const en: Texts = {
     fades: 'Fades.',
     now: 'Now',
     cost: (n) => `Costs ${n}.`,
+    rarities: { 0: 'Starting card', 1: 'Common', 2: 'Uncommon', 3: 'Rare' },
+    anyClass: 'for all classes',
+    made: { name: 'Created', text: 'only for this fight' },
+    useless: 'only gets in your way',
   },
   terms: {
     block: { name: 'Block', text: 'Absorbs damage. Expires at the start of your next turn.' },
@@ -74,6 +78,13 @@ const en: Texts = {
     fog: { name: 'Fog', text: 'In the first turn you see no intentions.' },
     sluice: 'Open the sluice',
     pause: (n) => `Then rests for ${n} turns.`,
+    ready: 'ready',
+    readyTip: { name: 'Ready', text: 'Click to call. Costs no energy.' },
+    resting: (n) => `${n} left`,
+    restingTip: (n) => ({
+      name: 'Resting',
+      text: n === 1 ? 'Ready again next turn.' : `Ready again in ${n} turns.`,
+    }),
     drawPile: 'Draw pile',
     discard: 'Discard',
     faded: 'Faded',
@@ -109,6 +120,16 @@ const en: Texts = {
     'Cards cost energy. Drag a card onto an enemy or into the field. You can also click one after the other, in any order. Or press the number keys, and E ends the turn.',
     'At the top you see the tide. Some cards only work at ebb or flood, and some enemies are stronger then. The dots show how many turns it stays.',
   ],
+  lessons: {
+    cards:
+      'The frame shows how rare a card is: grey is common, blue uncommon, gold rare. You do not have to take one: with a small deck, you draw your best cards more often.',
+    relic:
+      'A relic works by itself until the campaign ends. Your relics are at the top left. Hover over one to read what it does.',
+    companion:
+      'Companions join you in every fight and are never used up. At first only one comes along. Once you know several, you can switch here for free before each fight.',
+    call: 'Your companion helps when you call: click the glowing button above your hero. It costs no energy. Afterwards they rest for a few turns, so feel free to call early.',
+    terp: 'You come here after every chapter. Each building is paid for with driftwood. What you do not spend, you keep for the next time.',
+  },
   understood: 'Got it',
   places: {
     fight: { name: 'Fight', text: 'Thalers, driftwood and a card.' },
@@ -133,6 +154,10 @@ const en: Texts = {
     shards: { name: 'Bell shards', text: 'Three of them lead to a hidden ending.' },
     shardCount: (n) => `Bell shards ${n} of 3`,
     companions: 'Companions',
+    companionsAlong: (n, room) => `${n} of ${room} with you`,
+    changeCompanion: 'click to switch',
+    addCompanion: 'click to take along',
+    along: 'with you',
     places: 'Places',
     terp: 'Terp',
     omen: 'Omen',
@@ -226,6 +251,72 @@ const en: Texts = {
     load: 'Load code',
     home: 'To the title',
     giveUp: 'Give up the campaign',
+  },
+  rulebook: {
+    title: 'Rulebook',
+    goal: 'You walk through five chapters. On the map you choose your way from place to place, and at the end of each chapter a boss awaits. Along the way, your deck gets better.',
+    fight: 'Fight',
+    turn: [
+      {
+        name: 'Turn',
+        text: 'You draw 5 cards and have 3 energy to play them. What is left goes to the discard pile. Then the enemies act.',
+      },
+      {
+        name: 'Draw pile',
+        text: 'When it is empty, the discard pile is shuffled and becomes the new draw pile.',
+      },
+      {
+        name: 'Intention',
+        text: 'Above each enemy you see what it does next. A blade with a number is damage.',
+      },
+    ],
+    tide: {
+      name: 'Tide',
+      text: 'Ebb and flood take turns. Some cards only work at one of them, and some enemies are stronger then.',
+    },
+    brews: {
+      name: 'Brews',
+      text: 'Work once and cost no energy. You can carry 3.',
+    },
+    cards: 'Cards',
+    cardsIntro:
+      'The frame shows how rare a card is, the colour around the cost its class. Hover over a card to read both.',
+    frames: { 1: 'Grey frame, also on starting cards.', 2: 'Blue frame.', 3: 'Golden frame.' },
+    onlyFor: 'Only this class finds them.',
+    forAll: { name: 'All classes', text: 'Every class can find them.' },
+    types: {
+      attack: 'Deals damage.',
+      skill: 'Everything else, for example block or new cards.',
+      power: 'Works until the end of the fight. You play it only once.',
+      burden: 'Does not help and takes the place of other cards. Merchants take it off you.',
+    },
+    upgraded: {
+      name: 'Upgraded',
+      text: 'A + after the name. Each card can be upgraded once.',
+    },
+    companions: 'Companions',
+    companionRules: [
+      {
+        name: 'Taking along',
+        text: 'One comes with you, with the Boathouse two. On the map you switch for free.',
+      },
+      {
+        name: 'Calling',
+        text: 'In a fight, click the button above your hero. It costs no energy.',
+      },
+      {
+        name: 'Resting',
+        text: 'After helping, they rest for 3 or 4 turns. In the next fight they are ready at once.',
+      },
+    ],
+    places: 'Places',
+    terp: {
+      name: 'Terp',
+      text: 'After each chapter. With driftwood you build what helps you for the rest of the campaign.',
+    },
+    supplies: 'What you carry',
+    relics: { name: 'Relics', text: 'Work by themselves until the campaign ends.' },
+    statuses: 'Statuses',
   },
   giveUp: {
     title: 'Really give up?',
