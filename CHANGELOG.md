@@ -2,6 +2,17 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.13] - 2027-01-01 15:59 UTC - A chronicle with pictures
+
+### Added
+
+- In the chronicle, every achievement has a medal and every ending you have seen has a picture. ([#14](https://github.com/enr-beck/ebb-and-toll/pull/14))
+
+### Changed
+
+- When choosing your class, you see where each one comes from. ([#14](https://github.com/enr-beck/ebb-and-toll/pull/14))
+- Windows are made of the same paper as the sea chart. ([#14](https://github.com/enr-beck/ebb-and-toll/pull/14))
+
 ## [0.1.12] - 2027-01-01 15:54 UTC - Larger figures in fights
 
 ### Changed

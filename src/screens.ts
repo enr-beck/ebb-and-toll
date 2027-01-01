@@ -4,6 +4,7 @@ import { hero as heroFigure, icon, type IconId, sprite, START_SCENE } from './ar
 import { CARD_ART } from './card-art.ts';
 import { bank, chartBackground, chartMark } from './chart.ts';
 import { chronicle, isRunning, isUnlocked, level } from './chronicle.ts';
+import { achievementPicture, endingPicture, heroPicture, portrait } from './chronicle-art.ts';
 import {
   ACHIEVEMENT_IDS,
   BREWS,
@@ -706,7 +707,7 @@ function setupHtml() {
       value: id,
       disabled: !isUnlocked(id),
       classes: hero === id ? 'on' : '',
-      label: `${heroFigure(id)}<h3>${name}</h3><span>${about}</span>`,
+      label: `${heroPicture(id)}<h3>${name}</h3><span>${about}</span>`,
     });
   });
   const omenButtons = each(omens, (id) =>
@@ -773,21 +774,21 @@ function chronicleHtml() {
   const reached = level();
   const from = at(LEVELS, reached - 1);
   const to = LEVELS[reached];
-  const entry = (isDone: boolean, name: string, text: string) =>
-    `<div class="${isDone ? '' : 'missing'}"><b>${escape(name)}</b>${escape(text)}</div>`;
+  const entry = (isDone: boolean, name: string, text: string, picture: string) =>
+    `<div class="${isDone ? '' : 'missing'}">${picture}<span><b>${escape(name)}</b>${escape(text)}</span></div>`;
   const endingEntries = each(keysOf(texts.endings), (id) => {
     const { name, text } = texts.endings[id];
     return endings.includes(id)
-      ? entry(true, name, text.split('\n')[0] ?? '')
-      : entry(false, t.untold, '');
+      ? entry(true, name, text.split('\n')[0] ?? '', endingPicture(id))
+      : entry(false, t.untold, '', endingPicture(null));
   });
   const heroEntries = each(keysOf(HEROES), (id) =>
-    entry(isUnlocked(id), texts.heroes[id].name, t.hero(wins[id], storms[id])),
+    entry(isUnlocked(id), texts.heroes[id].name, t.hero(wins[id], storms[id]), portrait(id)),
   );
   const achievementEntries = each(ACHIEVEMENT_IDS, (id) => {
     const isDone = achievements.includes(id);
     const { name, text } = texts.achievements[id];
-    return entry(isDone, isDone ? `${name} ✓` : name, text);
+    return entry(isDone, isDone ? `${name} ✓` : name, text, achievementPicture(id));
   });
   const goal =
     to === undefined
@@ -796,8 +797,8 @@ function chronicleHtml() {
   const progress = to === undefined ? 100 : ((memories - from) / (to - from)) * 100;
   return wideSheet(`<h2>${t.title}</h2><p><b>${t.level(reached, LEVELS.length)}</b>, ${t.memories(memories)} ${escape(goal)}</p>
     <div class="progress"><i style="width:${progress}%"></i></div>
-    <h3>${t.endings}</h3><div class="entries">${endingEntries}</div><h3>${t.heroes}</h3><div class="entries">${heroEntries}</div>
-    <h3>${t.achievements(achievements.length, ACHIEVEMENT_IDS.length)}</h3><div class="entries">${achievementEntries}</div>
+    <h3>${t.endings}</h3><div class="entries told">${endingEntries}</div><h3>${t.heroes}</h3><div class="entries medals">${heroEntries}</div>
+    <h3>${t.achievements(achievements.length, ACHIEVEMENT_IDS.length)}</h3><div class="entries medals">${achievementEntries}</div>
     <div class="row left">${mainButton('close', texts.common.close)}</div>`);
 }
 /* Uses the texts that also explain things during the game, so that both always say the same. */
