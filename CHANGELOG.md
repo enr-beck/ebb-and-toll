@@ -2,6 +2,16 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.30] - 2027-01-01 22:48 UTC - Gulls over the sea
+
+### Added
+
+- Now and then, a gull calls in the distance over the sound of the sea ([#36](https://github.com/enr-beck/ebb-and-toll/pull/36))
+
+### Fixed
+
+- The sound of the sea swells and fades without short gaps ([#36](https://github.com/enr-beck/ebb-and-toll/pull/36))
+
 ## [0.1.29] - 2027-01-01 22:42 UTC - The sea can be heard everywhere
 
 ### Added

@@ -1,4 +1,4 @@
-/* All sounds are made here, there are no files: the sea in the background, and short tones. */
+/* All sounds are made here, there are no files: the sea and the gulls in the background, and short tones. */
 import type { EffectKind } from './rules.ts';
 
 let context: AudioContext | null = null;
@@ -14,14 +14,18 @@ let hasFocus = true;
 const isAudible = () =>
   settings.sound && (settings.backgroundSound || (hasFocus && !document.hidden));
 
-/* Four seconds of noise that swell like waves, again and again */
+/* Twelve seconds of noise that swell like waves, again and again. What comes after the end fades out over
+   the beginning, so that the noise has no gap where it starts again. */
 function startSea(audio: AudioContext) {
-  const buffer = audio.createBuffer(1, audio.sampleRate * 4, audio.sampleRate);
+  const buffer = audio.createBuffer(1, audio.sampleRate * 12, audio.sampleRate);
   const data = buffer.getChannelData(0);
+  const { length } = data;
+  const fade = audio.sampleRate;
   let value = 0;
-  for (let i = 0; i < data.length; i++) {
+  for (let i = 0; i < length + fade; i++) {
     value = (value + 0.02 * (Math.random() * 2 - 1)) / 1.02;
-    data[i] = value * 3.5 * Math.min(1, i / 4000, (data.length - i) / 4000);
+    const share = i < length ? Math.min(1, i / fade) : 1 - (i - length) / fade;
+    data[i % length] = (data[i % length] ?? 0) + value * 3.5 * Math.sqrt(share);
   }
   const noise = new AudioBufferSourceNode(audio, { buffer, loop: true });
   const waves = new GainNode(audio, { gain: 0.6 });
@@ -33,6 +37,33 @@ function startSea(audio: AudioContext) {
   swell.start();
 }
 
+/* Now and then a distant gull calls a few times, each call rising quickly and falling slowly. The pause
+   before it is part of the clock of all sounds, so that gulls do not pile up while that is stopped. */
+function startGulls(audio: AudioContext) {
+  const start = audio.currentTime + 10 + Math.random() * 25;
+  const calls = 1 + Math.floor(Math.random() * 4);
+  const pitch = 0.85 + Math.random() * 0.3;
+  const voice = new OscillatorNode(audio, { type: 'sawtooth' });
+  const volume = new GainNode(audio, { gain: 0 });
+  for (let i = 0; i < calls; i++) {
+    const at = start + i * 0.45;
+    voice.frequency.setValueAtTime(900 * pitch, at);
+    voice.frequency.exponentialRampToValueAtTime(1500 * pitch, at + 0.08);
+    voice.frequency.exponentialRampToValueAtTime(800 * pitch, at + 0.38);
+    volume.gain.setValueAtTime(0, at);
+    volume.gain.linearRampToValueAtTime(0.03, at + 0.06);
+    volume.gain.linearRampToValueAtTime(0, at + 0.38);
+  }
+  voice
+    .connect(new BiquadFilterNode(audio, { type: 'bandpass', frequency: 1800 }))
+    .connect(volume)
+    .connect(new StereoPannerNode(audio, { pan: Math.random() * 1.6 - 0.8 }))
+    .connect(audio.destination);
+  voice.onended = () => startGulls(audio);
+  voice.start(start);
+  voice.stop(start + calls * 0.45);
+}
+
 /* Stopping the clock of all sounds silences them, and later they go on where they were. The state of the
    context lags behind, so it is no help in deciding whether there is something to do. */
 async function update() {
@@ -41,6 +72,7 @@ async function update() {
     if (!context) {
       context = new AudioContext();
       startSea(context);
+      startGulls(context);
     }
     await context.resume();
   } catch {
