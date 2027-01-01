@@ -67,6 +67,8 @@ export const ui = {
 interface Named {
   name: string;
   text: string;
+  /* Its icon as HTML */
+  sign?: string;
 }
 const keysOf = <K extends string>(table: Record<K, unknown>) => Object.keys(table) as K[];
 function at<T>(list: readonly T[], index: number): T {
@@ -83,10 +85,68 @@ const each = <T>(list: readonly T[], html: (item: T, index: number) => string) =
   list.map(html).join('');
 
 const tipLines = (list: readonly Named[]) =>
-  each(list, ({ name, text }) => `<div><b>${escape(name)}</b> ${escape(text)}</div>`);
+  each(
+    list,
+    ({ name, text, sign = '' }) => `<div>${sign}<b>${escape(name)}</b> ${escape(text)}</div>`,
+  );
 const tipOf = (list: readonly Named[]) => `data-tip="${escape(tipLines(list))}"`;
 const tip = (name: string, text: string) => tipOf([{ name, text }]);
-const tipFor = ({ name, text }: Named) => tip(name, text);
+const tipFor = (term: Named) => tipOf([term]);
+
+/* ---------- Icons of statuses and terms ---------- */
+
+type Tone = 'harm' | 'help' | 'lasting' | 'plain';
+const token = (id: IconId, tone: Tone = 'plain') => `<i class="token ${tone}">${icon(id)}</i>`;
+const STATUS_ICONS: Record<StatusId, IconId> = {
+  strength: 'strength',
+  footing: 'boot',
+  breach: 'breach',
+  numb: 'numb',
+  brittle: 'brittle',
+  salt: 'salt',
+  stakes: 'stakes',
+  ward: 'ward',
+  mending: 'mending',
+  turf: 'turf',
+  goldenRing: 'ring',
+  reserve: 'energy',
+  foresight: 'eye',
+  solidGround: 'dyke',
+  flotsam: 'chest',
+  surf: 'wave',
+  nimble: 'hand',
+  wreckRight: 'hook',
+  blackSails: 'boat',
+  reverb: 'echo',
+  resonance: 'note',
+  hourBell: 'bell',
+  bronzeSkin: 'shield',
+  eternalTone: 'endless',
+  memento: 'ghost',
+  beachFire: 'campfire',
+  lunarPull: 'moon',
+  compass: 'compass',
+  flatsWalker: 'steps',
+  seaLegs: 'anchor',
+};
+/* Statuses that the rulebook explains. All others come from a single card each. */
+const COMMON: readonly StatusId[] = [
+  'salt',
+  'breach',
+  'numb',
+  'brittle',
+  'stakes',
+  'ward',
+  'strength',
+  'footing',
+  'mending',
+];
+const statusSign = (id: StatusId) =>
+  token(
+    STATUS_ICONS[id],
+    rules.HARMFUL.includes(id) ? 'harm' : COMMON.includes(id) ? 'help' : 'lasting',
+  );
+const statusTerm = (id: StatusId): Named => ({ ...texts.status[id], sign: statusSign(id) });
 
 interface Button {
   do?: string;
@@ -164,29 +224,28 @@ function cardText(copy: Offer, live: boolean) {
     text += ` (${rules.attackValue(at(values, 0) + Math.min(10, run.wood), onlyEnemy())})`;
   return text + (card.fades ? ` ${texts.card.fades}` : '');
 }
-const EXPLAINED: readonly StatusId[] = [
-  'salt',
-  'breach',
-  'numb',
-  'stakes',
-  'ward',
-  'strength',
-  'footing',
-];
 /* Explains the words that the text of the card uses */
 function cardTerms({ id }: Offer): Named[] {
   const { text } = texts.cards[id];
   const { block, loot, chime, fades, ebb, flood } = texts.terms;
   const uses = (word: string) => new RegExp(`\\b${word}\\b(?!-)`, 'i').test(text);
-  const { stakes } = texts.status;
   return [
-    ...[block, loot, chime].filter(({ name }) => uses(name)),
-    ...(CARDS[id].fades || uses(fades.name) ? [fades] : []),
+    ...[
+      { ...block, sign: token('shield') },
+      { ...loot, sign: token('coin') },
+      { ...chime, sign: token('bell') },
+    ].filter(({ name }) => uses(name)),
+    ...(CARDS[id].fades || uses(fades.name) ? [{ ...fades, sign: token('fades') }] : []),
     ...(text.includes('[E:') ? [ebb] : []),
     ...(text.includes('[F:') ? [flood] : []),
-    ...EXPLAINED.map((status) => texts.status[status]).filter(
-      (status) => uses(status.name) || (status === stakes && uses(texts.oneStake)),
-    ),
+    ...keysOf(STATUS_ICONS)
+      .filter(
+        (status) =>
+          CARDS[id].gives?.includes(status) ||
+          (COMMON.includes(status) &&
+            (uses(texts.status[status].name) || (status === 'stakes' && uses(texts.oneStake)))),
+      )
+      .map(statusTerm),
   ];
 }
 /* Rarity and class, in words */
@@ -228,6 +287,7 @@ function cardHtml(copy: Offer & { free?: boolean }, options: CardOptions = {}) {
     ${card.cost >= 0 ? `<span class="cost ${cost < card.cost ? 'cheaper' : ''}">${cost}</span>` : ''}
     <span class="card-name">${escape(texts.cards[copy.id].name)}${copy.upgraded ? '+' : ''}</span>
     <span class="card-art">${cardPicture(copy.id)}</span>
+    ${card.gives ? `<span class="gives">${each(card.gives, statusSign)}</span>` : ''}
     <i class="gem"></i>
     <span class="card-text"><span>${cardText(copy, options.live ?? false)}</span></span>
     <span class="card-type ">${icon(TYPE_ICONS[card.type])}${texts.card[card.type]}</span></${tag}>`;
@@ -264,7 +324,7 @@ const statusHtml = (status: rules.Status) =>
     if (!value) return '';
     const { name } = texts.status[id];
     const number = value === 1 && WITHOUT_ONE.includes(id) ? '' : ` ${value}`;
-    return `<span class="${rules.HARMFUL.includes(id) ? 'bad' : ''}" ${tipFor(texts.status[id])}>${name}${number}</span>`;
+    return `<span class="${rules.HARMFUL.includes(id) ? 'bad' : ''}" ${tipFor(statusTerm(id))}>${statusSign(id)}${name}${number}</span>`;
   });
 
 /* ---------- Bar at the top ---------- */
@@ -330,12 +390,14 @@ function intentHtml(enemy: rules.Enemy) {
     : '';
   const signs: [unknown, IconId][] = [
     [move.block, 'shield'],
-    [move.player ?? move.adds, 'storm'],
-    [move.self ?? move.allies ?? move.heals, 'fire'],
+    [move.adds, 'sack'],
+    [move.heals, 'heart'],
     [move.summons, 'note'],
     [move.turnsTide, 'wave'],
   ];
-  return `<div class="intent" ${tip(name, moveText(move))}>${damage}${each(signs, ([shown, id]) => (shown ? icon(id) : ''))}</div>`;
+  const given = { ...move.player, ...move.self, ...move.allies };
+  const statuses = keysOf(STATUS_ICONS).filter((id) => given[id]);
+  return `<div class="intent" ${tip(name, moveText(move))}>${damage}${each(signs, ([shown, id]) => (shown ? icon(id) : ''))}${each(statuses, statusSign)}</div>`;
 }
 function enemyTraits(enemy: rules.Enemy) {
   const { floodBonus, ebbBonus, rage } = ENEMIES[enemy.id];
@@ -842,12 +904,14 @@ function chronicleHtml() {
 }
 /* Uses the texts that also explain things during the game, so that both always say the same. */
 function rulebookHtml() {
-  const { rulebook: t, card, terms, status, bar } = texts;
-  const entry = ({ name, text }: Named, sign = '') =>
-    `<div ${sign && 'class="signed"'}>${sign}<span><b>${escape(name)}</b>${escape(text)}</span></div>`;
+  const { rulebook: t, card, terms, bar } = texts;
+  const entry = ({ name, text }: Named, sign: string) =>
+    `<div class="signed">${sign}<span><b>${escape(name)}</b>${escape(text)}</span></div>`;
   const section = (title: string, entries: string, intro = '') =>
     `<h3>${escape(title)}</h3>${intro && `<p>${escape(intro)}</p>`}<div class="entries">${entries}</div>`;
-  const list = (entries: readonly Named[]) => each(entries, (named) => entry(named));
+  /* Each entry with the icon at the same place of the other list */
+  const list = (entries: readonly Named[], signs: readonly string[]) =>
+    each(entries, (named, i) => entry(named, at(signs, i)));
   const swatch = (classes: string) => `<i class="swatch card ${classes}"></i>`;
   const close = plainButton('close', texts.common.close);
   const rarities = each([1, 2, 3] as const, (rarity) =>
@@ -857,17 +921,38 @@ function rulebookHtml() {
     entry({ name: texts.heroes[id].name, text: t.onlyFor }, swatch(`cost-only ${id}`)),
   );
   const types = each(keysOf(t.types), (type) =>
-    entry({ name: card[type], text: t.types[type] }, icon(TYPE_ICONS[type])),
+    entry({ name: card[type], text: t.types[type] }, token(TYPE_ICONS[type])),
   );
-  const places = each(PLACES, (kind) => entry(texts.places[kind], icon(kind)));
-  const statuses = [...EXPLAINED, 'brittle', 'mending'] as const;
+  const places = each(PLACES, (kind) =>
+    entry(texts.places[kind], token(kind, kind === 'monster' ? 'harm' : 'plain')),
+  );
+  const fightSigns = [
+    token('cards'),
+    token('stack'),
+    token('blade', 'harm'),
+    token('shield'),
+    token('wave'),
+    brewPicture('doubleGrain'),
+  ];
+  const supplySigns = [
+    token('heart', 'harm'),
+    token('lantern', 'lasting'),
+    lootPicture('thalers'),
+    lootPicture('wood'),
+    relicPicture('conch'),
+    lootPicture('loot'),
+    lootPicture('bell'),
+  ];
   return wideSheet(`<div class="between top"><h2>${t.title}</h2>${close}</div><p class="prose">${t.goal}</p>
-    ${section(t.fight, list([...t.turn, terms.block, t.tide, t.brews]))}
-    ${section(t.cards, rarities + classes + entry(t.forAll, swatch('cost-only')) + types + list([terms.fades, t.upgraded]), t.cardsIntro)}
-    ${section(t.companions, list(t.companionRules))}
-    ${section(t.places, places + list([t.terp]))}
-    ${section(t.supplies, list([bar.life, bar.lanterns, bar.thalers, bar.wood, t.relics, terms.loot, terms.chime]))}
-    ${section(t.statuses, list(statuses.map((id) => status[id])))}
+    ${section(t.fight, list([...t.turn, terms.block, t.tide, t.brews], fightSigns))}
+    ${section(t.cards, rarities + classes + entry(t.forAll, swatch('cost-only')) + types + list([terms.fades, t.upgraded], [token('fades'), token('upgrade', 'help')]), t.cardsIntro)}
+    ${section(t.companions, list(t.companionRules, [companionPicture('nisPuk'), token('hand', 'lasting'), token('moon')]))}
+    ${section(t.places, places + entry(t.terp, token('house', 'help')))}
+    ${section(t.supplies, list([bar.life, bar.lanterns, bar.thalers, bar.wood, t.relics, terms.loot, terms.chime], supplySigns))}
+    ${section(
+      t.statuses,
+      each(COMMON, (id) => entry(texts.status[id], statusSign(id))),
+    )}
     <div class="row left">${close}</div>`);
 }
 const DIALOGS: Record<Exclude<Dialog, null>, () => string> = {

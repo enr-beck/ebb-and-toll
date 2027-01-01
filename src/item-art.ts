@@ -3,6 +3,7 @@ import { l, o, p } from './art.ts';
 import { type BrewId, BREWS, type CompanionId, type RelicId } from './content.ts';
 import {
   barrel,
+  bell,
   FOAM,
   GLOW,
   GRASS,
@@ -355,6 +356,7 @@ const log = (x: number, y: number, turn: number) =>
       o(20, 0, 2, 3, WOOD),
   );
 const LOOT = {
+  bell: bell(32, 46, 0.95),
   thalers: [
     [20, 50],
     [44, 50],
