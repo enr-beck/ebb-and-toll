@@ -123,6 +123,11 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
   assert.equal(fight.chime, 4, 'the Note fades and already counts');
   fight = playFirst('saltCrystal', { flood: true });
   assert.deepEqual([dealt(), enemy.status.salt, fight.hand.length], [6, 5, 1]);
+  playFirst('ringOut');
+  rules.gainChime(rules.MAX_CHIME);
+  assert.equal(dealt(), rules.BELL_DAMAGE, 'a bell strike');
+  for (const [id, { terms }] of Object.entries(LANGUAGES))
+    assert.match(terms.chime.text, new RegExp(`\\b${rules.BELL_DAMAGE}\\b`), id);
   /* What only the chronicle unlocks for a hero has to be worth the wait */
   for (const [id, { class: cardClass, level, rarity }] of Object.entries(CARDS))
     if (level && cardClass !== 'any') assert.equal(rarity, 3, `${id} is unlocked, but not rare`);

@@ -875,8 +875,8 @@ export const CARDS: Record<CardId, Card> = {
     type: 'attack',
     rarity: 1,
     cost: 1,
-    values: [8, 2],
-    upgraded: [11, 3],
+    values: [9, 2],
+    upgraded: [12, 3],
     play: (v, enemy) => {
       attack(enemy, v[0]);
       gainLoot(v[1]);
@@ -888,8 +888,8 @@ export const CARDS: Record<CardId, Card> = {
     rarity: 1,
     cost: 1,
     gives: ['salt'],
-    values: [4],
-    upgraded: [6],
+    values: [5],
+    upgraded: [7],
     play: (v) => affectAll('salt', v[0]),
   }),
   duckAway: card({
@@ -931,8 +931,8 @@ export const CARDS: Record<CardId, Card> = {
     type: 'skill',
     rarity: 1,
     cost: 1,
-    values: [3],
-    upgraded: [4],
+    values: [4],
+    upgraded: [5],
     play: (v) => {
       draw(v[0]);
       discardRandom();
@@ -1072,7 +1072,7 @@ export const CARDS: Record<CardId, Card> = {
     class: 'wrecker',
     type: 'power',
     rarity: 3,
-    cost: 2,
+    cost: 1,
     gives: ['wreckRight'],
     values: [3],
     upgraded: [2],
@@ -1084,7 +1084,7 @@ export const CARDS: Record<CardId, Card> = {
     class: 'wrecker',
     type: 'attack',
     rarity: 3,
-    cost: 2,
+    cost: 1,
     values: [1],
     upgraded: [2],
     play: (v) => {
@@ -1097,8 +1097,8 @@ export const CARDS: Record<CardId, Card> = {
     type: 'attack',
     rarity: 3,
     cost: 1,
-    values: [4],
-    upgraded: [5],
+    values: [5],
+    upgraded: [7],
     play: (v, enemy) => attack(enemy, v[0], fight.played),
   }),
   boardAndSeize: aimed({
@@ -1107,8 +1107,8 @@ export const CARDS: Record<CardId, Card> = {
     rarity: 3,
     cost: 3,
     fades: true,
-    values: [26, 40],
-    upgraded: [35, 60],
+    values: [32, 40],
+    upgraded: [42, 60],
     play: (v, enemy) => {
       attack(enemy, v[0]);
       if (enemy.life <= 0) gainThalers(v[1]);
@@ -1119,8 +1119,8 @@ export const CARDS: Record<CardId, Card> = {
     type: 'power',
     rarity: 3,
     level: 2,
-    cost: 3,
-    upgradedCost: 2,
+    cost: 2,
+    upgradedCost: 1,
     gives: ['blackSails'],
     values: [],
     upgraded: [],
@@ -1275,8 +1275,8 @@ export const CARDS: Record<CardId, Card> = {
     type: 'attack',
     rarity: 1,
     cost: 2,
-    values: [15],
-    upgraded: [20],
+    values: [17],
+    upgraded: [23],
     play: (v, enemy) => {
       attack(enemy, v[0]);
       if (enemy.life <= 0) gainChime(6);
@@ -1330,8 +1330,8 @@ export const CARDS: Record<CardId, Card> = {
     type: 'skill',
     rarity: 2,
     cost: 1,
-    values: [2, 1],
-    upgraded: [3, 2],
+    values: [2, 2],
+    upgraded: [3, 3],
     play: (v) => {
       draw(v[0]);
       gainChime(v[1]);
@@ -1422,8 +1422,8 @@ export const CARDS: Record<CardId, Card> = {
     type: 'attack',
     rarity: 3,
     cost: 2,
-    values: [4, 4],
-    upgraded: [6, 5],
+    values: [6, 5],
+    upgraded: [8, 7],
     play: (v) => {
       attackAll(v[0]);
       damageAll(fight.faded.length * v[1]);
@@ -1805,6 +1805,7 @@ export const RELICS: Record<RelicId, Relic> = {
     rarity: 0,
     fightStart: () => {
       gainLoot(2);
+      gainBlock(5);
       gain('foresight', 1);
       affectAll('numb', 1);
     },
@@ -1813,7 +1814,7 @@ export const RELICS: Record<RelicId, Relic> = {
     rarity: 0,
     fightStart: () => {
       gainChime(3);
-      gainBlock(5);
+      gainBlock(8);
     },
   },
   amber: { rarity: 1, won: () => heal(4) },

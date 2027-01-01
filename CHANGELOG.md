@@ -2,6 +2,17 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.20] - 2027-01-01 19:16 UTC - Stronger Wrecker and Bell Ringer
+
+### Changed
+
+- Plunder, Brine, Kitbag, Last Raid and Board and Seize are stronger. ([#26](https://github.com/enr-beck/ebb-and-toll/pull/26))
+- Right of Wreck, Salt Desert and Black Sails cost 1 less energy. ([#26](https://github.com/enr-beck/ebb-and-toll/pull/26))
+- The Wrecker’s Lamp also gives 5 block at the start of each fight. ([#26](https://github.com/enr-beck/ebb-and-toll/pull/26))
+- A bell strike deals 16 damage instead of 14. ([#26](https://github.com/enr-beck/ebb-and-toll/pull/26))
+- Canon, Death Knell and Requiem are stronger. ([#26](https://github.com/enr-beck/ebb-and-toll/pull/26))
+- The Tuning Fork gives 8 block instead of 5. ([#26](https://github.com/enr-beck/ebb-and-toll/pull/26))
+
 ## [0.1.19] - 2027-01-01 18:50 UTC - Rare cards from the chronicle
 
 ### Changed

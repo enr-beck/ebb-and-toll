@@ -2,6 +2,17 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.20] - 2027-01-01 19:16 UTC - Stärkere Strandräuberin und Glöcknerin
+
+### Geändert
+
+- Plündern, Lake, Seesack, Letzter Raubzug und Kapergriff sind stärker.
+- Strandrecht, Salzwüste und Schwarze Segel kosten 1 Energie weniger.
+- Die Irrlampe gibt zu Beginn jedes Kampfes zusätzlich 5 Block.
+- Ein Glockenschlag verursacht 16 statt 14 Schaden.
+- Kanon, Totengeläut und Requiem sind stärker.
+- Die Stimmgabel gibt 8 statt 5 Block.
+
 ## [0.1.19] - 2027-01-01 18:50 UTC - Seltene Karten aus der Chronik
 
 ### Geändert
