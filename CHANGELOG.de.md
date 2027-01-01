@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.28] - 2027-01-01 22:37 UTC - Warft, Feuerstelle und Ereignisse im Detail
+
+### Geändert
+
+- Die Gebäude auf der Warft, die Feuerstelle, die Ereignisse und die Chronik haben viel mehr Details
+- Auch Schiffe, Glocken, Laternen, Häuser und Menschen auf den Karten sind detaillierter gezeichnet
+
 ## [0.1.27] - 2027-01-01 20:51 UTC - Der Wald und Rungholt im Detail
 
 ### Geändert
