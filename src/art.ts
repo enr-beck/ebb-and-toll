@@ -451,6 +451,36 @@ const figure = (drawing: string) =>
   `<svg viewBox="0 -8 200 202" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${drawing}</svg>`;
 export const sprite = (id: SpriteId, [light, dark]: readonly [string, string]) =>
   figure(SPRITES[id](light, dark));
+/* Where each sprite ends at the top, in the middle where its intent floats: between the claws of the crab, for example.
+   Measured in the drawing, where the feet stand at 194. */
+const TOPS: Record<SpriteId, number> = {
+  crab: 69,
+  worm: 24,
+  bird: 57,
+  jellyfish: 28,
+  ghost: 22,
+  human: 14,
+  mud: 5,
+  rat: 75,
+  ox: 27,
+  eel: 27,
+  rider: 11,
+  wave: 21,
+  clam: 30,
+  ray: 48,
+  kraken: 18,
+  figurehead: 24,
+  diver: 8,
+  tree: -4,
+  wisp: 22,
+  stag: 7,
+  wolf: 44,
+  monk: 10,
+  organ: 1,
+  bell: 18,
+};
+/* How tall a sprite is, as a share of its picture */
+export const spriteHeight = (id: SpriteId) => (194 - TOPS[id]) / 202;
 /* Only what is in the picture, for larger pictures */
 export const spriteDrawing = (id: SpriteId, [light, dark]: readonly [string, string]) =>
   SPRITES[id](light, dark);

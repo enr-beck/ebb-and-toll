@@ -1,6 +1,6 @@
 /* Everything the game shows, as HTML made from the campaign. What a click on data-do="…" does is in
    src/game.ts. Texts and numbers are all our own, nothing comes from outside. */
-import { hero as heroFigure, icon, type IconId, sprite, START_SCENE } from './art.ts';
+import { hero as heroFigure, icon, type IconId, sprite, spriteHeight, START_SCENE } from './art.ts';
 import { CARD_ART } from './card-art.ts';
 import { bank, chartBackground, chartMark, hallig } from './chart.ts';
 import { chronicle, isRunning, isUnlocked, level } from './chronicle.ts';
@@ -437,7 +437,7 @@ function enemyHtml(enemy: rules.Enemy) {
   const kind = ENEMIES[enemy.id];
   const { name } = texts.enemies[enemy.id];
   return `<div class="figure ${kind.rank ? 'big' : ''} ${isAiming() ? 'targetable' : ''} ${ui.marked === enemy.key ? 'marked' : ''}" data-key="${enemy.key}" data-do="target" data-value="${enemy.key}">
-    ${intentHtml(enemy)}<div class="picture" ${tip(name, enemyTraits(enemy))}>${standing(sprite(kind.sprite, kind.colours))}${blockHtml(enemy.block)}</div>
+    <div class="stand" style="--tall:${spriteHeight(kind.sprite).toFixed(3)}"><div class="picture" ${tip(name, enemyTraits(enemy))}>${standing(sprite(kind.sprite, kind.colours))}${blockHtml(enemy.block)}</div>${intentHtml(enemy)}</div>
     ${lifeHtml(enemy.life, enemy.maxLife, enemy.block)}<div class="figure-name">${escape(name)}</div><div class="status">${statusHtml(enemy.status)}</div></div>`;
 }
 function playerHtml() {

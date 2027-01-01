@@ -343,6 +343,20 @@ test('a phone on its side shows the whole fight', async ({ page }) => {
   await expectToFit(page);
 });
 
+test('the intent of an enemy floats right above its head', async ({ page }) => {
+  rules.newRun('warden', 0, 'leanYear', 1, 3);
+  rules.startFight(['oldEdibleCrab'], 'fight');
+  await openRun(page);
+  // The eyes of the crab end at 69 of 202, between its claws
+  const picture = (await page.locator('.enemies .picture').boundingBox())!;
+  const intent = (await page.locator('.intent').boundingBox())!;
+  const size = Math.min(picture.width / 200, picture.height / 202);
+  const head = picture.y + picture.height - (194 - 69) * size;
+  const gap = head - intent.y - intent.height;
+  expect(gap).toBeGreaterThan(0);
+  expect(gap).toBeLessThan(16);
+});
+
 test('each hint appears once, when it is needed', async ({ page }) => {
   await skipHints(page);
   const lesson = page.locator('.lesson');
