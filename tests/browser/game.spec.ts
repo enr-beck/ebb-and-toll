@@ -246,6 +246,53 @@ test('a hidden hallig is a detour that stays in the chronicle', async ({ page })
   await expectToFit(page);
 });
 
+test('a large window shows everything larger, but still without scrolling', async ({ page }) => {
+  test.skip(test.info().project.name === 'phone', 'Only for large windows');
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, '{"hints":99,"lessons":["terp"]}'),
+    KEY + 'chronicle',
+  );
+  const screens: Record<string, () => void> = {
+    merchant: () => {
+      rules.run.screen = 'merchant';
+      rules.openMerchant();
+    },
+    campfire: () => (rules.run.screen = 'campfire'),
+    turningPoint: () => (rules.run.screen = 'turningPoint'),
+    terp: () => {
+      rules.goToTerp();
+    },
+    fight: () => {
+      rules.startFight(['dykeRat'], 'fight');
+      for (let i = 0; i < 10; i++) rules.fight.hand[i] ??= rules.newCard('strike');
+    },
+  };
+  for (const height of [953, 1080]) {
+    await page.setViewportSize({ width: 1916, height });
+    for (const [name, prepare] of Object.entries(screens)) {
+      rules.newRun('warden', 0, 'denseFog', 10, 3);
+      prepare();
+      await openRun(page);
+      await expect(page.locator('.page'), name).not.toBeEmpty();
+      const hidden = await page
+        .locator('.page')
+        .evaluate((element) => element.scrollHeight - element.clientHeight);
+      expect(hidden, `${name} at ${height}`).toBeLessThanOrEqual(0);
+    }
+    /* The hand leaves the button free, and a dragged card stays under the mouse */
+    const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
+    const last = await box('.hand .card:last-child');
+    expect(last.x + last.width).toBeLessThan((await box('.turn .btn')).x + 20);
+    await page.mouse.move(last.x + last.width / 2, last.y + 90);
+    await page.mouse.down();
+    await page.mouse.move(900, 400, { steps: 4 });
+    await page.mouse.move(1300, 300, { steps: 4 });
+    const dragged = await box('.dragged');
+    expect(Math.abs(dragged.x + dragged.width / 2 - 1300)).toBeLessThan(4);
+    await page.mouse.up();
+  }
+});
+
 test('each hint appears once, when it is needed', async ({ page }) => {
   await skipHints(page);
   const lesson = page.locator('.lesson');

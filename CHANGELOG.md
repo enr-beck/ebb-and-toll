@@ -2,6 +2,15 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.21] - 2027-01-01 19:46 UTC - More room in large windows
+
+### Changed
+
+- In large windows, rewards, your hand, small decks and the merchant's goods are much larger ([#27](https://github.com/enr-beck/ebb-and-toll/pull/27))
+- Large decks, the chronicle and the rulebook use the width, so you scroll less ([#27](https://github.com/enr-beck/ebb-and-toll/pull/27))
+- Events, places and the terp have larger pictures and texts ([#27](https://github.com/enr-beck/ebb-and-toll/pull/27))
+- Behind rewards and your deck, the sea chart no longer shows through ([#27](https://github.com/enr-beck/ebb-and-toll/pull/27))
+
 ## [0.1.20] - 2027-01-01 19:16 UTC - Stronger Wrecker and Bell Ringer
 
 ### Changed

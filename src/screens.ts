@@ -636,8 +636,8 @@ const banner = (drawing: string, size = '320 80') =>
   `<svg class="banner" viewBox="0 0 ${size}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${drawing}</svg>`;
 const sheet = (title: string, text: string, more = '', picture = '') =>
   `<div class="center"><div class="sheet">${banner(picture)}<h2>${escape(title)}</h2><div class="prose">${escape(text)}</div>${more}</div></div>`;
-const wideSheet = (content: string) =>
-  `<div class="center"><div class="sheet wide">${content}</div></div>`;
+const wideSheet = (content: string, kind = '') =>
+  `<div class="center"><div class="sheet wide ${kind}">${content}</div></div>`;
 const next = (action: string) =>
   `<div class="row left">${mainButton(action, texts.common.next)}</div>`;
 
@@ -743,7 +743,7 @@ function campfireHtml() {
 }
 function merchantHtml() {
   const { merchant: t } = texts;
-  const wares = each(run.wares, (ware, i) => {
+  const wareHtml = (ware: rules.Ware, i: number) => {
     const affordable = run.thalers >= ware.price && rules.hasRoomFor(ware);
     const buy = { do: 'buy', value: i };
     const html =
@@ -753,14 +753,17 @@ function merchantHtml() {
           ? relicItem(ware.relic, buy)
           : brewItem(ware.brew, buy);
     return `<div class="ware ${ware.sold ? 'sold' : ''}">${html}<span class="price ${affordable ? '' : 'too-high'}">${icon('coin')}${ware.price}</span></div>`;
-  });
+  };
+  /* In a large window, cards and everything else have a row each */
+  const shelf = (cards: boolean) =>
+    `<div class="shelf">${each(run.wares, (ware, i) => ((ware.kind === 'card') === cards ? wareHtml(ware, i) : ''))}</div>`;
   const remove = plainButton(
     'payRemoval',
     t.remove(rules.removalPrice()),
     '',
     !rules.canPayRemoval(),
   );
-  return `<div class="center market">${banner(merchantPicture(run.hero))}<h2>${t.title}</h2><div class="wares">${wares}</div><div class="row">${rules.isOmen('barrenCoast') ? '' : remove}${mainButton('toMap', t.leave)}</div></div>`;
+  return `<div class="center market"><div class="stall">${banner(merchantPicture(run.hero))}<h2>${t.title}</h2></div><div class="wares">${shelf(true)}${shelf(false)}</div><div class="row">${rules.isOmen('barrenCoast') ? '' : remove}${mainButton('toMap', t.leave)}</div></div>`;
 }
 function terpHtml() {
   const { terp: t } = texts;
@@ -775,9 +778,12 @@ function terpHtml() {
       label: `${buildingPicture(id)}<b><span>${name}</span><span>${isBuilt ? t.built : `${icon('wood')} ${BUILDINGS[id].cost}`}</span></b>${escape(text)}`,
     });
   };
-  return wideSheet(`${banner(terpPicture(run.buildings), '640 96')}<div class="between"><h2>${t.title}</h2><b class="wood">${icon('wood')} ${t.wood(run.wood)}</b></div><p class="prose">${t.text}</p>${lessonHtml('terp')}
+  return wideSheet(
+    `${banner(terpPicture(run.buildings), '640 96')}<div class="between"><h2>${t.title}</h2><b class="wood">${icon('wood')} ${t.wood(run.wood)}</b></div><p class="prose">${t.text}</p>${lessonHtml('terp')}
     <div class="buildings">${each(keysOf(BUILDINGS), building)}</div>
-    <div class="row left">${mainButton('nextChapter', t.leave(at(texts.chapters, run.chapter)))}</div>`);
+    <div class="row left">${mainButton('nextChapter', t.leave(at(texts.chapters, run.chapter)))}</div>`,
+    'broad town',
+  );
 }
 function endHtml() {
   const { end: t } = texts;
@@ -859,9 +865,12 @@ function setupHtml() {
       classes: 'btn plain',
       more: `aria-label="${label}"`,
     });
-  return wideSheet(`<h2>${t.title}</h2><div class="heroes">${heroes}</div><h3>${t.omens}</h3><div class="omens">${omenButtons}</div>
+  return wideSheet(
+    `<h2>${t.title}</h2><div class="heroes">${heroes}</div><h3>${t.omens}</h3><div class="omens">${omenButtons}</div>
     <div class="storm">${step(-1, t.lower, '−', !storm)}<b>${t.storm(storm)}</b>${step(1, t.raise, '+', storm >= highest)}<span>${stormText}</span></div>
-    <div class="row left">${mainButton('begin', t.go)}${plainButton('home', texts.common.back)}</div>${isRunning() ? `<p>${t.endsRun}</p>` : ''}`);
+    <div class="row left">${mainButton('begin', t.go)}${plainButton('home', texts.common.back)}</div>${isRunning() ? `<p>${t.endsRun}</p>` : ''}`,
+    'setup',
+  );
 }
 
 export const pageHtml = () =>
@@ -871,10 +880,12 @@ export const pageHtml = () =>
 
 /* ---------- Dialogs ---------- */
 
+/* A few cards are shown larger where the window has room for it */
+const deckSize = (cards: readonly unknown[]) => (cards.length > 14 ? '' : 'few');
 const byName = (a: Offer, b: Offer) =>
   texts.cards[a.id].name.localeCompare(texts.cards[b.id].name, texts.locale);
 const pileHtml = (title: string, cards: readonly CardCopy[]) =>
-  `<div class="center"><h2>${title}</h2><div class="deck">${each(cards, (card) => cardHtml(card)) || `<p>${texts.piles.empty}</p>`}</div>${mainButton('close', texts.common.close)}</div>`;
+  `<div class="center"><h2>${title}</h2><div class="deck ${deckSize(cards)}">${each(cards, (card) => cardHtml(card)) || `<p>${texts.piles.empty}</p>`}</div>${mainButton('close', texts.common.close)}</div>`;
 
 function settingsHtml() {
   const { settings: t } = texts;
@@ -927,11 +938,14 @@ function chronicleHtml() {
       ? t.complete
       : t.next(to - memories, unlockedAt(reached + 1).join(', ') || t.moreChoice);
   const progress = to === undefined ? 100 : ((memories - from) / (to - from)) * 100;
-  return wideSheet(`<h2>${t.title}</h2><p><b>${t.level(reached, LEVELS.length)}</b>, ${t.memories(memories)} ${escape(goal)}</p>
+  return wideSheet(
+    `<h2>${t.title}</h2><p><b>${t.level(reached, LEVELS.length)}</b>, ${t.memories(memories)} ${escape(goal)}</p>
     <div class="progress"><i style="width:${progress}%"></i></div>
     <h3>${t.endings}</h3><div class="entries told">${endingEntries}</div><h3>${t.isles(isles.length, isleIds.length)}</h3><div class="entries told">${isleEntries}</div><h3>${t.heroes}</h3><div class="entries medals">${heroEntries}</div>
     <h3>${t.achievements(achievements.length, ACHIEVEMENT_IDS.length)}</h3><div class="entries medals">${achievementEntries}</div>
-    <div class="row left">${mainButton('close', texts.common.close)}</div>`);
+    <div class="row left">${mainButton('close', texts.common.close)}</div>`,
+    'broad',
+  );
 }
 /* Uses the texts that also explain things during the game, so that both always say the same. */
 function rulebookHtml() {
@@ -974,7 +988,8 @@ function rulebookHtml() {
     lootPicture('loot'),
     lootPicture('bell'),
   ];
-  return wideSheet(`<div class="between top"><h2>${t.title}</h2>${close}</div><p class="prose">${t.goal}</p>
+  return wideSheet(
+    `<div class="between top"><h2>${t.title}</h2>${close}</div><p class="prose">${t.goal}</p>
     ${section(t.fight, list([...t.turn, terms.block, t.tide, t.brews], fightSigns))}
     ${section(t.cards, rarities + classes + entry(t.forAll, swatch('cost-only')) + types + list([terms.fades, t.upgraded], [token('fades'), token('upgrade', 'help')]), t.cardsIntro)}
     ${section(t.companions, list(t.companionRules, [companionPicture('nisPuk'), token('hand', 'lasting'), token('moon')]))}
@@ -984,7 +999,9 @@ function rulebookHtml() {
       t.statuses,
       each(COMMON, (id) => entry(texts.status[id], statusSign(id))),
     )}
-    <div class="row left">${close}</div>`);
+    <div class="row left">${close}</div>`,
+    'broad',
+  );
 }
 const DIALOGS: Record<Exclude<Dialog, null>, () => string> = {
   deck: () => pileHtml(texts.piles.deck, run.deck.slice().sort(byName)),
@@ -1016,7 +1033,7 @@ function rewardHtml({ source, lines, relics, cards }: Extract<Task, { kind: 'rew
   const relicList = each(relics, (id) =>
     id ? relicItem(id, { more: 'tabindex="-1"' }) : `<span>${t.noRelic}</span>`,
   );
-  return `<div class="center"><h2>${t[source]}</h2>${lessonHtml('relic', 'cards')}<div class="row lines">${each(lines, line)}</div>${relicList && `<div class="row">${relicList}</div>`}
+  return `<div class="center"><h2>${t[source]}</h2>${lessonHtml('relic', 'cards')}<div class="gains"><div class="row lines">${each(lines, line)}</div>${relicList && `<div class="row">${relicList}</div>`}</div>
     ${cards.length ? `<p>${t.takeCard}</p>${offersHtml(cards)}${plainButton('skip', t.noCard)}` : mainButton('skip', texts.common.next)}</div>`;
 }
 function deckTaskHtml({
@@ -1030,7 +1047,8 @@ function deckTaskHtml({
 }) {
   const { tasks: t } = texts;
   const isUpgrade = kind === 'upgrade';
-  const cards = each(rules.cardsFor(kind).sort(byName), (card) => {
+  const list = rules.cardsFor(kind).sort(byName);
+  const cards = each(list, (card) => {
     const { cost, upgradedCost } = CARDS[card.id];
     const before = `${upgradedCost === undefined ? '' : texts.card.cost(cost)} ${cardText(card, false).replace(/<[^>]*>/g, '')}`;
     return cardHtml(isUpgrade ? { ...card, upgraded: true } : card, {
@@ -1040,7 +1058,7 @@ function deckTaskHtml({
     });
   });
   return `<div class="center"><h2>${count > 1 ? t.left(t[kind], count) : t[kind]}</h2>${isUpgrade ? `<p>${t.upgradeHint}</p>` : ''}
-    <div class="deck">${cards || `<p>${t.none}</p>`}</div>${required && cards ? '' : plainButton('skip', texts.common.skip)}</div>`;
+    <div class="deck ${deckSize(list)}">${cards || `<p>${t.none}</p>`}</div>${required && cards ? '' : plainButton('skip', texts.common.skip)}</div>`;
 }
 function taskHtml(task: Task) {
   const { rewards: t } = texts;
@@ -1050,7 +1068,7 @@ function taskHtml(task: Task) {
     case 'card':
       return `<div class="center"><h2>${t.chooseCard}</h2>${lessonHtml('cards')}${offersHtml(task.cards)}${plainButton('skip', t.noCard)}</div>`;
     case 'relic':
-      return `<div class="center"><h2>${task.boss ? t.bossRelic : t.chooseRelic}</h2>${lessonHtml('relic')}<div class="row">${each(task.relics, (id) => relicItem(id, { do: 'takeRelic', value: id }))}</div>${plainButton('skip', t.noRelicTaken)}</div>`;
+      return `<div class="center"><h2>${task.boss ? t.bossRelic : t.chooseRelic}</h2>${lessonHtml('relic')}<div class="row cards">${each(task.relics, (id) => relicItem(id, { do: 'takeRelic', value: id }))}</div>${plainButton('skip', t.noRelicTaken)}</div>`;
     default:
       return deckTaskHtml(task);
   }
