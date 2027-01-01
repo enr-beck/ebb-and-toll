@@ -2,7 +2,7 @@
    src/game.ts. Texts and numbers are all our own, nothing comes from outside. */
 import { hero as heroFigure, icon, type IconId, sprite, START_SCENE } from './art.ts';
 import { CARD_ART } from './card-art.ts';
-import { bank, chartBackground, chartMark } from './chart.ts';
+import { bank, chartBackground, chartMark, hallig } from './chart.ts';
 import { chronicle, isRunning, isUnlocked, level } from './chronicle.ts';
 import { achievementPicture, endingPicture, heroPicture, portrait } from './chronicle-art.ts';
 import { brewPicture, companionPicture, lootPicture, relicPicture } from './item-art.ts';
@@ -18,6 +18,8 @@ import {
   type EndingId,
   HEROES,
   type HeroId,
+  type IsleId,
+  ISLES,
   type LessonId,
   LEVELS,
   type Move,
@@ -34,6 +36,8 @@ import {
   buildingPicture,
   campfirePicture,
   eventPicture,
+  islePicture,
+  isleView,
   merchantPicture,
   terpPicture,
   turningPointPicture,
@@ -456,6 +460,7 @@ function pathHtml() {
   let ground = '';
   let lines = '';
   let places = '';
+  const { isle } = run;
   /* Slightly bent, like drawn by hand */
   const line = (row: number, y1: number, y2: number, walked: boolean) => {
     const bend = ((row * 5 + Math.round(y1)) % 7) - 3;
@@ -467,6 +472,7 @@ function pathHtml() {
       const y = placeY(row, column);
       const seed = run.chapter * 3 + row * 5 + column * 11;
       if (!place) {
+        if (isle?.at.join() === [row, column].join()) return;
         ground += chartMark(run.chapter, placeX(row), y, seed);
         return;
       }
@@ -491,6 +497,19 @@ function pathHtml() {
       });
     });
   });
+  if (isle) {
+    const [x, y] = [placeX(isle.at[0]), placeY(...isle.at)];
+    const isOpen = isle.state === 'open';
+    const name = isOpen ? texts.map.isle : { name: texts.isles[isle.id].title, text: '' };
+    ground += hallig(x, y, isOpen);
+    lines += `<path d="M${placeX(isle.from[0])} ${placeY(...isle.from)}L${x} ${y}" class="ford ${isOpen ? '' : 'walked'}" vector-effect="non-scaling-stroke"/>`;
+    places += button({
+      do: isOpen ? 'goToIsle' : undefined,
+      label: icon('isle'),
+      classes: `place isle ${isOpen ? 'open' : 'visited'}`,
+      more: `style="left:${x}%;top:${y}%" aria-label="${escape(name.name)}" ${isOpen ? '' : 'tabindex="-1"'} ${tipFor(name)}`,
+    });
+  }
   ground += bank(run.chapter, placeX(rules.ROWS), BOSS_Y, 0);
   const bossOpen = open[0] === 'boss';
   const boss = texts.enemies[rules.bossOfChapter()].name;
@@ -533,6 +552,7 @@ function mapHtml() {
     classes: ui.layingBoardwalk ? 'on' : '',
   });
   return `<div class="map">${pathHtml()}<div class="side">
+    ${run.isle?.state === 'open' ? section(t.isleTitle, `<p class="along">${t.isleText}</p>`) : ''}
     ${section(
       t.way,
       `<div class="scales" ${tipFor(t.scales)}><i style="left:${balance}%"></i></div>
@@ -575,6 +595,7 @@ const SIGN_ICONS: Record<SignId, IconId> = {
   double: 'double',
   burden: 'sack',
   luck: 'dice',
+  fight: 'monster',
 };
 /* What a decision brings at a glance. The text beside it says the same, so screen readers skip it. */
 function signsHtml({ companion, ...signs }: Signs) {
@@ -582,7 +603,7 @@ function signsHtml({ companion, ...signs }: Signs) {
     const amount = signs[id];
     if (amount === undefined) return '';
     const isLoss = id === 'burden' || amount === '-' || Number(amount) < 0;
-    const isOpen = amount === '?' || id === 'luck';
+    const isOpen = amount === '?' || id === 'luck' || id === 'fight';
     /* One card or relic needs no number */
     const isPlain = id === 'luck' || (amount === 1 && id !== 'coast' && id !== 'sea');
     const number =
@@ -719,6 +740,10 @@ const SCREENS: Record<rules.Screen, () => string> = {
     run.event
       ? decisionHtml(texts.events[run.event], 'toMap', eventPicture(run.event, run.hero))
       : '',
+  isle: () =>
+    run.isle
+      ? decisionHtml(texts.isles[run.isle.id], 'leaveIsle', islePicture(run.isle.id, run.hero))
+      : '',
   turningPoint: () =>
     decisionHtml(
       at(texts.turningPoints, run.chapter - 1),
@@ -809,7 +834,7 @@ export const unlockedAt = (wanted: number): string[] => [
 ];
 function chronicleHtml() {
   const { chronicle: t } = texts;
-  const { memories, endings, wins, storms, achievements } = chronicle;
+  const { memories, endings, isles, wins, storms, achievements } = chronicle;
   const reached = level();
   const from = at(LEVELS, reached - 1);
   const to = LEVELS[reached];
@@ -821,6 +846,12 @@ function chronicleHtml() {
       ? entry(true, name, text.split('\n')[0] ?? '', endingPicture(id))
       : entry(false, t.untold, '', endingPicture(null));
   });
+  const isleIds: IsleId[] = keysOf(ISLES);
+  const isleEntries = each(isleIds, (id) =>
+    isles.includes(id)
+      ? entry(true, texts.isles[id].title, texts.isles[id].lore, isleView(id))
+      : entry(false, t.unfound.name, t.unfound.text, isleView(null)),
+  );
   const heroEntries = each(keysOf(HEROES), (id) =>
     entry(isUnlocked(id), texts.heroes[id].name, t.hero(wins[id], storms[id]), portrait(id)),
   );
@@ -836,7 +867,7 @@ function chronicleHtml() {
   const progress = to === undefined ? 100 : ((memories - from) / (to - from)) * 100;
   return wideSheet(`<h2>${t.title}</h2><p><b>${t.level(reached, LEVELS.length)}</b>, ${t.memories(memories)} ${escape(goal)}</p>
     <div class="progress"><i style="width:${progress}%"></i></div>
-    <h3>${t.endings}</h3><div class="entries told">${endingEntries}</div><h3>${t.heroes}</h3><div class="entries medals">${heroEntries}</div>
+    <h3>${t.endings}</h3><div class="entries told">${endingEntries}</div><h3>${t.isles(isles.length, isleIds.length)}</h3><div class="entries told">${isleEntries}</div><h3>${t.heroes}</h3><div class="entries medals">${heroEntries}</div>
     <h3>${t.achievements(achievements.length, ACHIEVEMENT_IDS.length)}</h3><div class="entries medals">${achievementEntries}</div>
     <div class="row left">${mainButton('close', texts.common.close)}</div>`);
 }

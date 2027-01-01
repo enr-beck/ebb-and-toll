@@ -8,6 +8,7 @@ import {
   GRASS,
   LANTERN,
   medal,
+  OYSTERCATCHER,
   put,
   sailor,
   SEA,
@@ -290,6 +291,27 @@ const RELIC_ART: Record<RelicId, string> = {
     p('M32 21Q37 32 32 43Q27 32 32 21z', '#0c1213') +
     o(38, 26, 3, 3, '#fff') +
     l('M3 32Q32 -2 61 32', '#22444a', 4),
+  biikeEmber:
+    o(32, 36, 27, 25, '#ff9a4a', 'opacity=".3"') +
+    p('M8 44Q10 26 28 24Q50 20 56 40Q56 56 34 57Q12 57 8 44z', '#3a2a24') +
+    p('M14 44Q18 32 30 31Q46 29 50 42Q46 51 32 51Q18 51 14 44z', '#e2703a') +
+    p('M22 43Q26 36 33 37Q42 38 43 43Q38 47 31 47Q24 47 22 43z', '#ffcf70') +
+    l('M18 34L28 42 26 52M40 29L37 40 48 47', '#3a2a24', 2.6) +
+    p('M22 24Q14 14 24 4Q23 12 30 15Q31 21 27 25zM40 23Q35 16 42 9Q48 16 45 25z', '#ffb347'),
+  bailiffsStaff:
+    l('M14 59L42 17', WOOD_DARK, 7) +
+    l('M13 58L41 16', WOOD, 3.4) +
+    l('M22 47L27 50M32 32L37 35', GOLD, 4) +
+    p('M36 20L40 4 46 12 56 8 53 19 61 26 47 30z', GOLD) +
+    p('M47 30L61 26 53 19 56 8 50 16z', GOLD_DARK) +
+    o(46, 19, 4, 4, RED),
+  ringOfTheNameless:
+    ring(32, 39, 17, GOLD_DARK, 8) +
+    ring(31, 38, 17, GOLD, 4.6) +
+    p('M20 20L26 9H38L44 20 32 29z', '#3c5660') +
+    p('M32 29L44 20 38 9 34 20z', '#22313a') +
+    l('M32 13V23M28 17H36', SILVER, 2.4) +
+    l('M15 46q3 7 9 9', '#fff3c4', 2.6),
 };
 export const relicPicture = (id: RelicId) => picture(RELIC_ART[id]);
 
@@ -437,5 +459,6 @@ const PORTRAITS: Record<CompanionId, string> = {
       o(98, 57, 2.8, 3.4, INK) +
       l('M92 49l9 2M118 49l-9 2M98 70H110', '#8a5a44', 2.6),
   ),
+  piet: medal('#9fc2c0', `<g transform="translate(-74 -28) scale(.7)">${OYSTERCATCHER}</g>`),
 };
 export const companionPicture = (id: CompanionId) => PORTRAITS[id];

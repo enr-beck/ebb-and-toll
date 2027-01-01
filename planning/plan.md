@@ -22,3 +22,4 @@ One file per phase, created with the skill `new-phase`. Small changes need none.
 | No. | File | Goal | Status |
 |---|---|---|---|
 | 001 | [phase-001-look.md](phase-001-look.md) | A livelier look: fights, cards, map, places | done |
+| 002 | [phase-002-hidden-halligen.md](phase-002-hidden-halligen.md) | Halligen that are found by chance after fights | done |

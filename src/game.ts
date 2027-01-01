@@ -15,6 +15,7 @@ import {
   CARDS,
   type CompanionId,
   type HeroId,
+  ISLES,
   type LessonId,
   OMENS,
   type OmenId,
@@ -247,7 +248,13 @@ function showEffects() {
 /* ---------- Saving, and what stays after a campaign ---------- */
 
 function store() {
-  if (rules.hasRun())
+  if (rules.hasRun()) {
+    for (const id of run.isles) {
+      if (chronicle.isles.includes(id)) continue;
+      chronicle.isles.push(id);
+      toast(texts.toasts.isleFound(texts.isles[id].title));
+    }
+    if (chronicle.isles.length === Object.keys(ISLES).length) rules.achieve('allIsles');
     for (const id of run.achievements) {
       if (chronicle.achievements.includes(id)) continue;
       chronicle.achievements.push(id);
@@ -255,6 +262,7 @@ function store() {
       if (id === 'mudPrince') toast(texts.toasts.hero(texts.heroes.wrecker.name));
       if (id === 'wrecks') toast(texts.toasts.hero(texts.heroes.ringer.name));
     }
+  }
   saveAll();
 }
 function finishRun() {
@@ -291,6 +299,7 @@ async function afterMove() {
   else rules.afterVictory();
   rules.takeEffects();
   ui.busy = false;
+  if (run.isle?.state === 'open') toast(texts.toasts.isle);
   finishRun();
   store();
   draw();
@@ -444,6 +453,12 @@ function home() {
 }
 let onHome = () => {};
 
+/* When a fight has just begun */
+function hearFight() {
+  if (!rules.inFight()) return;
+  sound('tide');
+  rules.takeEffects();
+}
 const nextTask = () => {
   run.tasks.shift();
 };
@@ -535,9 +550,16 @@ const ACTIONS: Record<string, (value: string) => Result> = {
   go: (value) => {
     rules.goTo(value === 'boss' ? value : Number(value));
     ui.layingBoardwalk = false;
-    if (!rules.inFight()) return;
+    hearFight();
+  },
+  goToIsle: () => {
+    rules.goToIsle();
+    ui.layingBoardwalk = false;
     sound('tide');
-    rules.takeEffects();
+  },
+  leaveIsle: () => {
+    rules.leaveIsle();
+    hearFight();
   },
   boardwalk: () => {
     ui.layingBoardwalk = !ui.layingBoardwalk;

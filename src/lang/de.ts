@@ -9,6 +9,7 @@ import type {
   EnemyId,
   EventId,
   HeroId,
+  IsleId,
   LessonId,
   OmenId,
   RelicId,
@@ -198,6 +199,14 @@ const de = {
     terp: 'Warft',
     omen: 'Vorzeichen',
     boardwalk: (n: number) => `Bohlenweg legen (${n} übrig)`,
+    /* A hidden hallig that was found */
+    isle: {
+      name: 'Unbekannte Hallig',
+      text: 'Sie steht auf keiner Karte. Ein Abstecher: Danach geht dein Weg hier weiter.',
+    },
+    isleTitle: 'Ein Weg im Watt',
+    isleText:
+      'Das Wasser hat den Weg zu einer Hallig freigegeben, die auf keiner Karte steht. Gehst du vorbei, holt die See sie zurück. Nach Siegen bei Ebbe zeigen sich solche Wege öfter.',
   },
   campfire: {
     title: 'Feuerstelle',
@@ -374,6 +383,8 @@ const de = {
     complete: 'Alles ist freigeschaltet.',
     endings: 'Enden',
     untold: 'Noch nicht erzählt',
+    isles: (n: number, all: number) => `Versteckte Halligen, ${n} von ${all}`,
+    unfound: { name: 'Noch nicht entdeckt', text: 'Das Watt zeigt sie nicht jedem.' },
     heroes: 'Klassen',
     hero: (wins: number, storm: number) =>
       `${wins} ${wins === 1 ? 'Sieg' : 'Siege'}, Sturmstufe ${storm} offen`,
@@ -382,6 +393,8 @@ const de = {
   toasts: {
     achievement: (name: string) => `Erfolg: ${name}`,
     hero: (name: string) => `Neue Klasse: ${name}`,
+    isle: 'Das Wasser gibt einen alten Weg frei',
+    isleFound: (name: string) => `Neu in der Chronik: ${name}`,
     copied: 'Code kopiert',
     marked: 'Code markiert, mit Strg+C kopieren',
     loaded: 'Spielstand geladen',
@@ -708,6 +721,15 @@ const de = {
     sunkenAnvil: { name: 'Versunkener Amboss', text: 'Verbessere sofort 6 zufällige Karten.' },
     moonstone: { name: 'Mondstein', text: 'Jede Runde, in der die Gezeit wechselt: 2 Energie.' },
     eyeOfTheDeep: { name: 'Auge der Tiefe', text: '30 maximales Leben. Heile nach jedem Kampf 6.' },
+    biikeEmber: {
+      name: 'Biikeglut',
+      text: 'Ist zu Beginn deiner Runde Ebbe: 4 Schaden an allen Gegnern.',
+    },
+    bailiffsStaff: { name: 'Stab des Strandvogts', text: 'Wechselt die Gezeit: 1 Kraft.' },
+    ringOfTheNameless: {
+      name: 'Ring der Namenlosen',
+      text: 'Hast du zu Beginn deiner Runde höchstens halbes Leben: 6 Block.',
+    },
   },
   brews: {
     doubleGrain: { name: 'Doppelkorn', text: '3 Kraft in diesem Kampf.' },
@@ -749,6 +771,11 @@ const de = {
       name: 'Pastor Hark',
       text: 'Entfernt deine schädlichen Zustände. 1 Bann, heile 3.',
       about: 'Predigt gegen den Wind, und manchmal hört der Wind zu.',
+    },
+    piet: {
+      name: 'Piet, Halligstorch',
+      text: 'Holt 1 zufällige Karte aus deiner Ablage. 1 Energie.',
+      about: 'Ein Austernfischer. Bringt alles zurück, nur nicht immer das Richtige.',
     },
   },
   buildings: {
@@ -880,6 +907,10 @@ const de = {
         'Strudel',
         'Zermalmen',
       ],
+    },
+    beachBailiff: {
+      name: 'Der Strandvogt',
+      moves: ['Strandzoll', 'Pfändung', 'Hakenstange', 'Strand räumen'],
     },
     bogOak: { name: 'Mooreiche', moves: ['Wurzeln', 'Rinde', 'Astschlag'] },
     willOTheWisp: { name: 'Irrwisch', moves: ['Blenden', 'Brennen', 'Locken'] },
@@ -1373,6 +1404,111 @@ const de = {
       ],
     },
   },
+  /* Hidden halligen. lore is true and appears in the chronicle. */
+  isles: {
+    birds: {
+      title: 'Die Vogelhallig',
+      text: 'Der Himmel ist weiß vor Vögeln, und alle schimpfen mit dir. Nur einer steht still im Gras, schwarz und weiß, mit rotem Schnabel. Er mustert deine Kapuze, als wollte er einziehen.',
+      lore: 'Auf den Halligen Hooge, Langeneß und Oland brüten jedes Jahr rund 14.000 Paare Küstenvögel. Den Austernfischer nennt man dort im Scherz Halligstorch.',
+      choices: [
+        {
+          label: 'Ihm die Schulter anbieten',
+          hint: 'Verliere 6 maximales Leben. Piet begleitet dich.',
+          outcomes: [
+            'Er prüft dich erst einmal mit dem Schnabel, gründlich. Dann sitzt er, und du hast einen Halligstorch.',
+          ],
+        },
+        {
+          label: 'Eier sammeln',
+          hint: 'Heile 25, Reue kommt in dein Deck',
+          outcomes: [
+            'Du isst dich zum ersten Mal seit Tagen satt. Hinter dir wird es leiser. Das ist schlimmer als das Schimpfen.',
+          ],
+        },
+        {
+          label: 'Leise wieder gehen',
+          hint: '',
+          outcomes: ['Du setzt jeden Fuß mit Bedacht. Ein Ei, auf das du beinahe trittst, piept.'],
+        },
+      ],
+    },
+    biike: {
+      title: 'Die Biikehallig',
+      text: 'Auf der Hallig brennt ein Feuer, hoch wie ein Haus. Die Leute tanzen darum und winken Schiffen nach, die längst nicht mehr fahren. „Wirf hinein, was dich beschwert“, ruft jemand. „Oder nimm dir, was du brauchst.“',
+      lore: 'Am 21. Februar brennen in Nordfriesland bis heute die Biikefeuer. Im 17. und 18. Jahrhundert gehörte das Fest vor allem den Seeleuten, die auf Walfang gingen.',
+      choices: [
+        {
+          label: 'In die Glut greifen',
+          hint: 'Verliere 14 Leben, erhalte die Biikeglut',
+          outcomes: [
+            'Es tut genauso weh, wie man denkt. Das Stück Glut in deiner Tasche wird nicht kälter.',
+          ],
+        },
+        {
+          label: 'Holz nachlegen',
+          hint: '4 Treibholz: entferne 2 Karten',
+          outcomes: [
+            'Die Flammen nehmen das Holz und dann das, was du hinterherwirfst. Keiner fragt, was es war.',
+          ],
+        },
+        {
+          label: 'Weitergehen',
+          hint: '',
+          outcomes: ['Vom Wattrand siehst du noch einmal zurück. Kein Feuer. Nur Wasser.'],
+        },
+      ],
+    },
+    bailiff: {
+      title: 'Die Hallig des Strandvogts',
+      text: 'Kisten, Fässer, Masten, alles säuberlich gestapelt und beschriftet. Davor ein Mann mit Hakenstange, aus dessen Stiefeln Wasser läuft. „Was angespült wird, gehört dem Landesherrn“, sagt er und sieht dich an. „Du wurdest angespült.“',
+      lore: 'Ein Strandvogt leitete die Bergung gestrandeter Schiffe und erledigte den Papierkram. Für einen einzigen Fall kamen manchmal Hunderte Seiten zusammen.',
+      choices: [
+        {
+          label: 'Widersprechen',
+          hint: 'Schwerer Kampf. Der Strandvogt hinterlässt seinen Stab.',
+          outcomes: ['Er schlägt sein Buch zu und legt es ins Trockene. Dann hebt er die Stange.'],
+        },
+        {
+          label: 'Strandzoll zahlen',
+          hint: '90 Taler: wähle eine seltene Karte',
+          outcomes: [
+            'Er zählt zweimal nach und stellt dir eine Quittung aus. Dafür darfst du dir etwas aus dem Schuppen nehmen.',
+          ],
+        },
+        {
+          label: 'Dich zurückziehen',
+          hint: '',
+          outcomes: ['Du gehst rückwärts ins Watt. Er streicht dich aus der Liste.'],
+        },
+      ],
+    },
+    nameless: {
+      title: 'Die Hallig der Namenlosen',
+      text: 'Reihe um Reihe schiefer Holzkreuze, keines mit Namen. Zwischen ihnen brennt eine Laterne, die jemand frisch gefüllt hat. An einem Kreuz hängt ein Ring.',
+      lore: '1854 legte Wulf Hansen Decker auf Sylt den Friedhof der Heimatlosen an, für Seeleute, die tot an den Strand trieben und die niemand kannte.',
+      choices: [
+        {
+          label: 'Den Ring nehmen',
+          hint: 'Erhalte den Ring der Namenlosen. Reue kommt in dein Deck.',
+          outcomes: [
+            'Er passt sofort. Auf der Innenseite steht ein Name, aber immer wenn du ihn lesen willst, ist es ein anderer.',
+          ],
+        },
+        {
+          label: 'Die Kreuze aufrichten',
+          hint: '5 Treibholz: 12 maximales Leben',
+          outcomes: [
+            'Du stützt eines nach dem anderen und gibst jedem einen Namen, der dir einfällt. Beim Gehen hast du Rückenwind, aus jeder Richtung.',
+          ],
+        },
+        {
+          label: 'Den Kopf neigen und gehen',
+          hint: '',
+          outcomes: ['Hinter dir flackert die Laterne einmal. Es könnte ein Gruß sein.'],
+        },
+      ],
+    },
+  },
   turningPoints: [
     {
       title: 'Das Meerweib im Netz',
@@ -1520,6 +1656,7 @@ const de = {
     village: { name: 'Dorfgründung', text: 'Errichte 6 Bauten in einer Kampagne' },
     storm4: { name: 'Windstärke neun', text: 'Gewinne auf Sturmstufe 4 oder höher' },
     storm8: { name: 'Trutz, Blanke Hans', text: 'Gewinne auf Sturmstufe 8' },
+    allIsles: { name: 'Auf keiner Karte', text: 'Betritt alle versteckten Halligen' },
   },
 } satisfies Record<string, unknown> & {
   heroes: Record<HeroId, Named>;
@@ -1532,6 +1669,7 @@ const de = {
   omens: Record<OmenId, Named>;
   enemies: Record<EnemyId, { name: string; moves: string[] }>;
   events: Record<EventId, EventTexts>;
+  isles: Record<IsleId, EventTexts & { lore: string }>;
   endings: Record<EndingId, Named>;
   achievements: Record<AchievementId, Named>;
 };

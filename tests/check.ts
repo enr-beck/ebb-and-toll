@@ -11,6 +11,9 @@ import {
   EVENTS,
   type HeroId,
   HEROES,
+  type IsleId,
+  ISLES,
+  RELICS,
   TURNING_POINTS,
 } from '../src/content.ts';
 import { readChronicle, readRun } from '../src/chronicle.ts';
@@ -101,6 +104,83 @@ for (const hero of Object.keys(HEROES) as HeroId[])
     );
   }
 
+/* ---------- Hidden halligen ---------- */
+{
+  const win = () => {
+    rules.fight.result = 'won';
+    rules.afterVictory();
+    rules.run.tasks = [];
+  };
+  /* Wins the first fight with other seeds until the water lays open a way */
+  function discover() {
+    for (let seed = 1; seed < 500; seed++) {
+      rules.newRun('warden', 0, 'fullNets', 1, seed);
+      rules.goTo(rules.targets()[0]!);
+      win();
+      if (rules.run.isle) return;
+    }
+    assert.fail('no hallig was found');
+  }
+  const share = (flood: boolean) => {
+    let found = 0;
+    for (let seed = 1; seed <= 600; seed++) {
+      rules.newRun('warden', 0, 'fullNets', 1, seed);
+      rules.goTo(rules.targets()[0]!);
+      rules.fight.flood = flood;
+      win();
+      if (rules.run.isle) found++;
+    }
+    return found / 600;
+  };
+  const [ebb, flood] = [share(false), share(true)];
+  assert.ok(ebb > flood * 1.5 && flood > 0 && ebb < 0.25, `found at ebb ${ebb}, at flood ${flood}`);
+
+  discover();
+  const { position, isle } = rules.run;
+  const [row, column] = isle!.at;
+  assert.equal(rules.run.map[row]![column], null, 'it lies where no other place is');
+  const open = rules.targets();
+  rules.goToIsle();
+  assert.equal(rules.run.screen, 'isle');
+  rules.choose(ISLES[isle!.id].choices.length - 1);
+  rules.leaveIsle();
+  assert.deepEqual([rules.run.screen, rules.run.position], ['map', position]);
+  assert.deepEqual(rules.targets(), open, 'the way goes on as before');
+  rules.goToIsle();
+  assert.equal(rules.run.screen, 'map', 'only once');
+
+  discover();
+  rules.goTo(rules.targets()[0]!);
+  assert.equal(rules.run.isle, null, 'whoever walks on leaves it behind');
+  assert.deepEqual(rules.run.isles, []);
+
+  /* The guard: his prize instead of a relic by chance, and a defeat costs a lantern as always */
+  const fightGuard = () => {
+    discover();
+    rules.run.isle!.id = 'bailiff';
+    rules.goToIsle();
+    rules.choose(0);
+    rules.leaveIsle();
+    assert.equal(rules.living()[0]!.id, 'beachBailiff');
+    assert.ok(readRun(JSON.parse(JSON.stringify(rules.run))), 'can be saved in this fight');
+  };
+  fightGuard();
+  const relics = rules.run.relics.length;
+  win();
+  assert.equal(rules.run.relics.length, relics + 1);
+  assert.ok(rules.hasRelic('bailiffsStaff'));
+  assert.equal(rules.run.isle!.state, 'visited');
+  fightGuard();
+  rules.afterDefeat();
+  assert.deepEqual([rules.run.isle, rules.run.isles, rules.run.lanterns], [null, [], 2]);
+
+  /* In every chapter there is something to find, and its relics come from nowhere else */
+  for (let chapter = 1; chapter <= rules.LAST_CHAPTER; chapter++)
+    assert.ok(Object.values(ISLES).some(({ chapters }) => chapters.includes(chapter)));
+  rules.newRun('warden', 0, 'fullNets', 10, 1);
+  for (let id = rules.drawRelic(); id; id = rules.drawRelic()) assert.ok(!RELICS[id].onIsle, id);
+}
+
 /* ---------- Saved data ---------- */
 {
   const saved = () => JSON.parse(JSON.stringify(rules.run)) as Record<string, unknown>;
@@ -121,6 +201,24 @@ for (const hero of Object.keys(HEROES) as HeroId[])
     assert.equal(readRun({ ...saved(), [field]: value }), null, `${field} is checked`);
   for (const value of [null, 5, [], {}, 'run']) assert.equal(readRun(value), null);
 
+  /* A campaign from before the hidden halligen goes on, also after a defeat */
+  const without = (from: unknown) =>
+    Object.fromEntries(
+      Object.entries(from as object).filter(([key]) => !['isle', 'isles'].includes(key)),
+    );
+  rules.newRun('ringer', 1, 'denseFog', 1, 3);
+  const old = without(saved());
+  old.snapshot = JSON.stringify(without(JSON.parse(old.snapshot as string)));
+  rules.useRun(readRun(old));
+  assert.deepEqual([rules.run.isle, rules.run.isles], [null, []]);
+  rules.afterDefeat();
+  assert.deepEqual([rules.run.isle, rules.run.isles], [null, []]);
+  const isle = { id: 'biike', at: [0, 1], from: [0, 0], state: 'open' };
+  assert.ok(readRun({ ...saved(), isle }));
+  for (const value of [{ ...isle, id: 'x' }, { ...isle, at: [1] }, { ...isle, state: 'x' }, 5])
+    assert.equal(readRun({ ...saved(), isle: value }), null);
+  assert.equal(readRun({ ...saved(), screen: 'isle' }), null);
+
   const fresh = readChronicle(null);
   assert.deepEqual(
     readChronicle({ memories: -3, achievements: ['x'], storms: [], lessons: ['x'] }),
@@ -130,6 +228,7 @@ for (const hero of Object.keys(HEROES) as HeroId[])
     ...fresh,
     memories: 70,
     achievements: ['mudPrince'],
+    isles: ['biike'],
     sound: false,
     lessons: ['cards', 'terp'],
   };
@@ -148,6 +247,11 @@ for (const [language, texts] of Object.entries(LANGUAGES)) {
     assert.equal(names.length, moves.length + rage.length, `${language}: names of ${id}`);
   }
 }
+
+/* ---------- Every decision on a hidden hallig has its texts ---------- */
+for (const [language, { isles }] of Object.entries(LANGUAGES))
+  for (const id of Object.keys(ISLES) as IsleId[])
+    assert.equal(isles[id].choices.length, ISLES[id].choices.length, `${language}: ${id}`);
 
 /* ---------- Languages ---------- */
 {
@@ -325,7 +429,10 @@ for (const [language, texts] of Object.entries(LANGUAGES)) {
       return change === (sign ?? 0);
     });
   }
-  const decisions = [...Object.values(EVENTS).map(({ choices }) => choices), ...TURNING_POINTS];
+  const decisions = [
+    ...Object.values({ ...EVENTS, ...ISLES }).map(({ choices }) => choices),
+    ...TURNING_POINTS,
+  ];
   for (const choice of decisions.flat()) {
     /* Some relics change life or thalers themselves, so one of several seeds has to fit */
     const seeds = choice.signs.relic === undefined ? [1] : Array.from({ length: 20 }, (_, i) => i);

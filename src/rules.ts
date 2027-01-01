@@ -19,6 +19,8 @@ import {
   type EventId,
   HEROES,
   type HeroId,
+  type IsleId,
+  ISLES,
   type Move,
   OMENS,
   type OmenId,
@@ -119,7 +121,16 @@ export type Ware = { price: number; sold: boolean } & (
 );
 
 export type Screen =
-  'map' | 'fight' | 'event' | 'turningPoint' | 'campfire' | 'merchant' | 'terp' | 'end';
+  'map' | 'fight' | 'event' | 'isle' | 'turningPoint' | 'campfire' | 'merchant' | 'terp' | 'end';
+
+/* A hidden hallig that the water has laid open, beside the place where the player stands */
+export interface FoundIsle {
+  id: IsleId;
+  at: [row: number, column: number];
+  from: [row: number, column: number];
+  /* guarded: the fight for its prize is on */
+  state: 'open' | 'guarded' | 'visited';
+}
 
 export interface Outcome {
   /* Which choice, and which of its texts */
@@ -165,6 +176,9 @@ export interface Run {
   map: (Place | null)[][];
   position: [row: number, column: number] | null;
   path: [row: number, column: number][];
+  /* At most one can be visited per chapter, and each only once per campaign */
+  isle: FoundIsle | null;
+  isles: IsleId[];
   boardwalks: number;
   cardsRemoved: number;
   fightsInChapter: number;
@@ -320,6 +334,7 @@ export function drawRelic(rarity?: Rarity): RelicId | null {
     keysOf(RELICS).filter(
       (id) =>
         RELICS[id].rarity === wanted &&
+        !RELICS[id].onIsle &&
         !run.relicsSeen.includes(id) &&
         (RELICS[id].level ?? 0) <= run.level,
     );
@@ -417,6 +432,8 @@ export function newRun(hero: HeroId, storm: number, omen: OmenId, level: number,
     map: [],
     position: null,
     path: [],
+    isle: null,
+    isles: [],
     boardwalks: 0,
     cardsRemoved: 0,
     fightsInChapter: 0,
@@ -462,6 +479,7 @@ export function startChapter(number: number) {
   run.screen = 'map';
   run.position = null;
   run.path = [];
+  run.isle = null;
   run.boardwalks = hasBuilding('boardwalk') ? 2 : 0;
   run.cardsRemoved = 0;
   run.fightsInChapter = 0;
@@ -541,6 +559,7 @@ export const nextRow = () => (run.position ? run.position[0] + 1 : 0);
 
 export function goTo(target: Target) {
   if (target === 'boss') {
+    closeWay();
     run.stats.places++;
     run.position = [ROWS, 2];
     startFight([bossOfChapter()], 'boss');
@@ -552,6 +571,7 @@ export function goTo(target: Target) {
   const byBoardwalk = !targets().includes(target);
   if (byBoardwalk && run.boardwalks < 1) return;
   if (byBoardwalk) run.boardwalks--;
+  closeWay();
   run.stats.places++;
   run.position = [row, target];
   run.path.push([row, target]);
@@ -597,6 +617,56 @@ export function goTo(target: Target) {
   }
 }
 
+/* ---------- Hidden halligen: a detour that leaves the position on the map as it is ---------- */
+
+/* After a fight won at ebb, the way to one is more likely to lie open. */
+const ISLE_CHANCE = { ebb: 0.18, flood: 0.07 };
+/* Beside the place if possible, where no path can cross the way there */
+function siteForIsle([row, column]: [number, number]): [number, number] | null {
+  const isFree = ([r, c]: [number, number]) => c >= 0 && c < COLUMNS && run.map[r]?.[c] === null;
+  const sites = (rows: number[], columns: number[]) =>
+    rows.flatMap((r) => columns.map((c): [number, number] => [row + r, column + c])).filter(isFree);
+  const beside = sites([0], [-1, 1]);
+  const near = beside.length ? beside : sites([-1, 1], [-1, 0, 1]);
+  return near.length ? pick(near) : null;
+}
+function discoverIsle() {
+  if (run.isle || !run.position) return;
+  const ids = keysOf(ISLES).filter(
+    (id) => !run.isles.includes(id) && ISLES[id].chapters.includes(run.chapter),
+  );
+  if (!ids.length || random() >= (isFlood() ? ISLE_CHANCE.flood : ISLE_CHANCE.ebb)) return;
+  const at = siteForIsle(run.position);
+  if (at) run.isle = { id: pick(ids), at, from: run.position, state: 'open' };
+}
+/* Whoever walks on leaves it to the sea. */
+function closeWay() {
+  if (run.isle?.state === 'open') run.isle = null;
+}
+export function goToIsle() {
+  if (run.screen !== 'map' || run.isle?.state !== 'open') return;
+  run.isle.state = 'visited';
+  run.isles.push(run.isle.id);
+  run.stats.places++;
+  run.screen = 'isle';
+  run.outcome = null;
+}
+export function leaveIsle() {
+  const { isle, outcome } = run;
+  if (!isle || !outcome) return;
+  const guard = ISLES[isle.id].choices[outcome.choice]?.guard;
+  backToMap();
+  if (!guard) return;
+  isle.state = 'guarded';
+  startFight([guard.enemy], 'monster');
+}
+/* What its guard leaves behind */
+function takePrize(): RelicId | null {
+  if (run.isle?.state !== 'guarded') return null;
+  run.isle.state = 'visited';
+  return ISLES[run.isle.id].choices.find(({ guard }) => guard)?.guard?.prize ?? null;
+}
+
 /* ---------- Events and turning points ---------- */
 
 function startEvent() {
@@ -618,7 +688,9 @@ function startEvent() {
 export const currentChoices = () =>
   run.screen === 'event' && run.event
     ? EVENTS[run.event].choices
-    : (TURNING_POINTS[run.chapter - 1] ?? []);
+    : run.screen === 'isle' && run.isle
+      ? ISLES[run.isle.id].choices
+      : (TURNING_POINTS[run.chapter - 1] ?? []);
 export function choose(index: number) {
   const choice = currentChoices()[index];
   if (!choice || run.outcome || (choice.can && !choice.can())) return;
@@ -1247,16 +1319,20 @@ export function afterVictory() {
   const wood = (boss ? 5 : kind === 'monster' ? 3 : 1) * (isOmen('buildingSeason') ? 2 : 1);
   run.wood += wood;
   lines.push({ kind: 'wood', amount: wood });
-  if (kind === 'monster')
+  if (kind === 'monster') {
+    const prize = takePrize();
     for (let i = 0; i < (isOmen('breedingSeason') ? 2 : 1); i++) {
-      const relic = drawRelic();
+      const relic = i === 0 && prize ? prize : drawRelic();
       addRelic(relic);
       relics.push(relic);
     }
+  }
   if (kind === 'fight' && random() < 0.3 && run.brews.length < MAX_BREWS) {
     const brew = addBrew();
     if (brew) lines.push({ kind: 'brew', brew });
   }
+
+  if (!boss) discoverIsle();
 
   run.fight = null;
   if (boss && run.chapter === LAST_CHAPTER) {
