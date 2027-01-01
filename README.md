@@ -25,6 +25,7 @@ npm run dev
 | `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size (once before: `npx playwright install chromium`) |
 | `npm run test:deploy` | Checks publishing on the server, also with Caddy if `CADDY` is the path to it. Needs Linux |
 | `npm run icons` | Draws the app icons again from `scripts/icon.svg` |
+| `npm run preview-image` | Draws `public/preview.png` again, the picture for links to the game |
 | `npm run format` | Formats the code |
 
 Every push is checked. On `main`, the checked build is then published, see [Publishing](#publishing). The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).

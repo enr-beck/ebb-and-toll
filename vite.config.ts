@@ -42,6 +42,8 @@ const serviceWorker: Plugin = {
       .filter((entry) => entry.isFile())
       .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)))
       .map((file) => file.split(path.sep).join('/'))
+      /* Only for links from elsewhere, so no player has to load it */
+      .filter((file) => file !== 'preview.png')
       .sort();
     const script = path.join(import.meta.dirname, 'src/service-worker.ts');
     const { code: source } = await transformWithOxc(readFileSync(script, 'utf8'), script);

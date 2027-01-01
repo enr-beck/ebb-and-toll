@@ -13,6 +13,8 @@ function drawStart() {
   $('name').textContent = name;
   $('subtitle').textContent = subtitle;
   $('resume').hidden = !isRunning();
+  /* Only one button stands out: what most players want next */
+  $('play').classList.toggle('plain', isRunning());
   $('resume').textContent = isRunning()
     ? texts.start.resume(texts.heroes[run.hero].name, run.chapter)
     : '';

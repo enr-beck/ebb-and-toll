@@ -160,6 +160,7 @@ for (const [language, texts] of Object.entries(LANGUAGES)) {
     'deploy/setup.sh': `DOMAIN=${host}\n`,
     'deploy/deploy.sh': `/var/www/${name}}`,
     '.github/workflows/ci.yml': `https://${host}/version.txt`,
+    'src/index.html': `content="${ADDRESS}preview.png"`,
   };
   for (const [file, text] of Object.entries(expected))
     assert.ok(read(file).includes(text), `${file}: "${text.trim()}" is missing`);

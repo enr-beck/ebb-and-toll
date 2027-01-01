@@ -1,6 +1,6 @@
 /* Everything the game shows, as HTML made from the campaign. What a click on data-do="…" does is in
    src/game.ts. Texts and numbers are all our own, nothing comes from outside. */
-import { hero as heroFigure, icon, type IconId, sprite } from './art.ts';
+import { hero as heroFigure, icon, type IconId, sprite, START_SCENE } from './art.ts';
 import { CARD_ART } from './card-art.ts';
 import { bank, chartBackground, chartMark } from './chart.ts';
 import { chronicle, isRunning, isUnlocked, level } from './chronicle.ts';
@@ -12,7 +12,6 @@ import {
   BUILDINGS,
   type CardId,
   CARDS,
-  CHAPTERS,
   COMPANIONS,
   ENEMIES,
   type EndingId,
@@ -427,7 +426,7 @@ function fightHtml() {
     button({ do: 'open', value: name, classes: 'pile', label: `${label} ${count}` });
   const hint =
     chronicle.hints < hints.length
-      ? `<div class="hint">${at(hints, chronicle.hints)}<br>${mainButton('hint', chronicle.hints < hints.length - 1 ? texts.common.next : texts.understood)}</div>`
+      ? `<div class="hint"><span>${at(hints, chronicle.hints)}</span>${mainButton('hint', chronicle.hints < hints.length - 1 ? texts.common.next : texts.understood)}</div>`
       : lessonHtml('call');
   return `<div class="battle">
     <div class="tide-bar" ${tipFor(t.tide)}>${icon('wave')}<b>${rules.isFlood() ? texts.card.flood : texts.card.ebb}</b><span class="dots">${'<i></i>'.repeat(Math.max(0, fight.tideLeft))}</span>${rules.canOpenSluice() ? plainButton('sluice', t.sluice) : ''}</div>
@@ -910,5 +909,5 @@ export function dialogHtml(): string {
   return '';
 }
 
-/* The landscape behind everything: that of the chapter, or Rungholt */
-export const sceneNumber = () => (ui.page === 'campaign' ? run.chapter : CHAPTERS.length);
+/* The landscape behind everything: that of the chapter, or the one of the start screen */
+export const sceneNumber = () => (ui.page === 'campaign' ? run.chapter : START_SCENE);
