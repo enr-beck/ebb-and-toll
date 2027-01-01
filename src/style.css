@@ -743,9 +743,9 @@ body:not(.flood) .body {
   width: 100%;
   height: 100%;
   opacity: calc(var(--tide) * 0.55);
-  transform: scaleY(-0.72);
+  /* One property for both: the build would swap a separate `translate` with it */
+  transform: scaleY(-0.72) translateY(-100%);
   transform-origin: 50% 0;
-  translate: 0 -100%;
   filter: blur(1px);
 }
 .ripples i,

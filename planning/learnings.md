@@ -10,3 +10,7 @@ New entry: into the topic file (problem, cause, workaround, heading `## YYYY-MM-
 - `package-lock.json` loses `"peer": true` lines after `npm install`: revert it
 - `npm ci` fails with `EPERM` while the dev server runs, and leaves `node_modules` half empty
 - `npm run test:deploy` does not run on plain Windows: CI does it
+
+## Build → [build.md](learnings/build.md)
+
+- `translate` and `transform` in one CSS rule look different in the build than in `npm run dev`: put both into `transform`

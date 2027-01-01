@@ -241,4 +241,14 @@ for (const [id, { class: owner }] of Object.entries(CARDS))
   assert.ok(!newer('0.1.9', '0.1.10') && !newer('0.1.9', '0.1.9'));
 }
 
+/* ---------- Styles: the build merges `translate` and the like into `transform`, in the wrong order ---------- */
+{
+  const css = read('src/style.css').replace(/\/\*[^]*?\*\//g, '');
+  for (const [, selector = '', rule = ''] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const both =
+      /(^|[;\s])transform:/.test(rule) && /(^|[;\s])(translate|rotate|scale):/.test(rule);
+    assert.ok(!both, `${selector.trim()} moves with transform and another property`);
+  }
+}
+
 console.log('Rules and texts are fine.');
