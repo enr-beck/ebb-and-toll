@@ -14,6 +14,10 @@ Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neues
 
 - Nach einem Kampf siehst du deine Beute, statt nur davon zu lesen.
 
+### Behoben
+
+- Auf deiner Warft stehen die Gebäude auf dem Boden, statt über dem Hang zu schweben.
+
 ## [0.1.15] - 2027-01-01 17:40 UTC - Alte Sagen
 
 ### Neu

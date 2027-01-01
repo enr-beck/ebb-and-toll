@@ -14,6 +14,10 @@ What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. 
 
 - After a fight, you see your loot instead of only reading about it. ([#20](https://github.com/enr-beck/ebb-and-toll/pull/20))
 
+### Fixed
+
+- On your terp, the buildings stand on the ground instead of floating above the slope. ([#20](https://github.com/enr-beck/ebb-and-toll/pull/20))
+
 ## [0.1.15] - 2027-01-01 17:40 UTC - Old legends
 
 <!-- highlight -->
