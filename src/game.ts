@@ -44,8 +44,9 @@ const isMarked = ({ key }: rules.Enemy) => key === ui.marked;
 /* ---------- Drawing ---------- */
 
 let shownScene = 0;
-/* Where the figures stand, for the numbers that fly over them, also after one is gone */
-const places = new Map<string, [x: number, y: number]>();
+/* Where the figures stand and how high they are, for what flies over them, also after one is gone */
+type Place = [x: number, y: number, size: number];
+const places = new Map<string, Place>();
 
 export function drawScene() {
   const number = isShown() ? sceneNumber() : START_SCENE;
@@ -98,7 +99,10 @@ function draw(keepScroll = false) {
     for (const figure of stage.querySelectorAll<HTMLElement>('.figure')) {
       const picture = figure.querySelector('.picture') ?? figure;
       const { left, top, width, height } = picture.getBoundingClientRect();
-      places.set(figure.dataset.key ?? '', [left + width / 2, top + height / 2]);
+      const key = figure.dataset.key ?? '';
+      const x = left + width / 2;
+      slide(figure, places.get(key), x);
+      places.set(key, [x, top + height / 2, height]);
     }
   }
   const dialog = $('dialog');
@@ -107,6 +111,16 @@ function draw(keepScroll = false) {
   dialog.innerHTML = html;
   dialog.hidden = !html;
   dialog.scrollTop = keepScroll ? before : 0;
+}
+
+/* When an enemy falls or appears, the others close up or make room without a jump. */
+function slide(figure: HTMLElement, before: Place | undefined, x: number) {
+  const way = before ? before[0] - x : 0;
+  if (Math.abs(way) < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  figure.animate([{ transform: `translateX(${way}px)` }, { transform: 'none' }], {
+    duration: 380,
+    easing: 'ease-out',
+  });
 }
 
 function toast(text: string) {
@@ -127,10 +141,10 @@ function sinkDefeated(figures: HTMLElement[]) {
     if (!place || !svg) continue;
     const ghost = document.createElement('div');
     ghost.className = 'defeated';
-    const [x, y] = place;
+    const [x, y, size] = place;
     ghost.style.left = `${x}px`;
     ghost.style.top = `${y}px`;
-    ghost.style.setProperty('--size', figure.classList.contains('big') ? '320px' : '180px');
+    ghost.style.setProperty('--size', `${size}px`);
     ghost.append(svg);
     addForAMoment(ghost, 1200);
   }
@@ -161,16 +175,16 @@ function shake(strength: 'light' | 'heavy') {
   stage.classList.add(strength);
 }
 const HEAVY_HIT = 12;
-function showImpact([x, y]: [x: number, y: number], amount: number) {
+function showImpact([x, y, size]: Place, amount: number) {
   const star = document.createElement('div');
   star.className = 'impact';
   star.innerHTML = impact();
   star.style.left = `${x}px`;
   star.style.top = `${y}px`;
-  star.style.setProperty('--size', `${Math.min(220, 80 + amount * 6)}px`);
+  star.style.setProperty('--size', `${Math.min(1.15, 0.42 + amount * 0.03) * size}px`);
   star.style.setProperty('--turn', `${scatter(0, 90)}deg`);
   addForAMoment(star, 500);
-  splash(x, y + 50, Math.min(14, 4 + Math.round(amount / 2)), 90);
+  splash(x, y + size * 0.26, Math.min(14, 4 + Math.round(amount / 2)), size / 2);
   if (amount >= HEAVY_HIT) shake('heavy');
 }
 function showTide() {

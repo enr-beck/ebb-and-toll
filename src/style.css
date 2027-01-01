@@ -687,6 +687,9 @@ button.card:hover:not(:disabled) {
 
 /* Fight */
 .battle {
+  /* As large as the window allows, in both directions */
+  --figure: clamp(118px, min(15vw, 31vh), 340px);
+  --big-figure: clamp(180px, min(25vw, 44vh), 480px);
   height: 100%;
   display: grid;
   grid-template-rows: auto minmax(190px, 1fr) 236px;
@@ -723,12 +726,13 @@ button.card:hover:not(:disabled) {
   padding: 2px 12px;
   font-size: 15px;
 }
+/* Both sides meet in the middle. The more enemies, the closer they are to the edges. */
 .field {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: flex-end;
   padding: 0 3vw 8px;
-  gap: 10px;
+  gap: clamp(10px, 14vw, 320px);
   min-height: 0;
 }
 .enemies {
@@ -744,23 +748,23 @@ button.card:hover:not(:disabled) {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  width: clamp(118px, 13vw, 190px);
+  width: var(--figure);
   height: 100%;
 }
 .figure .picture {
   position: relative;
   width: 100%;
-  flex: 0 1 190px;
+  flex: 0 1 var(--figure);
   min-height: 60px;
   display: flex;
   justify-content: center;
   align-items: flex-end;
 }
 .figure.big {
-  width: clamp(180px, 24vw, 340px);
+  width: var(--big-figure);
 }
 .figure.big .picture {
-  flex-basis: 340px;
+  flex-basis: var(--big-figure);
 }
 .figure .picture svg {
   height: 100%;
@@ -875,7 +879,7 @@ body:not(.flood) .body {
 }
 .life {
   width: 100%;
-  max-width: 190px;
+  max-width: 240px;
   height: 20px;
   background: #08191c;
   border-radius: 5px;
@@ -1345,13 +1349,17 @@ body.flood .drop {
     opacity: 0;
   }
 }
+/* Next to the tide, where it covers neither the enemies nor what they are about to do */
 .hint {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   position: absolute;
-  left: 50%;
-  top: 58px;
-  transform: translateX(-50%);
+  left: 16px;
+  top: 10px;
   z-index: 6;
-  width: min(520px, 92%);
+  width: min(560px, 50% - 100px);
+  line-height: 1.35;
   background: var(--paper);
   color: var(--ink);
   border-radius: 10px;
@@ -1362,7 +1370,7 @@ body.flood .drop {
   min-height: 36px;
   padding: 4px 14px;
   font-size: 16px;
-  margin-top: 8px;
+  flex: none;
 }
 /* A hint that appears once, next to what it explains */
 .lesson {
@@ -1398,11 +1406,10 @@ body.flood .drop {
 }
 .battle .lesson {
   position: absolute;
-  left: 50%;
-  top: 58px;
-  transform: translateX(-50%);
+  left: 16px;
+  top: 10px;
   z-index: 6;
-  width: min(600px, 92%);
+  width: min(600px, 50% - 100px);
   box-shadow: 0 10px 30px #0007;
 }
 .side .lesson {
@@ -2113,6 +2120,16 @@ body:has(#game:not([hidden])) #update {
 }
 
 /* Smaller windows and phones */
+/* In a low window there is no room over the companion's button, but over the hand */
+@media (max-height: 800px) {
+  .hint,
+  .battle .lesson {
+    top: auto;
+    bottom: 12px;
+    left: calc(50% - 300px);
+    width: 600px;
+  }
+}
 @media (max-width: 1000px) {
   :root {
     --card-width: 138px;
@@ -2220,6 +2237,8 @@ body:has(#game:not([hidden])) #update {
   .battle .lesson {
     top: auto;
     bottom: 8px;
+    left: 4%;
+    width: 92%;
   }
   .intent {
     font-size: 15px;

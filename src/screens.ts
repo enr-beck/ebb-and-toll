@@ -426,7 +426,7 @@ function fightHtml() {
     button({ do: 'open', value: name, classes: 'pile', label: `${label} ${count}` });
   const hint =
     chronicle.hints < hints.length
-      ? `<div class="hint">${at(hints, chronicle.hints)}<br>${mainButton('hint', chronicle.hints < hints.length - 1 ? texts.common.next : texts.understood)}</div>`
+      ? `<div class="hint"><span>${at(hints, chronicle.hints)}</span>${mainButton('hint', chronicle.hints < hints.length - 1 ? texts.common.next : texts.understood)}</div>`
       : lessonHtml('call');
   return `<div class="battle">
     <div class="tide-bar" ${tipFor(t.tide)}>${icon('wave')}<b>${rules.isFlood() ? texts.card.flood : texts.card.ebb}</b><span class="dots">${'<i></i>'.repeat(Math.max(0, fight.tideLeft))}</span>${rules.canOpenSluice() ? plainButton('sluice', t.sluice) : ''}</div>

@@ -2,6 +2,14 @@
 
 Was sich für Spieler in Ebb & Toll: The Bells of Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.12] - 2027-01-01 15:54 UTC - Größere Figuren im Kampf
+
+### Geändert
+
+- Auf großen Bildschirmen sind die Figuren im Kampf größer und stehen näher beieinander.
+- Fällt ein Gegner, rücken die anderen nach.
+- Hinweise im Kampf verdecken nicht mehr, was die Gegner vorhaben.
+
 ## [0.1.11] - 2027-01-01 15:49 UTC - Ein klarerer Startbildschirm
 
 ### Neu

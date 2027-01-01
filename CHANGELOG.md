@@ -2,6 +2,14 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.12] - 2027-01-01 15:54 UTC - Larger figures in fights
+
+### Changed
+
+- On large screens, the figures in a fight are larger and stand closer together. ([#13](https://github.com/enr-beck/ebb-and-toll/pull/13))
+- When an enemy falls, the others close up. ([#13](https://github.com/enr-beck/ebb-and-toll/pull/13))
+- Hints during a fight no longer cover what the enemies are about to do. ([#13](https://github.com/enr-beck/ebb-and-toll/pull/13))
+
 ## [0.1.11] - 2027-01-01 15:49 UTC - A clearer start screen
 
 ### Added
