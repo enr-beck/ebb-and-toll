@@ -2,6 +2,16 @@
 
 Was sich für Spieler in Ebb & Toll: The Bells of Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.11] - 2027-01-01 15:49 UTC - Ein klarerer Startbildschirm
+
+### Neu
+
+- Links zum Spiel zeigen ein Bild, wenn du sie teilst.
+
+### Geändert
+
+- Auf dem Startbildschirm steht der Glockenturm neben dem Titel statt dahinter, und nur der Knopf zum Weiterspielen ist rot.
+
 ## [0.1.10] - 2027-01-01 15:44 UTC - Leichterer Einstieg
 
 ### Neu

@@ -516,6 +516,14 @@ type Colours = readonly [
   ground: string,
   shadow: string,
 ];
+const NIGHT_COLOURS: Colours = ['#172b38', '#6ea3a0', '#447480', '#264d5a', '#415452', '#2a3b3b'];
+/* The bell tower of Rungholt */
+const belfry = (c: Colours) =>
+  p('M690 520V250l10-10h100l10 10v270z', c[2]) +
+  p('M684 250L750 90l66 160z', c[3]) +
+  p('M750 90l66 160h-50z', '#173a46') +
+  p('M722 300q28-44 56 0v56h-56z', '#0f2a33') +
+  p('M750 300q14 4 15 24 1 14 8 20h-46q7-6 8-20 1-20 15-24z', '#d8a850');
 const LANDSCAPES: { colours: Colours; horizon: (c: Colours) => string }[] = [
   {
     colours: ['#5d8792', '#f3c7a4', '#93a19d', '#6f736b', '#8a7463', '#6b594c'],
@@ -586,23 +594,39 @@ const LANDSCAPES: { colours: Colours; horizon: (c: Colours) => string }[] = [
         .join(''),
   },
   {
-    colours: ['#172b38', '#6ea3a0', '#447480', '#264d5a', '#415452', '#2a3b3b'],
+    colours: NIGHT_COLOURS,
     horizon: (c) =>
       p(
         'M0 520V430l60-46 60 46v-30l44-36 44 36v60l70-50 60 50v-70l50-40 50 40v50l40-30 60 30v110zM1000 520v-80l60-46 60 46v-40l52-40 52 40v50l60-46 70 46v-60l46-36 50 36v110l90-60h60v130z',
         c[3],
       ) +
-      p('M690 520V250l10-10h100l10 10v270z', c[2]) +
-      p('M684 250L750 90l66 160z', c[3]) +
-      p('M750 90l66 160h-50z', '#173a46') +
-      p('M722 300q28-44 56 0v56h-56z', '#0f2a33') +
-      p('M750 300q14 4 15 24 1 14 8 20h-46q7-6 8-20 1-20 15-24z', '#d8a850') +
+      belfry(c) +
       [
         [90, 450],
         [300, 440],
         [1080, 446],
         [1330, 430],
         [1420, 452],
+      ]
+        .map(([x, y]) => p(`M${x} ${y}h14v20h-14z`, '#ffe1a0'))
+        .join(''),
+  },
+  /* The start screen: Rungholt again, but with the title on the left, so the tower is on the right */
+  {
+    colours: NIGHT_COLOURS,
+    horizon: (c) =>
+      p(
+        'M850 520v-56l44-34 44 34v-26l36-30 36 30v82zM1196 520V434l52-42 52 42v-54l46-38 46 38v60l54-44 60 48v-32l44-36 50 40v98z',
+        c[3],
+      ) +
+      `<g transform="translate(330 0)">${belfry(c)}</g>` +
+      [
+        [888, 462],
+        [966, 452],
+        [1240, 446],
+        [1338, 408],
+        [1450, 458],
+        [1546, 446],
       ]
         .map(([x, y]) => p(`M${x} ${y}h14v20h-14z`, '#ffe1a0'))
         .join(''),
@@ -615,7 +639,9 @@ const LIGHTS: readonly (readonly [x: number, y: number, r: number])[] = [
   [1010, 440, 90],
   [1010, 210, 54],
   [420, 210, 54],
+  [620, 190, 54],
 ];
+export const START_SCENE = LANDSCAPES.length;
 /* A creek in the mud: a wet, shining band with a dark bank and a light edge */
 const creek = (d: string) =>
   p(d, '#0d1f22', 'opacity=".38" transform="translate(0 -5)"') +

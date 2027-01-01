@@ -1,6 +1,6 @@
 /* Everything the game shows, as HTML made from the campaign. What a click on data-do="…" does is in
    src/game.ts. Texts and numbers are all our own, nothing comes from outside. */
-import { hero as heroFigure, icon, type IconId, sprite } from './art.ts';
+import { hero as heroFigure, icon, type IconId, sprite, START_SCENE } from './art.ts';
 import { CARD_ART } from './card-art.ts';
 import { bank, chartBackground, chartMark } from './chart.ts';
 import { chronicle, isRunning, isUnlocked, level } from './chronicle.ts';
@@ -12,7 +12,6 @@ import {
   BUILDINGS,
   type CardId,
   CARDS,
-  CHAPTERS,
   COMPANIONS,
   ENEMIES,
   type EndingId,
@@ -910,5 +909,5 @@ export function dialogHtml(): string {
   return '';
 }
 
-/* The landscape behind everything: that of the chapter, or Rungholt */
-export const sceneNumber = () => (ui.page === 'campaign' ? run.chapter : CHAPTERS.length);
+/* The landscape behind everything: that of the chapter, or the one of the start screen */
+export const sceneNumber = () => (ui.page === 'campaign' ? run.chapter : START_SCENE);

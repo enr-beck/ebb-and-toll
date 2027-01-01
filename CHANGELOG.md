@@ -2,6 +2,16 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.11] - 2027-01-01 15:49 UTC - A clearer start screen
+
+### Added
+
+- Links to the game show a picture when you share them. ([#12](https://github.com/enr-beck/ebb-and-toll/pull/12))
+
+### Changed
+
+- On the start screen, the bell tower stands next to the title instead of behind it, and only the button to continue your campaign is red. ([#12](https://github.com/enr-beck/ebb-and-toll/pull/12))
+
 ## [0.1.10] - 2027-01-01 15:44 UTC - Easier to get into
 
 ### Added

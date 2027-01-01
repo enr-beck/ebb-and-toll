@@ -1,6 +1,6 @@
 /* The game on the page: draws it, takes the input and shows one after the other what happens in a fight.
    The rules are in src/rules.ts, the HTML is in src/screens.ts. */
-import { impact, scene, sceneLight, water } from './art.ts';
+import { impact, scene, sceneLight, START_SCENE, water } from './art.ts';
 import {
   chronicle,
   createCode,
@@ -48,7 +48,7 @@ let shownScene = 0;
 const places = new Map<string, [x: number, y: number]>();
 
 export function drawScene() {
-  const number = isShown() ? sceneNumber() : 5;
+  const number = isShown() ? sceneNumber() : START_SCENE;
   if (number !== shownScene) {
     $('scene').innerHTML = scene(number);
     const { x, sky } = sceneLight(number);
