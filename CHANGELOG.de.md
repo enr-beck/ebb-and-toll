@@ -11,6 +11,7 @@ Was sich für Spieler in Ebb & Toll: The Bells of Rungholt ändert, die neueste 
 ### Geändert
 
 - **Leichter zu unterscheiden:** Angriffe, Fertigkeiten und Kräfte haben eine eigene Bildkante und Farbe. Ein Edelstein zeigt, wie selten eine Karte ist, und seltene Karten haben einen goldenen Rahmen.
+- **Deutlichere Spiegelbilder:** Bei Flut siehst du besser, wer sich im Wasser spiegelt.
 
 ## [0.1.1] - 2027-01-01 14:08 UTC - Die See lebt
 

@@ -742,11 +742,11 @@ body:not(.flood) .body {
   left: 0;
   width: 100%;
   height: 100%;
-  opacity: calc(var(--tide) * 0.3);
-  transform: scaleY(-0.6);
+  opacity: calc(var(--tide) * 0.55);
+  transform: scaleY(-0.72);
   transform-origin: 50% 0;
   translate: 0 -100%;
-  filter: blur(1.5px);
+  filter: blur(1px);
 }
 .ripples i,
 .foam {
