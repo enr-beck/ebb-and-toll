@@ -42,6 +42,7 @@ Out of scope: phones. They only have to stay usable.
 - 2027-01-01: Four additions that Enrico chose after the phase, each built on the one before: preview image and start screen (pull request 12), larger figures in fights (13), pictures in the chronicle and the choice of hero, windows on the paper of the sea chart (14). All checks pass.
 - 2027-01-01: Five views that were mostly text got pictures: signs for what decisions bring, buildings, companions, loot, relics and brews. All checks pass.
 - 2027-01-01: Every status has an icon, shown in fights, on cards, in tooltips and in the rulebook, where every entry now has an icon or a picture. All checks pass.
+- 2027-01-01: Large windows show rewards, decks, the merchant, pages of paper and the hand larger (`zoom` in `src/style.css`, by width and height of the window). Checked at 1366 x 768, 1916 x 953 and 1920 x 1080. All checks pass.
 
 ## Open items
 

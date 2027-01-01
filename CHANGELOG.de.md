@@ -2,6 +2,15 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.21] - 2027-01-01 19:46 UTC - Mehr Platz in großen Fenstern
+
+### Geändert
+
+- In großen Fenstern sind Belohnungen, deine Hand, kleine Decks und die Waren des Händlers deutlich größer
+- Große Decks, die Chronik und das Regelheft nutzen die Breite, sodass du weniger scrollst
+- Ereignisse, Orte und die Warft haben größere Bilder und Texte
+- Hinter Belohnungen und deinem Deck scheint die Seekarte nicht mehr durch
+
 ## [0.1.20] - 2027-01-01 19:16 UTC - Stärkere Strandräuberin und Glöcknerin
 
 ### Geändert
