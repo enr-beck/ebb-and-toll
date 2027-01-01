@@ -15,6 +15,7 @@ import type {
   OriginalId,
   RelicId,
   StatusId,
+  FloodYear,
   TruthId,
 } from '../content.ts';
 
@@ -190,7 +191,13 @@ const de = {
     calling: 'Im Kampf tippst du auf den Knopf über deiner Figur. Das kostet keine Energie.',
   },
   understood: 'Verstanden',
-  truth: { title: 'Wahrer Kern', history: 'Geschichte', legend: 'Sage' },
+  truth: {
+    title: 'Wahrer Kern',
+    history: 'Geschichte',
+    legend: 'Sage',
+    more: 'Mehr dazu',
+    sources: 'Quellen',
+  },
   places: {
     fight: { name: 'Kampf', text: 'Taler, Treibholz und eine Karte.' },
     event: { name: 'Ereignis', text: 'Jemand oder etwas begegnet dir.' },
@@ -409,6 +416,8 @@ const de = {
     truths: (n: number, all: number) => `Wahrer Kern, ${n} von ${all}`,
     truthsIntro:
       'Vieles im Spiel gab es wirklich, oder man erzählt es sich seit langem. Was dir begegnet, sammelt sich hier.',
+    floods: 'Die großen Sturmfluten',
+    unfoundFlood: 'Noch nicht entdeckt',
     truthsLeft: (n: number) => `Noch ${n} zu entdecken.`,
     heroes: 'Klassen',
     hero: (wins: number, storm: number) =>
@@ -1548,74 +1557,114 @@ const de = {
     flood1362: {
       name: 'Die Flut von 1362',
       text: 'Die Grote Mandränke, das große Ertrinken, traf die Nordseeküste der Überlieferung nach um den 16. Januar 1362. Weite Teile Nordfrieslands gingen unter, auch Rungholt. Wie viele Menschen starben, weiß niemand: Die hohen Zahlen stammen aus viel späteren Chroniken.',
+      more: 'Selbst das Jahr ist umstritten. Zeitgenössische Berichte aus Nordfriesland fehlen, und spätere Chronisten nannten auch 1300, 1338 oder 1354. Nur der Tag blieb meist gleich: der des heiligen Marcellus. Darum heißt sie auch Marcellusflut.\nDas Land war schon vorher geschwächt. Entwässerung und Torfabbau hatten es absinken lassen, ältere Fluten hatten die Priele vertieft, und nach der Pest von 1350 fehlten Menschen für die Deiche. Aus den Resten des Landes entstanden die ersten Halligen.',
     },
     rungholt: {
       name: 'Rungholt',
       text: 'Rungholt gab es wirklich. Im Watt bei der Hallig Südfall fanden Forscher Warften, einen Deich mit Hafen und Waren von weit her, sogar Keramik aus Spanien. 2023 entdeckten sie dort die Fundamente einer großen Kirche, etwa 40 mal 15 Meter.',
+      more: 'Zwei Urkunden in Hamburg belegen den Namen: ein Testament von 1345 und eine Vereinbarung mit Hamburger Kaufleuten vom 1. Mai 1361, nur Monate vor der Flut. Eine goldene Stadt war Rungholt nicht. Es lebte von Vieh, Ackerbau, Salz und Handel, und Forscher schätzen heute 1.000 bis 1.300 Menschen.\nSie suchen bei Ebbe, mit Messgeräten, die den Boden durchleuchten, und mit Bohrkernen. Bis 2024 zählten sie 64 Warften. Die Zeit drängt, denn die Strömung trägt die Spuren ab.',
     },
     terps: {
       name: 'Warften',
       text: 'Warften sind Hügel, die Menschen aufgeschüttet haben. Auf den Halligen stehen die Häuser bis heute darauf. Bei Landunter ragen nur sie aus dem Wasser, und das geschieht jedes Jahr viele Male.',
+      more: 'Zehn Halligen gibt es in Deutschland noch, und nur rund 230 Menschen leben dort. Hooge hat zehn Warften, auf Oland stehen alle Häuser auf einer einzigen.\nDie Sturmflut von 1962 änderte das Leben auf ihnen. Danach wurden die Warften verstärkt, und neue Häuser bekamen einen Schutzraum, der stehen bleiben soll, auch wenn die Wellen die Mauern eindrücken. Mit dem Meer steigen heute auch die Warften: Auf Hooge wird eine nach der anderen erhöht.',
     },
     freshWater: {
       name: 'Süßwasser auf der Hallig',
       text: 'Süßwasser war auf den Halligen kostbar. Man sammelte Regen: für das Vieh in einem Teich auf der Warft, dem Fething, und in einer Zisterne, dem Sod. Hallig Hooge bekommt erst seit 1968 Trinkwasser vom Festland.',
+      more: 'Der Fething war drei bis vier Meter tief und sammelte, was vom Himmel und von den Dächern kam. Der Sod war eine flaschenförmige Grube, mit Grassoden oder Ziegeln verkleidet. Ein Holzdeckel hielt das Salzwasser draußen.\nGegen eine schwere Flut half der Deckel nicht. 1825 lief das Meer auf Hooge in Fethinge und Brunnen, und viele Tiere, die die Flut überlebt hatten, starben danach, weil Süßwasser fehlte.',
     },
     spadeLaw: {
       name: 'Das Spatenrecht',
       text: '„Wer nicht will deichen, der muss weichen“ war lange geltendes Recht. Wer sein Stück Deich nicht mehr unterhalten konnte, steckte einen Spaten hinein. Wer ihn herauszog, bekam das Land und mit ihm die Pflicht, den Deich zu erhalten.',
+      more: 'Aufgeben konnte man nicht von heute auf morgen. In der Gegend von Bremen lud das Gericht den Säumigen neunmal, bevor der Spaten im Deich stand. Noch 1754 gab es dort ein großes Spatengericht. Erst im 19. Jahrhundert zahlten alle gemeinsam in eine Kasse, statt dass jeder sein eigenes Stück flickte.\nGeblieben ist die Deichschau: Jeden Herbst wird der Deich abgegangen, und alle Mängel müssen vor den Winterstürmen behoben sein.',
     },
     saltPeat: {
       name: 'Salz aus Torf',
       text: 'Die Hexe ist erfunden, das Salz nicht: Im Mittelalter gewann man es in Nordfriesland aus Torf. Dafür grub man das Land ab, und es lag immer tiefer. Forscher sehen darin einen Grund, warum die Flut von 1362 so viel davon nahm.',
+      more: 'Das Meer hatte alte Moore überflutet, und der Torf sog sich mit Salz voll. Man grub ihn aus und verbrannte ihn. In der Asche blieb das Salz zurück.\nForscher fanden die Spuren davon vor allem bei den nördlichen Halligen. Bei Rungholt grub man den Torf eher ab, um an den fruchtbaren Boden darunter zu kommen. Die Folge war dieselbe: Das Land lag schließlich kaum höher als das Hochwasser und war auf seine Deiche angewiesen.',
     },
     bogBodies: {
       name: 'Moorleichen',
       text: 'Im Moor fehlt der Sauerstoff, und seine Säuren gerben die Haut. Darum bleiben Tote dort manchmal über zweitausend Jahre erhalten. Das „Mädchen von Windeby“ aus Schleswig-Holstein lebte vor rund 1900 Jahren und war, wie sich später zeigte, männlich.',
+      more: 'Über 700 Moorleichen kennt man aus Europa, die meisten aus den Niederlanden, Norddeutschland und Dänemark. Manche wurden erdrosselt oder erstochen, als Strafe, als Opfer oder bei einem Mord. Andere hat man wohl einfach dort begraben.\nTorfstecher fanden den Toten von Windeby 1952. Lange hielt man ihn für eine hingerichtete Ehebrecherin. Heute weiß man: Es war ein Junge von etwa 14 Jahren, der oft gehungert hatte. Wahrscheinlich starb er an einer schweren Entzündung im Kiefer.',
     },
     strand: {
       name: 'Die Insel Strand',
       text: 'Der Wolf ist erfunden, die Insel Strand gab es wirklich. In der Nacht auf den 12. Oktober 1634 zerriss die Burchardiflut sie, und über 6.000 Menschen ertranken allein dort. Nordstrand und Pellworm sind Reste von ihr.',
+      more: 'Der Baumeister Jan Leeghwater erlebte die Nacht mit und schrieb sie auf. Er floh mit seinem Sohn über den Deich in ein höher gelegenes Gutshaus, in dem 38 Menschen Schutz suchten. Am Morgen waren die Hütten ringsum verschwunden, mit allen, die darin gewesen waren.\nAuf Strand brachen die Deiche an 44 Stellen. Das Land lag so tief, dass das Wasser nicht mehr ablief. Wer seinen Deich nicht wieder aufbauen konnte, verlor den Boden, und der Herzog gab ihn an Geldgeber aus den Niederlanden. 1654 entstand der erste neue Koog.',
     },
     whaling: {
       name: 'Walfang',
       text: 'Viele Männer von den nordfriesischen Inseln fuhren früher auf Walfang. Matthias Petersen aus Föhr soll im 17. Jahrhundert 373 Wale gefangen haben. Mit den Knochen, die die Schiffe mitbrachten, baute man auf den Inseln Zäune und Torbögen.',
+      more: 'Matthias Petersen ging mit etwa zwölf Jahren zur See, mit etwa zwanzig führte er ein eigenes Schiff. Auf seiner letzten Fahrt 1702 brachten französische Kaperfahrer es auf. 8.000 Reichstaler kostete die Freiheit. Im selben Jahr starben zwei seiner Söhne im Kampf mit einem französischen Kaperschiff.\nSein Grabstein steht in Süderende auf Föhr. Er erzählt sein Leben auf Latein, und über dem Wappen sieht man das Glück und einen Wal. In der Kirche hängen zwei Leuchter, die er mit seinem Bruder stiftete.',
     },
     bells: {
       name: 'Die Glocken unter dem Meer',
       text: 'Bei ruhiger See, so heißt es, hört man die Glocken von Rungholt. Alle sieben Jahre soll die Stadt in der Johannisnacht sogar unversehrt auftauchen. Die Türme mit den goldenen Hähnen stammen aus Theodor Storms „Eine Halligfahrt“, und auch dort hat der Schiffer die Glocken nie gehört.',
+      more: 'Versunkene Orte, deren Glocken noch läuten, gibt es auch anderswo in den Sagen, zum Beispiel Vineta in der Ostsee.\nFür Rungholt ist immerhin sicher, dass dort Kirchen standen. Die größte lag auf einer Warft in der Mitte, war etwa so lang wie die Kirche von Breklum auf dem Festland und hatte wohl einen Turm. Gefunden haben sie Messgeräte, keine Ohren: Zu sehen sind nur noch Spuren im Boden.',
     },
     sow: {
       name: 'Die Sau im Krankenbett',
       text: 'Betrunkene Bauern, so erzählt die Sage, legten in Rungholt eine Sau ins Bett und wollten einen Priester zwingen, ihr die Sterbesakramente zu geben. Zur Strafe verschlang das Meer die Stadt. Aufgeschrieben wurde das erst rund dreihundert Jahre nach der Flut.',
+      more: 'Der Priester, so geht es weiter, floh in die Kirche und betete. In der Nacht warnte ihn ein Traum, und er verließ die Insel gerade noch rechtzeitig.\nAnton Heimreich schrieb die Geschichte im 17. Jahrhundert auf, als die Flut von 1634 noch allen in den Knochen saß. Neu war sie wohl nicht: Schon der Mönch Caesarius von Heisterbach erzählte im Mittelalter fast dasselbe, aber über eine viel ältere Flut.',
     },
     blankeHans: {
       name: 'Der Blanke Hans',
       text: 'So nennt man an der Küste die stürmische Nordsee. „Trotz nun, blanke Hans“ soll ihr ein Deichgraf zugerufen haben, als sein neuer Deich fertig war. Kurz darauf brach der Deich in der Flut von 1634. Bekannt wurde der Name durch Liliencrons Ballade über Rungholt.',
+      more: 'Woher der Name kommt, weiß niemand genau. „Blank“ könnte das Weiß der Gischt meinen oder auch „nackt“, und Hans hieß früher fast jeder.\nDer prahlende Deichgraf soll aus Risum gekommen sein. Aufgeschrieben hat die Geschichte Anton Heimreich in seiner „Nordfriesischen Chronik“ von 1666, mehr als dreißig Jahre nach der Flut. Ob der Satz je gefallen ist, lässt sich nicht mehr prüfen.',
     },
     whiteHorse: {
       name: 'Der Schimmelreiter',
       text: 'So heißt eine Novelle von Theodor Storm aus dem Jahr 1888. Der Deichgraf Hauke Haien reitet darin nach einem Deichbruch in die Flut und spukt seither auf dem Deich. Storm griff dafür eine Sage auf, die er in seiner Jugend gelesen hatte.',
+      more: 'Es war Storms letzte Novelle. Hauke Haien, der Sohn eines Kleinbauern, rechnet lieber, als zu reden, und baut einen neuen Deich nach eigenen Plänen. Im Dorf hält man ihn für einen, der mit dem Teufel im Bund steht, und seinen Schimmel für ein wiederbelebtes Gerippe.\nEin Vorbild gab es auch: Hans Momsen, der sich Mathematik selbst beibrachte und Landmesser und Deichvogt wurde. Die Sage, die Storm als Junge gelesen hatte, fand er übrigens nie wieder.',
     },
     gonger: {
       name: 'Der Gonger',
       text: 'Auf Sylt und Amrum erzählte man: Wer auf See stirbt, kommt nachts nach Hause, in den Kleidern, in denen er starb. Er löscht das Licht und hinterlässt eine Spur aus Salzwasser, bis die Familie an ihn denkt. Karl Müllenhoff nahm den Gonger 1845 in seine Sammlung von Sagen auf.',
+      more: 'Nicht nur Ertrunkene finden keine Ruhe. Zum Gonger wurde auch, wer unschuldig ermordet worden war, wer Gott gelästert oder sich selbst verflucht hatte, und wer heimlich Grenzsteine versetzte.\nDer Ertrunkene aber will niemandem schaden. Er kommt, um seinen Tod zu melden, und legt sich nachts auf die Decke eines Schlafenden. Der Name ist mit dem Wort „Wiedergänger“ verwandt.',
     },
     nisPuk: {
       name: 'Nis Puk',
       text: 'Von dem Hauskobold mit der roten Mütze erzählt man in Nordfriesland und Süddänemark. Er wohnt in Haus oder Stall und erwartet Grütze mit Butter. In einer Sage glaubt er, die Butter fehle, und erschlägt vor Wut die Kuh.',
+      more: 'Die Butter lag nur ganz unten in der Schüssel. Als Nis Puk sie findet, tut es ihm leid. Er lädt sich die tote Kuh auf den Rücken, trägt sie zu einem anderen Hof, auf dem eine gleiche steht, und tauscht die beiden aus.\nEr fegt, drischt und füttert das Vieh, und das Heu dafür stiehlt er gern beim Nachbarn. Loswerden kann man ihn kaum: Zieht die Familie um, sitzt er schon im Besen auf dem letzten Wagen.',
     },
     ekke: {
       name: 'Ekke Nekkepenn',
       text: 'Ekke Nekkepenn ist ein Meermann aus Sylter Sagen. Er will Inge aus Rantum heiraten, und frei kommt sie nur, wenn sie seinen Namen herausfindet. Christian Peter Hansen machte ihn 1858 bekannt und hat ihn dabei wohl zum Teil selbst erfunden.',
+      more: 'Inge hört den Namen, weil Ekke Nekkepenn ihn vor Freude selbst singt, in einem Berg bei Hörnum. Das erinnert nicht zufällig an Rumpelstilzchen: Hansen verband dieses Märchen mit einer Sage vom Wassermann.\nSeine Frau Rahn lässt Ekke auf dem Meeresgrund Salz mahlen. Dabei entsteht ein Strudel, der Schiffe in die Tiefe zieht. Auch Theodor Storm kannte den Namen und gab ihn in der „Regentrude“ einem Feuermann.',
     },
     klabautermann: {
       name: 'Der Klabautermann',
       text: 'Seeleute erzählten von einem kleinen Schiffsgeist, der Lecks abdichtet und Wasser aus dem Rumpf pumpt. Sehen wollte ihn trotzdem niemand: Er zeigt sich erst, wenn das Schiff verloren ist.',
+      more: 'Woher er kommt, erzählte man so: Wurde ein Kind, das ungetauft gestorben war, unter einem Baum begraben, ging seine Seele in das Holz über. Baute man daraus ein Schiff, fuhr sie als Klabautermann mit.\nSein Name kommt wohl vom Kalfatern, dem Abdichten der Planken. Heinrich Heine hörte auf Norderney von ihm. Ein Kapitän, so erzählte man dort, hielt ihm in der Kajüte einen Platz frei und bot ihm das beste Essen an.',
     },
     willOTheWisp: {
       name: 'Irrlichter',
       text: 'Lichter über dem Moor hielt man für die Seelen von Toten oder für Kobolde, die Wanderer ins Verderben locken. Heute vermutet man dahinter meist Faulgas, das in Blasen aufsteigt und sich entzündet.',
+      more: 'Wie sich das Gas entzündet, war lange ein Rätsel. 2025 filmten Forscher um Richard Zare von der Universität Stanford winzige Blitze zwischen Gasbläschen, die im Wasser aufsteigen. Sie bringen das Methan zu einem kühlen, blauvioletten Leuchten, ganz ohne Funken von außen.\nManches Irrlicht war vielleicht auch nur ein Glühwürmchen oder ein leuchtender Pilz.',
+    },
+  },
+  floods: {
+    1362: {
+      name: 'Die erste Grote Mandränke',
+      text: 'Sie nahm der Überlieferung nach Rungholt und weite Teile Nordfrieslands.',
+    },
+    1634: {
+      name: 'Die Burchardiflut',
+      text: 'Sie zerriss die Insel Strand. Nordstrand und Pellworm blieben übrig.',
+    },
+    1717: {
+      name: 'Die Weihnachtsflut',
+      text: 'In der Nacht auf den 25. Dezember brachen Deiche von den Niederlanden bis Dänemark. Rund 13.000 Menschen ertranken.',
+    },
+    1825: {
+      name: 'Die Halligflut',
+      text: 'Auf den Halligen ertranken 74 Menschen. Von 339 Häusern blieben nur 27 bewohnbar.',
+    },
+    1962: {
+      name: 'Die Flut von Hamburg',
+      text: 'In Hamburg starben 315 Menschen. Auf den Halligen baute man danach Schutzräume.',
     },
   },
   /* Below the pictures drawn after old originals */
@@ -1785,7 +1834,8 @@ const de = {
   enemies: Record<EnemyId, { name: string; moves: string[] }>;
   events: Record<EventId, EventTexts>;
   isles: Record<IsleId, EventTexts & { lore: string }>;
-  truths: Record<TruthId, Named>;
+  truths: Record<TruthId, Named & { more: string }>;
+  floods: Record<FloodYear, Named>;
   originals: Record<OriginalId, string>;
   endings: Record<EndingId, Named>;
   achievements: Record<AchievementId, Named>;
