@@ -248,6 +248,43 @@ test('a hidden hallig is a detour that stays in the chronicle', async ({ page })
   await expectToFit(page);
 });
 
+test('what is true behind something can be read there and later in the chronicle', async ({
+  page,
+}) => {
+  await skipHints(page);
+  rules.newRun('warden', 0, 'fullNets', 1, 3);
+  Object.assign(rules.run, { screen: 'event', event: 'sickbed' });
+  await openRun(page);
+  const { truth, truths, chronicle } = de;
+  const dialog = page.locator('#dialog');
+  await expect(page.locator('.truth')).toHaveText(`${truth.title}: ${truths.sow.name}`);
+  await expectToFit(page);
+  await action(page, 'truth').click();
+  await expect(dialog.locator('.prose')).toHaveText(truths.sow.text);
+  await expect(dialog.locator('.truth-kind')).toContainText(truth.legend);
+  await expectToFit(page);
+  await action(page, 'close').click();
+  await expect(page.locator('.choices')).toBeVisible();
+
+  /* In a fight, next to the enemy, without choosing it */
+  rules.startFight(['gonger', 'shoreCrab'], 'fight');
+  await openRun(page);
+  await expect(page.locator('.truth-mark')).toHaveCount(1);
+  await page.locator('.truth-mark').click();
+  await expect(dialog.locator('h2')).toHaveText(truths.gonger.name);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.marked')).toHaveCount(0);
+
+  await page.keyboard.press('Escape');
+  await action(page, 'home').click();
+  await page.locator('#open-chronicle').click();
+  await expect(dialog).toContainText(chronicle.truths(1, Object.keys(truths).length));
+  await expect(dialog).toContainText(truths.gonger.text);
+  await expect(dialog).not.toContainText(truths.strand.name);
+  await expectToFit(page);
+});
+
 test('a large window shows everything larger, but still without scrolling', async ({ page }) => {
   test.skip(isPhone(), 'Only for large windows');
   await page.addInitScript(

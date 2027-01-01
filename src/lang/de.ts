@@ -14,6 +14,7 @@ import type {
   OmenId,
   RelicId,
   StatusId,
+  TruthId,
 } from '../content.ts';
 
 interface Named {
@@ -188,6 +189,7 @@ const de = {
     calling: 'Im Kampf tippst du auf den Knopf über deiner Figur. Das kostet keine Energie.',
   },
   understood: 'Verstanden',
+  truth: { title: 'Wahrer Kern', history: 'Geschichte', legend: 'Sage' },
   places: {
     fight: { name: 'Kampf', text: 'Taler, Treibholz und eine Karte.' },
     event: { name: 'Ereignis', text: 'Jemand oder etwas begegnet dir.' },
@@ -403,6 +405,10 @@ const de = {
     untold: 'Noch nicht erzählt',
     isles: (n: number, all: number) => `Versteckte Halligen, ${n} von ${all}`,
     unfound: { name: 'Noch nicht entdeckt', text: 'Das Watt zeigt sie nicht jedem.' },
+    truths: (n: number, all: number) => `Wahrer Kern, ${n} von ${all}`,
+    truthsIntro:
+      'Vieles im Spiel gab es wirklich, oder man erzählt es sich seit langem. Was dir begegnet, sammelt sich hier.',
+    truthsLeft: (n: number) => `Noch ${n} zu entdecken.`,
     heroes: 'Klassen',
     hero: (wins: number, storm: number) =>
       `${wins} ${wins === 1 ? 'Sieg' : 'Siege'}, Sturmstufe ${storm} offen`,
@@ -1536,6 +1542,81 @@ const de = {
       ],
     },
   },
+  /* True, checked against the sources in planning/phase-004-grain-of-truth.md */
+  truths: {
+    flood1362: {
+      name: 'Die Flut von 1362',
+      text: 'Die Grote Mandränke, das große Ertrinken, traf die Nordseeküste der Überlieferung nach um den 16. Januar 1362. Weite Teile Nordfrieslands gingen unter, auch Rungholt. Wie viele Menschen starben, weiß niemand: Die hohen Zahlen stammen aus viel späteren Chroniken.',
+    },
+    rungholt: {
+      name: 'Rungholt',
+      text: 'Rungholt gab es wirklich. Im Watt bei der Hallig Südfall fanden Forscher Warften, einen Deich mit Hafen und Waren von weit her, sogar Keramik aus Spanien. 2023 entdeckten sie dort die Fundamente einer großen Kirche, etwa 40 mal 15 Meter.',
+    },
+    terps: {
+      name: 'Warften',
+      text: 'Warften sind Hügel, die Menschen aufgeschüttet haben. Auf den Halligen stehen die Häuser bis heute darauf. Bei Landunter ragen nur sie aus dem Wasser, und das geschieht jedes Jahr viele Male.',
+    },
+    freshWater: {
+      name: 'Süßwasser auf der Hallig',
+      text: 'Süßwasser war auf den Halligen kostbar. Man sammelte Regen: für das Vieh in einem Teich auf der Warft, dem Fething, und in einer Zisterne, dem Sod. Hallig Hooge bekommt erst seit 1968 Trinkwasser vom Festland.',
+    },
+    spadeLaw: {
+      name: 'Das Spatenrecht',
+      text: '„Wer nicht will deichen, der muss weichen“ war lange geltendes Recht. Wer sein Stück Deich nicht mehr unterhalten konnte, steckte einen Spaten hinein. Wer ihn herauszog, bekam das Land und mit ihm die Pflicht, den Deich zu erhalten.',
+    },
+    saltPeat: {
+      name: 'Salz aus Torf',
+      text: 'Die Hexe ist erfunden, das Salz nicht: Im Mittelalter gewann man es in Nordfriesland aus Torf. Dafür grub man das Land ab, und es lag immer tiefer. Forscher sehen darin einen Grund, warum die Flut von 1362 so viel davon nahm.',
+    },
+    bogBodies: {
+      name: 'Moorleichen',
+      text: 'Im Moor fehlt der Sauerstoff, und seine Säuren gerben die Haut. Darum bleiben Tote dort manchmal über zweitausend Jahre erhalten. Das „Mädchen von Windeby“ aus Schleswig-Holstein lebte vor rund 1900 Jahren und war, wie sich später zeigte, männlich.',
+    },
+    strand: {
+      name: 'Die Insel Strand',
+      text: 'Der Wolf ist erfunden, die Insel Strand gab es wirklich. In der Nacht auf den 12. Oktober 1634 zerriss die Burchardiflut sie, und über 6.000 Menschen ertranken allein dort. Nordstrand und Pellworm sind Reste von ihr.',
+    },
+    whaling: {
+      name: 'Walfang',
+      text: 'Viele Männer von den nordfriesischen Inseln fuhren früher auf Walfang. Matthias Petersen aus Föhr soll im 17. Jahrhundert 373 Wale gefangen haben. Mit den Knochen, die die Schiffe mitbrachten, baute man auf den Inseln Zäune und Torbögen.',
+    },
+    bells: {
+      name: 'Die Glocken unter dem Meer',
+      text: 'Bei ruhiger See, so heißt es, hört man die Glocken von Rungholt. Alle sieben Jahre soll die Stadt in der Johannisnacht sogar unversehrt auftauchen. Die Türme mit den goldenen Hähnen stammen aus Theodor Storms „Eine Halligfahrt“, und auch dort hat der Schiffer die Glocken nie gehört.',
+    },
+    sow: {
+      name: 'Die Sau im Krankenbett',
+      text: 'Betrunkene Bauern, so erzählt die Sage, legten in Rungholt eine Sau ins Bett und wollten einen Priester zwingen, ihr die Sterbesakramente zu geben. Zur Strafe verschlang das Meer die Stadt. Aufgeschrieben wurde das erst rund dreihundert Jahre nach der Flut.',
+    },
+    blankeHans: {
+      name: 'Der Blanke Hans',
+      text: 'So nennt man an der Küste die stürmische Nordsee. „Trotz nun, blanke Hans“ soll ihr ein Deichgraf zugerufen haben, als sein neuer Deich fertig war. Kurz darauf brach der Deich in der Flut von 1634. Bekannt wurde der Name durch Liliencrons Ballade über Rungholt.',
+    },
+    whiteHorse: {
+      name: 'Der Schimmelreiter',
+      text: 'So heißt eine Novelle von Theodor Storm aus dem Jahr 1888. Der Deichgraf Hauke Haien reitet darin nach einem Deichbruch in die Flut und spukt seither auf dem Deich. Storm griff dafür eine Sage auf, die er in seiner Jugend gelesen hatte.',
+    },
+    gonger: {
+      name: 'Der Gonger',
+      text: 'Auf Sylt und Amrum erzählte man: Wer auf See stirbt, kommt nachts nach Hause, in den Kleidern, in denen er starb. Er löscht das Licht und hinterlässt eine Spur aus Salzwasser, bis die Familie an ihn denkt. Karl Müllenhoff nahm den Gonger 1845 in seine Sammlung von Sagen auf.',
+    },
+    nisPuk: {
+      name: 'Nis Puk',
+      text: 'Von dem Hauskobold mit der roten Mütze erzählt man in Nordfriesland und Süddänemark. Er wohnt in Haus oder Stall und erwartet Grütze mit Butter. In einer Sage glaubt er, die Butter fehle, und erschlägt vor Wut die Kuh.',
+    },
+    ekke: {
+      name: 'Ekke Nekkepenn',
+      text: 'Ekke Nekkepenn ist ein Meermann aus Sylter Sagen. Er will Inge aus Rantum heiraten, und frei kommt sie nur, wenn sie seinen Namen herausfindet. Christian Peter Hansen machte ihn 1858 bekannt und hat ihn dabei wohl zum Teil selbst erfunden.',
+    },
+    klabautermann: {
+      name: 'Der Klabautermann',
+      text: 'Seeleute erzählten von einem kleinen Schiffsgeist, der Lecks abdichtet und Wasser aus dem Rumpf pumpt. Sehen wollte ihn trotzdem niemand: Er zeigt sich erst, wenn das Schiff verloren ist.',
+    },
+    willOTheWisp: {
+      name: 'Irrlichter',
+      text: 'Lichter über dem Moor hielt man für die Seelen von Toten oder für Kobolde, die Wanderer ins Verderben locken. Heute vermutet man dahinter meist Faulgas, das in Blasen aufsteigt und sich entzündet.',
+    },
+  },
   turningPoints: [
     {
       title: 'Das Meerweib im Netz',
@@ -1697,6 +1778,7 @@ const de = {
   enemies: Record<EnemyId, { name: string; moves: string[] }>;
   events: Record<EventId, EventTexts>;
   isles: Record<IsleId, EventTexts & { lore: string }>;
+  truths: Record<TruthId, Named>;
   endings: Record<EndingId, Named>;
   achievements: Record<AchievementId, Named>;
 };

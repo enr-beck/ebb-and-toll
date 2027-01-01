@@ -2,11 +2,18 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
-## [0.1.31] - 2027-01-01 23:36 UTC - Mehr Möwen
+## [0.1.32] - 2027-01-01 23:40 UTC - Mehr Möwen
 
 ### Geändert
 
 - Die Möwen rufen öfter und mehrmals hintereinander, in unregelmäßigen Abständen und verschieden laut
+
+## [0.1.31] - 2027-01-01 23:34 UTC - Ein wahrer Kern
+
+### Neu
+
+- „Wahrer Kern“ erzählt dir, was an Orten, Gegnern und Relikten im Spiel echte Geschichte ist und was Sage, von der Flut von 1362 bis zum Klabautermann
+- Die Chronik sammelt jeden wahren Kern, der dir begegnet ist
 
 ## [0.1.30] - 2027-01-01 22:48 UTC - Möwen über dem Meer
 

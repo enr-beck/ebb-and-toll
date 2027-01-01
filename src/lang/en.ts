@@ -145,6 +145,7 @@ const en: Texts = {
       'The frame shows how rare a card is, the colour around the cost its class. Press and hold a card to read both.',
     calling: 'In a fight, tap the button above your hero. It costs no energy.',
   },
+  truth: { title: 'Grain of truth', history: 'History', legend: 'Legend' },
   understood: 'Got it',
   places: {
     fight: { name: 'Fight', text: 'Thalers, driftwood and a card.' },
@@ -358,6 +359,10 @@ const en: Texts = {
     untold: 'Not told yet',
     isles: (n, all) => `Hidden halligen, ${n} of ${all}`,
     unfound: { name: 'Not found yet', text: 'The flats do not show it to everyone.' },
+    truths: (n, all) => `Grain of truth, ${n} of ${all}`,
+    truthsIntro:
+      'Much in the game was real, or people have been telling it for a long time. What you come across is collected here.',
+    truthsLeft: (n) => `${n} more to discover.`,
     heroes: 'Classes',
     hero: (wins, storm) => `${wins} ${wins === 1 ? 'win' : 'wins'}, storm level ${storm} open`,
     achievements: (n, all) => `Achievements, ${n} of ${all}`,
@@ -1459,6 +1464,81 @@ const en: Texts = {
           outcomes: ['Behind you, the lantern flickers once. It might be a greeting.'],
         },
       ],
+    },
+  },
+  /* True, checked against the sources in planning/phase-004-grain-of-truth.md */
+  truths: {
+    flood1362: {
+      name: 'The Flood of 1362',
+      text: 'The Grote Mandränke, the great drowning, is said to have struck the North Sea coast around 16 January 1362. Large parts of North Frisia were lost, Rungholt among them. Nobody knows how many people died: the high numbers come from much later chronicles.',
+    },
+    rungholt: {
+      name: 'Rungholt',
+      text: 'Rungholt really existed. In the mudflats near Hallig Südfall, researchers found terps, a dyke with a harbour and goods from far away, even pottery from Spain. In 2023 they discovered the foundations of a large church there, about 40 by 15 metres.',
+    },
+    terps: {
+      name: 'Terps',
+      text: 'Terps are mounds that people have raised. On the halligen, the houses still stand on them today. When the land floods, only the terps rise out of the water, and that happens many times every year.',
+    },
+    freshWater: {
+      name: 'Fresh Water on a Hallig',
+      text: 'Fresh water was precious on the halligen. People collected rain: for the cattle in a pond on the terp, the Fething, and in a cistern, the Sod. Hallig Hooge has only had drinking water from the mainland since 1968.',
+    },
+    spadeLaw: {
+      name: 'The Law of the Spade',
+      text: '“Who will not dyke must depart” was the law for a long time. Those who could no longer maintain their stretch of the dyke stuck a spade into it. Whoever pulled it out got the land, and with it the duty to keep up the dyke.',
+    },
+    saltPeat: {
+      name: 'Salt from Peat',
+      text: 'The witch is made up, the salt is not: in the Middle Ages, people in North Frisia won it from peat. To do so they dug away the land, which came to lie lower and lower. Researchers see this as one reason why the flood of 1362 took so much of it.',
+    },
+    bogBodies: {
+      name: 'Bog Bodies',
+      text: 'There is no oxygen in a bog, and its acids tan the skin. That is why the dead are sometimes preserved there for more than two thousand years. The “Windeby Girl” from Schleswig-Holstein lived about 1,900 years ago and, as it later turned out, was male.',
+    },
+    strand: {
+      name: 'The Island of Strand',
+      text: 'The wolf is made up, but the island of Strand was real. In the night to 12 October 1634, the Burchardi flood tore it apart, and more than 6,000 people drowned there alone. Nordstrand and Pellworm are what is left of it.',
+    },
+    whaling: {
+      name: 'Whaling',
+      text: 'Many men from the North Frisian islands once went whaling. Matthias Petersen from Föhr is said to have caught 373 whales in the 17th century. With the bones that the ships brought home, people on the islands built fences and archways.',
+    },
+    bells: {
+      name: 'The Bells beneath the Sea',
+      text: 'When the sea is calm, they say, you can hear the bells of Rungholt. Every seven years, on St John’s night, the city is even said to rise unharmed. The towers with the golden weathercocks come from Theodor Storm’s “Eine Halligfahrt”, and there, too, the boatman has never heard the bells.',
+    },
+    sow: {
+      name: 'The Sow in the Sickbed',
+      text: 'Drunken farmers in Rungholt, the legend says, put a sow to bed and tried to force a priest to give her the last rites. As a punishment, the sea swallowed the city. It was only written down some three hundred years after the flood.',
+    },
+    blankeHans: {
+      name: 'Blanke Hans',
+      text: 'This is what people on the coast call the stormy North Sea. A dyke reeve is said to have shouted “Defy us now, blanke Hans” at it when his new dyke was finished. Soon after, the dyke broke in the flood of 1634. Liliencron’s ballad about Rungholt made the name famous.',
+    },
+    whiteHorse: {
+      name: 'The Rider on the White Horse',
+      text: 'This is a novella by Theodor Storm from 1888. In it, the dyke reeve Hauke Haien rides into the flood after a dyke has broken, and has haunted the dyke ever since. Storm took up a legend that he had read in his youth.',
+    },
+    gonger: {
+      name: 'The Gonger',
+      text: 'On Sylt and Amrum people used to say: whoever dies at sea comes home at night in the clothes they died in. They put out the light and leave a trail of salt water, until the family remembers them. Karl Müllenhoff included the gonger in his collection of legends in 1845.',
+    },
+    nisPuk: {
+      name: 'Nis Puk',
+      text: 'The house goblin with the red cap is known in North Frisia and southern Denmark. He lives in the house or the barn and expects porridge with butter. In one legend he thinks the butter is missing and kills the cow in a rage.',
+    },
+    ekke: {
+      name: 'Ekke Nekkepenn',
+      text: 'Ekke Nekkepenn is a merman from the legends of Sylt. He wants to marry Inge from Rantum, and she only goes free if she finds out his name. Christian Peter Hansen made him known in 1858, and probably invented part of him.',
+    },
+    klabautermann: {
+      name: 'The Klabautermann',
+      text: 'Sailors told of a little ship’s spirit who stops leaks and pumps water out of the hold. Still, nobody wanted to see him: he only shows himself when the ship is lost.',
+    },
+    willOTheWisp: {
+      name: 'Will-o’-the-Wisps',
+      text: 'People took lights over the bog for the souls of the dead, or for goblins that lure wanderers to their doom. Today they are mostly thought to be marsh gas that rises in bubbles and catches fire.',
     },
   },
   turningPoints: [
