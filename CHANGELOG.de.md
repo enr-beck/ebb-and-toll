@@ -2,6 +2,16 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.19] - 2027-01-01 18:50 UTC - Seltene Karten aus der Chronik
+
+### Geändert
+
+- Alle Karten, die eine Klasse über die Chronik freischaltet, sind jetzt selten. Bei Nachtwache und Salzkristall war das noch nicht so.
+- Nachtwache gibt mehr Block und dazu 1 Pfahl je lebendem Gegner.
+- Salzkristall trifft härter und gibt allen Gegnern mehr Salz, nicht nur dem Ziel.
+- Festes Land verursacht mehr Schaden.
+- Memento gibt dir zusätzlich einen Ton auf die Hand.
+
 ## [0.1.18] - 2027-01-01 18:24 UTC - Versteckte Halligen
 
 ### Neu
