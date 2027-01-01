@@ -27,6 +27,7 @@ Out of scope: phones. They only have to stay usable.
 - [x] Cards of the wrecker and the ringer
 - [x] Map of the chapter
 - [x] Places
+- [x] Afterwards: preview image, start screen, larger figures, chronicle and windows
 
 ## Status log
 
@@ -38,6 +39,7 @@ Out of scope: phones. They only have to stay usable.
 - 2027-01-01: Pull request 5 merged. The reflections floated in the sky under `npm run dev`, fixed in pull request 6.
 - 2027-01-01: Places drawn in `src/place-art.ts`, common drawings moved to `src/things.ts`. All checks pass. Only the cards of the wrecker and the ringer are left.
 - 2027-01-01: Pull request 7 merged. Cards of the wrecker and the ringer drawn in files of their own. Every card has a picture, so cards no longer have an icon. All checks pass. Phase done.
+- 2027-01-01: Four additions that Enrico chose after the phase, each built on the one before: preview image and start screen (pull request 12), larger figures in fights (13), pictures in the chronicle and the choice of hero, windows on the paper of the sea chart (14). All checks pass.
 
 ## Open items
 

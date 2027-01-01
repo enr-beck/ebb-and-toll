@@ -40,6 +40,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/art.ts` | Figures, icons and landscapes as SVG |
 | `src/card-art.ts`, `src/card-art-wrecker.ts`, `src/card-art-ringer.ts` | Pictures of the cards, also as SVG |
 | `src/chart.ts`, `src/place-art.ts` | Pictures of the map and the places, also as SVG |
+| `src/chronicle-art.ts` | Pictures of the chronicle and the choice of hero, also as SVG |
 | `src/things.ts` | What the pictures of cards and places have in common |
 | `src/sound.ts` | All sounds, made in the browser |
 | `src/chronicle.ts` | What stays from campaign to campaign, checking saved data, and the code for taking it along |
