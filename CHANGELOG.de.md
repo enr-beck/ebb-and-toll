@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Ebb & Toll: The Bells of Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.3] - 2027-01-01 14:32 UTC - Bilder für die neutralen Karten
+
+### Neu
+
+- **Alle neutralen Karten und die Lasten haben ein eigenes Bild.** Nur die Karten der zweiten und dritten Klasse zeigen noch ein Symbol.
+
 ## [0.1.2] - 2027-01-01 14:26 UTC - Bilder für die Deichwacht
 
 ### Neu

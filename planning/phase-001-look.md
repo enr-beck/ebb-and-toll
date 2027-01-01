@@ -23,7 +23,8 @@ Out of scope: phones. They only have to stay usable.
 
 - [x] Fight and tides
 - [x] Cards of the warden, strike and guard
-- [ ] Cards of the other heroes and the neutral ones
+- [x] Neutral cards and burdens
+- [ ] Cards of the wrecker and the ringer
 - [ ] Map of the chapter
 - [ ] Places
 
@@ -32,6 +33,7 @@ Out of scope: phones. They only have to stay usable.
 - 2027-01-01: Phase created, order agreed with Enrico.
 - 2027-01-01: Fight and tides drawn and checked in all five chapters on the PC. All checks pass.
 - 2027-01-01: Pull request 2 merged. 29 cards drawn in `src/card-art.ts`, all others keep their icon until they get a picture. All checks pass.
+- 2027-01-01: Pull request 3 merged. Neutral cards and burdens drawn. All checks pass.
 
 ## Open items
 
