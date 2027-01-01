@@ -4,6 +4,8 @@ What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. 
 
 ## [0.1.13] - 2027-01-01 15:59 UTC - A chronicle with pictures
 
+<!-- highlight -->
+
 ### Added
 
 - In the chronicle, every achievement has a medal and every ending you have seen has a picture. ([#14](https://github.com/enr-beck/ebb-and-toll/pull/14))
@@ -32,6 +34,8 @@ What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. 
 - On the start screen, the bell tower stands next to the title instead of behind it, and only the button to continue your campaign is red. ([#12](https://github.com/enr-beck/ebb-and-toll/pull/12))
 
 ## [0.1.10] - 2027-01-01 15:44 UTC - Easier to get into
+
+<!-- highlight -->
 
 ### Added
 
@@ -64,6 +68,8 @@ What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. 
 - **The cards of the Wrecker and the Bell Ringer have pictures,** so every card in the game has one now. ([#8](https://github.com/enr-beck/ebb-and-toll/pull/8))
 
 ## [0.1.6] - 2027-01-01 14:46 UTC - Places with pictures
+
+<!-- highlight -->
 
 ### Added
 
