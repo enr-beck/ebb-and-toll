@@ -267,10 +267,15 @@ test('what is true behind something can be read there and later in the chronicle
   await expect(page.locator('.choices')).toBeVisible();
 
   /* In a fight, next to the enemy, without choosing it */
-  rules.startFight(['gonger', 'shoreCrab'], 'fight');
+  rules.startFight(['gonger', 'wolfOfStrand'], 'fight');
   await openRun(page);
-  await expect(page.locator('.truth-mark')).toHaveCount(1);
-  await page.locator('.truth-mark').click();
+  await expect(page.locator('.truth-mark')).toHaveCount(2);
+  await page.locator('.truth-mark').nth(1).click();
+  await expect(dialog.locator('.original svg')).toBeVisible();
+  await expect(dialog.locator('figcaption')).toHaveText(de.originals.strand);
+  await expectToFit(page);
+  await action(page, 'close').click();
+  await page.locator('.truth-mark').first().click();
   await expect(dialog.locator('h2')).toHaveText(truths.gonger.name);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
@@ -279,9 +284,9 @@ test('what is true behind something can be read there and later in the chronicle
   await page.keyboard.press('Escape');
   await action(page, 'home').click();
   await page.locator('#open-chronicle').click();
-  await expect(dialog).toContainText(chronicle.truths(1, Object.keys(truths).length));
+  await expect(dialog).toContainText(chronicle.truths(2, Object.keys(truths).length));
   await expect(dialog).toContainText(truths.gonger.text);
-  await expect(dialog).not.toContainText(truths.strand.name);
+  await expect(dialog).not.toContainText(truths.bogBodies.name);
   await expectToFit(page);
 });
 

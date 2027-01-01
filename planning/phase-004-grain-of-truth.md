@@ -51,13 +51,24 @@ Checked on 2027-01-01.
 - [x] Browser test in `tests/browser/`
 - [x] Both changelogs
 - [x] `README.md` still right
-- [ ] Pictures after real originals
+- [x] Pictures after real originals
 
 ## Status log
 
 - 2027-01-01: Phase created, buttons, texts and chronicle built.
 - 2027-01-01: Enrico would like stylised versions of original pictures in the details. Not started: Wikimedia Commons cannot be reached from the cloud environment, and nothing should be drawn “after an original” that nobody looked at.
+- 2027-01-02: Enrico provided three originals from Wikipedia. Drawn again in `src/truth-art.ts`.
+
+## Originals of the pictures
+
+All in the public domain. The pictures are new drawings, no part of the originals is in the game.
+
+| Picture | Original |
+|---|---|
+| `rungholt` | [Detail of “Ducatus Sleswicum sive Iutia Australis”](https://www.biologie-seite.de/Biologie/Datei:Alt-nordstrand_auf_bleau-karte.jpg), Joan Blaeu (1596–1673), 1662, after Johannes Mejer |
+| `strand` | “Die erschreckliche Wasser-Fluth”, engraving of the [flood of 1634](https://en.wikipedia.org/wiki/Burchardi_flood). Artist and year of the print are not known for certain, so the game does not name them |
+| `klabautermann` | [“Klabautermann”](https://en.wikipedia.org/wiki/Klabautermann) from “Zur See”, 1885, Anton von Werner (1843–1915) |
 
 ## Open items
 
-- Pictures: only originals in the public domain, drawn again as SVG in the style of the game, with title, year and origin below.
+- None. More originals can be added to `ORIGINAL_IDS` in `src/content.ts`.

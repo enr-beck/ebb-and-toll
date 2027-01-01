@@ -2,11 +2,17 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
-## [0.1.32] - 2027-01-01 23:40 UTC - More gulls
+## [0.1.33] - 2027-01-01 23:48 UTC - More gulls
 
 ### Changed
 
 - The gulls call more often and several times in a row, at irregular intervals and not always equally loud ([#38](https://github.com/enr-beck/ebb-and-toll/pull/38))
+
+## [0.1.32] - 2027-01-01 23:43 UTC - Old pictures, drawn anew
+
+### Added
+
+- Three grains of truth have a picture drawn after an old original: a map with Rungholt, the flood of 1634 and the Klabautermann ([#39](https://github.com/enr-beck/ebb-and-toll/pull/39))
 
 ## [0.1.31] - 2027-01-01 23:34 UTC - A grain of truth
 <!-- highlight -->

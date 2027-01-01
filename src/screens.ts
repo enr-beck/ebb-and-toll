@@ -25,6 +25,7 @@ import {
   type Move,
   OMENS,
   type OmenId,
+  ORIGINAL_IDS,
   type RelicId,
   RELICS,
   type SignId,
@@ -46,6 +47,7 @@ import {
   terpPicture,
   turningPointPicture,
 } from './place-art.ts';
+import { truthPicture } from './truth-art.ts';
 import * as rules from './rules.ts';
 import { type CardCopy, type DeckTask, fight, type Offer, run, type Task } from './rules.ts';
 
@@ -247,6 +249,13 @@ const truthOf = (id: TruthId | IsleId) =>
   isIsle(id)
     ? { name: texts.isles[id].title, text: texts.isles[id].lore, kind: 'history' as const }
     : { ...texts.truths[id], kind: TRUTHS[id].kind };
+/* The picture with its original, for those that have one */
+function originalHtml(id: TruthId | IsleId) {
+  const original = ORIGINAL_IDS.find((other) => other === id);
+  return original
+    ? `<figure class="original">${truthPicture(original)}<figcaption>${escape(texts.originals[original])}</figcaption></figure>`
+    : '';
+}
 const truthSign = (kind: 'history' | 'legend') =>
   kind === 'history' ? token('book', 'help') : token('ghost', 'lasting');
 const truthButtons = (ids: readonly (TruthId | IsleId)[]) =>
@@ -280,7 +289,7 @@ function truthHtml() {
     text,
     `<div class="row left">${mainButton('close', texts.common.close)}</div>`,
     '',
-    `<p class="truth-kind">${truthSign(kind)} ${texts.truth.title}: <b>${texts.truth[kind]}</b></p>`,
+    `<p class="truth-kind">${truthSign(kind)} ${texts.truth.title}: <b>${texts.truth[kind]}</b></p>${originalHtml(ui.truth)}`,
   );
 }
 
@@ -1035,7 +1044,7 @@ function chronicleHtml() {
     truthIds.filter((id) => truths.includes(id)),
     (id) => {
       const { name, text, kind } = truthOf(id);
-      return `<div class="signed">${truthSign(kind)}<span><b>${escape(name)}</b><small>${texts.truth[kind]}</small>${escape(text)}</span></div>`;
+      return `<div class="signed">${originalHtml(id)}${truthSign(kind)}<span><b>${escape(name)}</b><small>${texts.truth[kind]}</small>${escape(text)}</span></div>`;
     },
   );
   const heroEntries = each(keysOf(HEROES), (id) =>

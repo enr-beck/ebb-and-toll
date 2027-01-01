@@ -1541,6 +1541,12 @@ const en: Texts = {
       text: 'People took lights over the bog for the souls of the dead, or for goblins that lure wanderers to their doom. Today they are mostly thought to be marsh gas that rises in bubbles and catches fire.',
     },
   },
+  /* Below the pictures drawn after old originals */
+  originals: {
+    rungholt: 'After the map by Joan Blaeu, 1662',
+    strand: 'After the old engraving “Die erschreckliche Wasser-Fluth”',
+    klabautermann: 'After the picture by Anton von Werner in “Zur See”, 1885',
+  },
   turningPoints: [
     {
       title: 'The Mermaid in the Net',
