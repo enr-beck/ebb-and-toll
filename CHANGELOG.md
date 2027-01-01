@@ -2,6 +2,16 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.19] - 2027-01-01 18:50 UTC - Rare cards from the chronicle
+
+### Changed
+
+- Every hero's cards from the chronicle are now rare. Night Watch and Salt Crystal were not before. ([#25](https://github.com/enr-beck/ebb-and-toll/pull/25))
+- Night Watch gives more block, and 1 Stakes for each living enemy. ([#25](https://github.com/enr-beck/ebb-and-toll/pull/25))
+- Salt Crystal hits harder and gives all enemies more Salt, not only its target. ([#25](https://github.com/enr-beck/ebb-and-toll/pull/25))
+- Solid Ground deals more damage. ([#25](https://github.com/enr-beck/ebb-and-toll/pull/25))
+- Memento also puts a Note into your hand. ([#25](https://github.com/enr-beck/ebb-and-toll/pull/25))
+
 ## [0.1.18] - 2027-01-01 18:24 UTC - Hidden halligen
 
 <!-- highlight -->

@@ -115,6 +115,17 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
   assert.equal(fight.status.strength, 2);
   playFirst('allHandsOnDeck', { hand: ['strike', 'guard', 'guard'] });
   assert.equal(dealt(), 9);
+  fight = playFirst('nightWatch');
+  assert.deepEqual([fight.block, fight.status.stakes], [10, 1]);
+  fight = playFirst('memento');
+  assert.deepEqual(ids(fight.hand), ['note']);
+  rules.play(0);
+  assert.equal(fight.chime, 4, 'the Note fades and already counts');
+  fight = playFirst('saltCrystal', { flood: true });
+  assert.deepEqual([dealt(), enemy.status.salt, fight.hand.length], [6, 5, 1]);
+  /* What only the chronicle unlocks for a hero has to be worth the wait */
+  for (const [id, { class: cardClass, level, rarity }] of Object.entries(CARDS))
+    if (level && cardClass !== 'any') assert.equal(rarity, 3, `${id} is unlocked, but not rare`);
   assert.deepEqual([playFirst('twoFaces').block, dealt()], [0, 12]);
   assert.deepEqual([playFirst('twoFaces', { flood: true }).block, dealt()], [12, 0]);
 }

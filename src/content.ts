@@ -790,8 +790,8 @@ export const CARDS: Record<CardId, Card> = {
     level: 2,
     cost: 2,
     gives: ['solidGround'],
-    values: [4],
-    upgraded: [6],
+    values: [6],
+    upgraded: [9],
     play: (v) => gain('solidGround', v[0]),
   }),
   oakStakes: aimed({
@@ -813,13 +813,15 @@ export const CARDS: Record<CardId, Card> = {
   nightWatch: card({
     class: 'warden',
     type: 'skill',
-    rarity: 2,
+    rarity: 3,
     level: 8,
     cost: 1,
-    values: [4],
-    upgraded: [6],
+    gives: ['stakes'],
+    values: [5],
+    upgraded: [7],
     play: (v) => {
       const n = living().length;
+      gain('stakes', n);
       for (let i = 0; i <= n; i++) block(v[0]);
     },
   }),
@@ -1141,15 +1143,15 @@ export const CARDS: Record<CardId, Card> = {
   saltCrystal: aimed({
     class: 'wrecker',
     type: 'attack',
-    rarity: 2,
+    rarity: 3,
     level: 8,
     cost: 1,
     gives: ['salt'],
-    values: [5, 4],
-    upgraded: [7, 5],
+    values: [6, 5],
+    upgraded: [8, 7],
     play: (v, enemy) => {
       attack(enemy, v[0]);
-      affect(enemy, 'salt', v[1]);
+      affectAll('salt', v[1]);
       if (isFlood()) draw(1);
     },
   }),
@@ -1460,7 +1462,10 @@ export const CARDS: Record<CardId, Card> = {
     gives: ['memento'],
     values: [2],
     upgraded: [3],
-    play: (v) => gain('memento', v[0]),
+    play: (v) => {
+      gain('memento', v[0]);
+      createInHand('note');
+    },
   }),
   note: card({
     class: 'none',
