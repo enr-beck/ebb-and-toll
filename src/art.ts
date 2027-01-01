@@ -500,6 +500,7 @@ const ICONS = {
   cards: 'M4 7l13-4 7 20-13 5zM19 3l8 2-1 18z',
   soundOn: 'M3 11h6l8-7v24l-8-7H3zM20 10q6 6 0 12zM24 6q10 10 0 20z',
   soundOff: 'M3 11h6l8-7v24l-8-7H3zM20 12l2-2 8 8-2 2zM28 10l2 2-8 8-2-2z',
+  isle: 'M1 25q8-8 15-8t15 8q-3 2-7 0-4 3-8 0-4 3-8 0-4 2-7 0zM9 15V9h14v6q-7-2-14 0zM6 10l5-7h10l5 7zM3 28q4-2 7 0 4-2 6 0 4-2 6 0 4-2 7 0v2q-4-2-7 0-3-2-6 0-3-2-6 0-4-2-7 0z',
   /* What a decision brings. Cards with an arrow, a minus, a plus */
   maxLife:
     'M16 28Q2 18 3 10q1-6 6-6 5 0 7 5 2-5 7-5 5 0 6 6 1 8-13 18zM14 10v4h-4v4h4v4h4v-4h4v-4h-4v-4z',

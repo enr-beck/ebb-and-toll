@@ -12,6 +12,8 @@ import {
   EVENTS,
   HEROES,
   type HeroId,
+  type IsleId,
+  ISLES,
   LESSON_IDS,
   type LessonId,
   LEVELS,
@@ -25,6 +27,8 @@ export interface Chronicle {
   memories: number;
   achievements: AchievementId[];
   endings: EndingId[];
+  /* Hidden halligen that were visited in any campaign */
+  isles: IsleId[];
   /* Per hero: campaigns won, and the highest storm level that can be chosen */
   wins: Record<HeroId, number>;
   storms: Record<HeroId, number>;
@@ -65,6 +69,7 @@ export function readChronicle(value: unknown): Chronicle {
     memories: count(from.memories),
     achievements: known(ACHIEVEMENT_IDS, from.achievements),
     endings: known(ENDING_IDS, from.endings),
+    isles: known(Object.keys(ISLES) as IsleId[], from.isles),
     wins: perHero(from.wins),
     storms: perHero(from.storms, MAX_STORM),
     sound: from.sound !== false,
@@ -128,10 +133,21 @@ const isFight = (value: unknown) =>
   isObject(value.status) &&
   isObject(value.cooldowns);
 
-const SCREENS = ['map', 'fight', 'event', 'turningPoint', 'campfire', 'merchant', 'terp'];
+const isPlace = (value: unknown) =>
+  Array.isArray(value) && value.length === 2 && value.every(isCount);
+const isIsle = (value: unknown) =>
+  isObject(value) &&
+  isKey(ISLES, value.id) &&
+  isPlace(value.at) &&
+  isPlace(value.from) &&
+  ['open', 'guarded', 'visited'].includes(value.state as string);
+
+const SCREENS = ['map', 'fight', 'event', 'isle', 'turningPoint', 'campfire', 'merchant', 'terp'];
 /* A campaign is either complete or not used at all. Fields added later need a default here. */
-export function readRun(value: unknown, isSnapshot = false): Run | null {
-  if (!isObject(value) || value.version !== RUN_VERSION) return null;
+const ADDED = { isle: null, isles: [] };
+export function readRun(from: unknown, isSnapshot = false): Run | null {
+  if (!isObject(from) || from.version !== RUN_VERSION) return null;
+  const value: Unknown = { ...structuredClone(ADDED), ...from };
   const numbers = [
     value.life,
     value.maxLife,
@@ -174,6 +190,8 @@ export function readRun(value: unknown, isSnapshot = false): Run | null {
     Array.isArray(value.map) &&
     value.map.every(Array.isArray) &&
     Array.isArray(value.path) &&
+    (value.isle === null ? value.screen !== 'isle' : isIsle(value.isle)) &&
+    areKeys(ISLES, value.isles) &&
     isObject(value.stats) &&
     Array.isArray(value.achievements) &&
     SCREENS.includes(value.screen as string) &&
@@ -183,7 +201,9 @@ export function readRun(value: unknown, isSnapshot = false): Run | null {
   if (!isSnapshot) {
     /* The start of the chapter, needed after a defeat */
     try {
-      if (!readRun(JSON.parse(value.snapshot as string), true)) return null;
+      const snapshot = readRun(JSON.parse(value.snapshot as string), true);
+      if (!snapshot) return null;
+      value.snapshot = JSON.stringify(snapshot);
     } catch {
       return null;
     }

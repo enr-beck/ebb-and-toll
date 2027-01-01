@@ -185,6 +185,10 @@ test('every screen fits', async ({ page }) => {
       rules.run.screen = 'event';
       rules.run.event = 'altar';
     },
+    isle: () => {
+      rules.run.screen = 'isle';
+      rules.run.isle = { id: 'bailiff', at: [0, 0], from: [0, 1], state: 'visited' };
+    },
     turningPoint: () => (rules.run.screen = 'turningPoint'),
     campfire: () => (rules.run.screen = 'campfire'),
     merchant: () => {
@@ -207,6 +211,38 @@ test('every screen fits', async ({ page }) => {
   await expect(page.locator('.map')).toBeVisible();
   await page.locator('header [data-value="deck"]').click();
   await expect(page.locator('#dialog .card')).toHaveCount(rules.run.deck.length);
+  await expectToFit(page);
+});
+
+test('a hidden hallig is a detour that stays in the chronicle', async ({ page }) => {
+  await skipHints(page);
+  rules.newRun('warden', 0, 'denseFog', 1, 3);
+  const column = rules.run.map[0]!.findIndex(Boolean);
+  const free = rules.run.map[0]!.findIndex((place) => !place);
+  Object.assign(rules.run, { position: [0, column], path: [[0, column]] });
+  rules.run.isle = { id: 'birds', at: [0, free], from: [0, column], state: 'open' };
+  await openRun(page);
+  await expect(page.locator('.side')).toContainText(de.map.isleText);
+  const ways = await page.locator('.place.open:not(.isle)').count();
+  await expectToFit(page);
+  await action(page, 'goToIsle').click();
+  const { title, lore, choices } = de.isles.birds;
+  await expect(page.locator('#toasts')).toContainText(de.toasts.isleFound(title));
+  await expect(page.locator('#stage h2')).toHaveText(title);
+  await expectToFit(page);
+  await page.locator('.choices button').first().click();
+  await expect(page.locator('#stage .prose')).toHaveText(choices[0]!.outcomes[0]!);
+  await action(page, 'leaveIsle').click();
+  await expect(page.locator('.place.isle')).toHaveClass(/visited/);
+  await expect(page.locator('.place.open')).toHaveCount(ways);
+  await expect(page.locator('.side')).toContainText(de.companions.piet.name);
+
+  const stored = await page.evaluate((key) => localStorage.getItem(key), KEY + 'chronicle');
+  expect(JSON.parse(stored!)).toMatchObject({ isles: ['birds'] });
+  await page.keyboard.press('Escape');
+  await action(page, 'home').click();
+  await page.locator('#open-chronicle').click();
+  await expect(page.locator('#dialog')).toContainText(lore);
   await expectToFit(page);
 });
 

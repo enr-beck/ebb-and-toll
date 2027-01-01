@@ -157,6 +157,19 @@ export const woman = (light: string, dark: string, hair: string) =>
   o(112, 56, 2.8, 3.4, '#10201f') +
   o(99, 56, 2.8, 3.4, '#10201f');
 
+/* Called the stork of the halligen. Looks to the right */
+export const OYSTERCATCHER =
+  l('M92 150V188H108M112 150V188H128', '#e58f86', 6) +
+  p('M34 126L8 142 52 146z', '#10201f') +
+  p('M28 130Q40 84 92 84Q128 84 142 104Q148 140 112 156Q66 164 28 130z', '#22312f') +
+  p('M48 142Q100 150 143 110Q147 142 112 156Q76 163 48 142z', '#f3f6f2') +
+  l('M50 120Q80 130 108 118', '#f3f6f2', 6) +
+  p('M100 104Q100 58 128 48Q156 44 158 66Q158 84 146 94Q142 112 126 116z', '#22312f') +
+  p('M154 58L198 72 154 75z', '#f0642c') +
+  p('M156 68L198 72 154 75z', '#b8431a') +
+  o(140, 64, 6, 6, '#e2492f') +
+  o(141, 64, 2.6, 2.6, '#10201f');
+
 /* A small cutter, its waterline is at 0 0 */
 export const SHIP =
   l('M0 -8V-50', WOOD_DARK, 3) +

@@ -237,7 +237,10 @@ export type RelicId =
   | 'sealOfEdomsharde'
   | 'sunkenAnvil'
   | 'moonstone'
-  | 'eyeOfTheDeep';
+  | 'eyeOfTheDeep'
+  | 'biikeEmber'
+  | 'bailiffsStaff'
+  | 'ringOfTheNameless';
 export type BrewId =
   | 'doubleGrain'
   | 'stiffGrog'
@@ -247,7 +250,7 @@ export type BrewId =
   | 'jellyfishJuice'
   | 'powderFlask'
   | 'bottledFlood';
-export type CompanionId = 'nisPuk' | 'wiebke' | 'ole' | 'momme' | 'ekke' | 'hark';
+export type CompanionId = 'nisPuk' | 'wiebke' | 'ole' | 'momme' | 'ekke' | 'hark' | 'piet';
 export type BuildingId =
   | 'smithy'
   | 'chapel'
@@ -293,6 +296,7 @@ export type EnemyId =
   | 'figurehead'
   | 'diver'
   | 'motherOfWrecks'
+  | 'beachBailiff'
   | 'bogOak'
   | 'willOTheWisp'
   | 'bogBody'
@@ -333,6 +337,8 @@ export type EventId =
   | 'ownGrave'
   | 'sickbed'
   | 'sunkenTowers';
+/* Halligen that are on no chart until the water lays open the way to them */
+export type IsleId = 'birds' | 'biike' | 'bailiff' | 'nameless';
 export const ACHIEVEMENT_IDS = [
   'mudPrince',
   'wrecks',
@@ -349,6 +355,7 @@ export const ACHIEVEMENT_IDS = [
   'village',
   'storm4',
   'storm8',
+  'allIsles',
 ] as const;
 export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
 /* Hints that appear once, when what they explain comes up for the first time */
@@ -1769,6 +1776,8 @@ export const CARDS: Record<CardId, Card> = {
 export interface Relic {
   rarity: Rarity;
   level?: number;
+  /* Only to be had on a hidden hallig, never by chance */
+  onIsle?: boolean;
   fightStart?: () => void;
   turnStart?: () => void;
   turnEnd?: () => void;
@@ -1926,6 +1935,21 @@ export const RELICS: Record<RelicId, Relic> = {
     won: () => heal(6),
     gained: () => changeMaxLife(30),
   },
+  biikeEmber: {
+    rarity: 3,
+    onIsle: true,
+    turnStart: () => {
+      if (isEbb()) damageAll(4);
+    },
+  },
+  bailiffsStaff: { rarity: 3, onIsle: true, tideTurned: () => gain('strength', 1) },
+  ringOfTheNameless: {
+    rarity: 3,
+    onIsle: true,
+    turnStart: () => {
+      if (run.life <= run.maxLife / 2) gainBlock(6);
+    },
+  },
 };
 
 /* ---------- Brews, companions, buildings, omens ---------- */
@@ -1970,6 +1994,13 @@ export const COMPANIONS: Record<CompanionId, { pause: number; help: () => void }
       for (const id of ['breach', 'numb', 'brittle'] as const) fight.status[id] = 0;
       gain('ward', 1);
       healInFight(3);
+    },
+  },
+  piet: {
+    pause: 3,
+    help: () => {
+      retrieve();
+      gainEnergy(1);
     },
   },
 };
@@ -2270,6 +2301,19 @@ export const ENEMIES: Record<EnemyId, EnemyKind> = {
       { block: 16, self: { strength: 3 } },
       { damage: 21, player: { brittle: 2 } },
       { damage: 9, hits: 2 },
+    ],
+  },
+  /* Guards a hidden hallig in the chapters 3 and 4, so his strength lies between their monsters */
+  beachBailiff: {
+    life: [205, 215],
+    rank: 'monster',
+    sprite: 'human',
+    colours: ['#4d6f7a', '#26343f'],
+    moves: [
+      { damage: 15, adds: 'oldDebt' },
+      { block: 18, player: { brittle: 2 } },
+      { damage: 25 },
+      { damage: 8, hits: 3 },
     ],
   },
   motherOfWrecks: {
@@ -2604,7 +2648,8 @@ export type SignId =
   | 'remove'
   | 'double'
   | 'burden'
-  | 'luck';
+  | 'luck'
+  | 'fight';
 export type Signs = Partial<Record<SignId, Amount>> & { companion?: CompanionId };
 interface GameEvent {
   chapters?: number[];
@@ -3091,6 +3136,98 @@ export const EVENTS: Record<EventId, GameEvent> = {
           heal(15);
         },
       },
+    ],
+  },
+};
+
+/* ---------- Hidden halligen ---------- */
+interface Isle {
+  chapters: number[];
+  choices: (Choice & {
+    /* Whoever has to be defeated afterwards, and what that brings instead of a relic by chance */
+    guard?: { enemy: EnemyId; prize: RelicId };
+  })[];
+}
+export const ISLES: Record<IsleId, Isle> = {
+  birds: {
+    chapters: [1, 2, 3],
+    choices: [
+      {
+        signs: { maxLife: -6, companion: 'piet' },
+        take: () => {
+          changeMaxLife(-6);
+          addCompanion('piet');
+        },
+      },
+      {
+        signs: { life: 25, burden: 1 },
+        take: () => {
+          heal(25);
+          addCard('regret');
+        },
+      },
+      { signs: {}, take: () => {} },
+    ],
+  },
+  biike: {
+    chapters: [1, 2, 3, 4, 5],
+    choices: [
+      {
+        signs: { life: -14, relic: 1 },
+        take: () => {
+          hurt(14);
+          addRelic('biikeEmber');
+        },
+      },
+      {
+        can: () => run.wood >= 4,
+        signs: { wood: -4, remove: 2 },
+        take: () => {
+          run.wood -= 4;
+          run.tasks.push({ kind: 'remove', count: 2 });
+        },
+      },
+      { signs: {}, take: () => {} },
+    ],
+  },
+  bailiff: {
+    chapters: [3, 4],
+    choices: [
+      {
+        signs: { fight: 1, relic: 1 },
+        guard: { enemy: 'beachBailiff', prize: 'bailiffsStaff' },
+        take: () => {},
+      },
+      {
+        can: () => run.thalers >= 90,
+        signs: { thalers: -90, card: 1 },
+        take: () => {
+          run.thalers -= 90;
+          run.tasks.push({ kind: 'card', cards: offerCards('rare') });
+        },
+      },
+      { signs: {}, take: () => {} },
+    ],
+  },
+  nameless: {
+    chapters: [2, 3, 4, 5],
+    choices: [
+      {
+        signs: { burden: 1, relic: 1 },
+        take: () => {
+          addCard('regret');
+          addRelic('ringOfTheNameless');
+        },
+      },
+      {
+        can: () => run.wood >= 5,
+        signs: { wood: -5, maxLife: 12 },
+        take: () => {
+          run.wood -= 5;
+          changeMaxLife(12);
+        },
+      },
+      { signs: {}, take: () => {} },
     ],
   },
 };

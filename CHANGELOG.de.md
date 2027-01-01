@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.18] - 2027-01-01 18:24 UTC - Versteckte Halligen
+
+### Neu
+
+- Nach einem Kampf gibt das Wasser manchmal den Weg zu einer Hallig frei, die auf keiner Karte steht. Es gibt vier davon, jede mit ihrem Preis und eigenen Funden.
+- Die Chronik hält jede versteckte Hallig fest, die du betreten hast, mit einem Stück wahrer Geschichte.
+
 ## [0.1.17] - 2027-01-01 18:17 UTC - Symbole für Zustände
 
 ### Neu

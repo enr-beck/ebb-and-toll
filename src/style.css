@@ -1557,6 +1557,21 @@ body.flood .drop {
     0 0 0 12px color-mix(in srgb, var(--sand), transparent 80%);
   transform: rotate(var(--turn));
 }
+.hallig {
+  position: absolute;
+  width: 150px;
+  height: 110px;
+  margin: -55px -75px;
+}
+.hallig.new {
+  animation: surface 1.4s ease-out;
+}
+@keyframes surface {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.7);
+  }
+}
 .mark {
   position: absolute;
   width: 74px;
@@ -1604,6 +1619,12 @@ body.flood .drop {
 }
 .place.open.monster {
   color: #b52f18;
+}
+.place.isle {
+  color: #3f5a2a;
+}
+.place.visited.isle {
+  color: #fff3e6;
 }
 .place.boss {
   width: 84px;
@@ -2178,6 +2199,15 @@ svg.lines path {
   stroke: #c9402a;
   stroke-width: 5;
   stroke-dasharray: none;
+}
+/* Through shallow water, unlike the paths of the chart */
+svg.lines .ford {
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-dasharray: 1 10;
+}
+svg.lines .ford.walked {
+  stroke: #c9402a;
 }
 .lanterns .out {
   opacity: 0.25;

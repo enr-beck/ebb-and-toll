@@ -178,3 +178,19 @@ export function chartMark(chapter: number, x: number, y: number, seed: number) {
   const id = marks[seed % marks.length];
   return id && seed % 3 ? mark(id, x, y) : '';
 }
+/* A hidden hallig: green land with a house on its terp, where the chart showed only water */
+export const hallig = (x: number, y: number, isNew: boolean) =>
+  `<svg class="hallig ${isNew ? 'new' : ''}" viewBox="0 0 150 110" style="left:${x}%;top:${y}%" aria-hidden="true">` +
+  p(
+    'M6 62Q0 30 40 18T112 14Q148 28 145 60T104 100Q50 110 24 92 8 80 6 62z',
+    '#fff',
+    'opacity=".35"',
+  ) +
+  p('M14 62Q10 36 44 25T108 22Q138 34 136 60T100 92Q54 100 32 85 16 76 14 62z', '#e6d2a4') +
+  p('M21 60Q20 40 48 31T106 28Q130 38 128 59T98 84Q56 92 36 78 23 71 21 60z', '#8fa05e') +
+  ink('M21 60Q20 40 48 31T106 28Q130 38 128 59T98 84Q56 92 36 78 23 71 21 60z', 2) +
+  ink(
+    'M34 66l-2 -6M37 66v-7M40 66l2 -6M108 70l-2 -6M111 70v-7M114 70l2 -6M44 42l-2 -6M47 42v-7M50 42l2 -6',
+    1.8,
+  ) +
+  '</svg>';

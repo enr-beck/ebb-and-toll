@@ -220,5 +220,9 @@ const MEDALS: Record<AchievementId, string> = {
       put(46, 62, 0, 0.8, stake(30, 8)) +
       put(56, 62, 0, 0.8, stake(26, 8)),
   ),
+  allIsles: medal(
+    '#eab48d',
+    wave(38) + p('M8 48Q18 36 32 36T56 48Q32 54 8 48z', GRASS) + house(32, 41, 0.9),
+  ),
 };
 export const achievementPicture = (id: AchievementId) => MEDALS[id];

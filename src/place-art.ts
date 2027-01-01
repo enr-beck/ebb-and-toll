@@ -1,7 +1,7 @@
 /* Pictures of the places, as SVG of 320 x 80. Everyone who meets you there looks to the left, you stand on
    the left yourself. */
 import { heroDrawing, l, o, p, spriteDrawing } from './art.ts';
-import { type BuildingId, BUILDINGS, type EventId, type HeroId } from './content.ts';
+import { type BuildingId, BUILDINGS, type EventId, type HeroId, type IsleId } from './content.ts';
 import {
   bag,
   barrel,
@@ -28,6 +28,7 @@ import {
   leaf,
   mud,
   NIGHT,
+  OYSTERCATCHER,
   put,
   rain,
   sailor,
@@ -365,6 +366,82 @@ const EVENTS: Record<EventId, Picture> = {
     l('M8 76q10 -4 20 0t20 0 20 0 20 0 20 0 20 0 20 0', FOAM, 2),
 };
 
+/* The green top of a hallig, with its worn edge towards the sea */
+const marsh = (y: number, light = GRASS, dark = GRASS_DARK) =>
+  p(`M0 ${y + 5}Q90 ${y - 4} 190 ${y - 2}T320 ${y + 3}V80H0z`, light) +
+  p('M0 77Q50 72 100 76T200 75 320 76V80H0z', dark);
+const gull = (x: number, y: number, size = 1) =>
+  put(x, y, 0, size, l('M-9 -3Q-4 -7 0 0Q4 -7 9 -3', '#f8fbf7', 2.6));
+const nest = (x: number, y: number) =>
+  o(x, y, 10, 3.4, '#8d7350') +
+  [-4, 0.5, 5].map((dx) => o(x + dx, y - 2, 2.6, 3.2, '#e6dcc0')).join('');
+const cross = (x: number, y: number, turn = 0, size = 1) =>
+  put(x, y, turn, size, l('M0 2V-22M-7 -15H7', '#4f3420', 3.6));
+/* What matters is in the right half, which is also the picture in the chronicle. */
+const ISLES: Record<IsleId, Picture> = {
+  birds: (hero) =>
+    wide(sky(DAY), sea(48)) +
+    disc(120, 16, 8) +
+    marsh(58) +
+    house(296, 60, 0.8) +
+    [
+      [176, 14, 1],
+      [198, 24, 0.8],
+      [214, 10, 1.1],
+      [262, 16, 1],
+      [284, 28, 0.8],
+      [304, 12, 1],
+      [88, 24, 0.9],
+    ]
+      .map(([x = 0, y = 0, size]) => gull(x, y, size))
+      .join('') +
+    tufts([150, 66], [258, 66], [312, 70]) +
+    nest(196, 70) +
+    nest(266, 73) +
+    you(hero) +
+    facing(232, 71, 0.27, OYSTERCATCHER),
+  biike: (hero) =>
+    wide(sky(NIGHT), sea(50, '#2b6a70', '#1d4a52')) +
+    marsh(58, '#4c6238', '#33452a') +
+    o(238, 44, 74, 44, '#ffb35c', 'opacity=".16"') +
+    o(238, 50, 42, 30, '#ffb35c', 'opacity=".22"') +
+    you(hero) +
+    l('M206 72L254 54M214 54L270 72M222 72L240 44M254 72L236 44', WOOD_DARK, 6) +
+    `<g class="fire">${put(226, 68, 0, 0.9, flame(1))}${put(252, 68, 0, 0.95, flame(1))}${put(239, 64, 0, 1.3, flame(1))}</g>` +
+    figure(186, 70, 0.22, sailor(...RUST)) +
+    facing(288, 70, 0.22, woman('#5f8f8c', '#3b6668', '#c9a25a')) +
+    facing(308, 72, 0.15, sailor(...TUNIC)),
+  bailiff: (hero) =>
+    wide(sky(STORM), rain(), sea(50)) +
+    marsh(58) +
+    house(286, 62, 1.35) +
+    you(hero) +
+    crate(186, 72, 0.7) +
+    barrel(206, 73, 0.75) +
+    crate(312, 76, 0.6) +
+    l('M166 70V34', WOOD_DARK, 4) +
+    p('M152 34H180V46H152z', WOOD) +
+    l('M157 38H175M157 42H170', '#4f3420', 1.6) +
+    facing(238, 71, 0.32, spriteDrawing('human', ['#4d6f7a', '#26343f'])) +
+    coin(226, 74) +
+    coin(252, 75),
+  nameless: (hero) =>
+    wide(sky(EVENING), sea(48)) +
+    disc(262, 30, 11) +
+    marsh(56) +
+    cross(178, 63, -4, 0.75) +
+    cross(210, 62, 3, 0.75) +
+    cross(246, 62, -2, 0.75) +
+    cross(302, 64, 4, 0.75) +
+    cross(194, 75, 4, 1.25) +
+    cross(230, 74, -5, 1.25) +
+    cross(284, 74, 3, 1.25) +
+    `<circle cx="222" cy="60" r="3" fill="none" stroke="#f2c14e" stroke-width="1.800"/>` +
+    tufts([212, 75], [306, 75]) +
+    put(258, 69, 0, 0.5, LANTERN) +
+    you(hero),
+};
+
 /* At the end of the chapters 1 to 4 */
 const TURNING_POINTS: readonly Picture[] = [
   (hero) =>
@@ -407,6 +484,16 @@ const TURNING_POINTS: readonly Picture[] = [
 ];
 
 export const eventPicture = (id: EventId, hero: HeroId) => EVENTS[id](heroDrawing(hero));
+export const islePicture = (id: IsleId, hero: HeroId) => ISLES[id](heroDrawing(hero));
+/* Without the hero for the chronicle, and only fog for those that were not found yet */
+export const isleView = (id: IsleId | null) =>
+  `<svg class="view" viewBox="160 0 160 80" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${
+    id
+      ? ISLES[id]('')
+      : wide(sky(STORM), sea(52)) +
+        o(240, 50, 70, 11, '#9fb0b1', 'opacity=".5"') +
+        o(210, 40, 44, 7, '#9fb0b1', 'opacity=".35"')
+  }</svg>`;
 export const turningPointPicture = (chapter: number, hero: HeroId) =>
   TURNING_POINTS[chapter - 1]?.(heroDrawing(hero)) ?? '';
 export const campfirePicture = (hero: HeroId) =>

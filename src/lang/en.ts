@@ -162,6 +162,13 @@ const en: Texts = {
     terp: 'Terp',
     omen: 'Omen',
     boardwalk: (n) => `Lay a boardwalk (${n} left)`,
+    isle: {
+      name: 'Unknown hallig',
+      text: 'It is on no chart. A detour: afterwards, your way goes on from here.',
+    },
+    isleTitle: 'A way across the flats',
+    isleText:
+      'The water has laid open the way to a hallig that is on no chart. If you walk past, the sea takes it back. Such ways show more often after a victory at ebb.',
   },
   campfire: {
     title: 'Campfire',
@@ -333,6 +340,8 @@ const en: Texts = {
     complete: 'Everything is unlocked.',
     endings: 'Endings',
     untold: 'Not told yet',
+    isles: (n, all) => `Hidden halligen, ${n} of ${all}`,
+    unfound: { name: 'Not found yet', text: 'The flats do not show it to everyone.' },
     heroes: 'Classes',
     hero: (wins, storm) => `${wins} ${wins === 1 ? 'win' : 'wins'}, storm level ${storm} open`,
     achievements: (n, all) => `Achievements, ${n} of ${all}`,
@@ -340,6 +349,8 @@ const en: Texts = {
   toasts: {
     achievement: (name) => `Achievement: ${name}`,
     hero: (name) => `New class: ${name}`,
+    isle: 'The water lays open an old way',
+    isleFound: (name) => `New in the chronicle: ${name}`,
     copied: 'Code copied',
     marked: 'Code selected, copy it with Ctrl+C',
     loaded: 'Saved game loaded',
@@ -655,6 +666,15 @@ const en: Texts = {
     sunkenAnvil: { name: 'Sunken Anvil', text: 'Upgrade 6 random cards at once.' },
     moonstone: { name: 'Moonstone', text: 'Each turn in which the tide turns: 2 energy.' },
     eyeOfTheDeep: { name: 'Eye of the Deep', text: '30 maximum life. Heal 6 after each fight.' },
+    biikeEmber: {
+      name: 'Biike Ember',
+      text: 'If it is ebb at the start of your turn: 4 damage to all enemies.',
+    },
+    bailiffsStaff: { name: 'Staff of the Beach Bailiff', text: 'When the tide turns: 1 Strength.' },
+    ringOfTheNameless: {
+      name: 'Ring of the Nameless',
+      text: 'If you have at most half your life at the start of your turn: 6 block.',
+    },
   },
   brews: {
     doubleGrain: { name: 'Double Grain', text: '3 Strength in this fight.' },
@@ -696,6 +716,11 @@ const en: Texts = {
       name: 'Pastor Hark',
       text: 'Removes your harmful statuses. 1 Ward, heal 3.',
       about: 'Preaches against the wind, and sometimes the wind listens.',
+    },
+    piet: {
+      name: 'Piet, hallig stork',
+      text: 'Fetches 1 random card from your discard pile. 1 energy.',
+      about: 'An oystercatcher. Brings everything back, just not always the right thing.',
     },
   },
   buildings: {
@@ -806,6 +831,10 @@ const en: Texts = {
         'Whirlpool',
         'Crush',
       ],
+    },
+    beachBailiff: {
+      name: 'The Beach Bailiff',
+      moves: ['Beach toll', 'Seizure', 'Boathook', 'Clear the beach'],
     },
     bogOak: { name: 'Bog Oak', moves: ['Roots', 'Bark', 'Branch blow'] },
     willOTheWisp: { name: 'Will-o’-the-Wisp', moves: ['Dazzle', 'Burn', 'Lure'] },
@@ -1303,6 +1332,110 @@ const en: Texts = {
       ],
     },
   },
+  isles: {
+    birds: {
+      title: 'The Hallig of Birds',
+      text: 'The sky is white with birds, and all of them are scolding you. Only one stands still in the grass, black and white, with a red beak. It eyes your hood as if it wanted to move in.',
+      lore: 'On the halligen Hooge, Langeneß and Oland, about 14,000 pairs of coastal birds breed every year. People there jokingly call the oystercatcher the hallig stork.',
+      choices: [
+        {
+          label: 'Offer it your shoulder',
+          hint: 'Lose 6 maximum life. Piet joins you.',
+          outcomes: [
+            'First it tests you with its beak, thoroughly. Then it sits, and you have a hallig stork.',
+          ],
+        },
+        {
+          label: 'Collect eggs',
+          hint: 'Heal 25, Regret joins your deck',
+          outcomes: [
+            'For the first time in days, you eat your fill. Behind you it grows quieter. That is worse than the scolding.',
+          ],
+        },
+        {
+          label: 'Leave quietly',
+          hint: '',
+          outcomes: ['You place every foot with care. An egg that you nearly step on peeps.'],
+        },
+      ],
+    },
+    biike: {
+      title: 'The Biike Hallig',
+      text: 'On the hallig burns a fire as high as a house. People dance around it and wave to ships that stopped sailing long ago. “Throw in what weighs you down,” someone calls. “Or take what you need.”',
+      lore: 'On 21 February, the Biike fires still burn in North Frisia today. In the 17th and 18th centuries, the festival belonged above all to the seafarers who went whaling.',
+      choices: [
+        {
+          label: 'Reach into the embers',
+          hint: 'Lose 14 life, gain the Biike Ember',
+          outcomes: [
+            'It hurts exactly as much as you would think. The ember in your pocket does not get any colder.',
+          ],
+        },
+        {
+          label: 'Put more wood on',
+          hint: '4 driftwood: remove 2 cards',
+          outcomes: [
+            'The flames take the wood, and then what you throw in after it. Nobody asks what it was.',
+          ],
+        },
+        {
+          label: 'Walk on',
+          hint: '',
+          outcomes: ['From the edge of the flats you look back once more. No fire. Only water.'],
+        },
+      ],
+    },
+    bailiff: {
+      title: 'The Hallig of the Beach Bailiff',
+      text: 'Crates, barrels, masts, everything neatly stacked and labelled. Before it stands a man with a boathook and water running from his boots. “Whatever washes ashore belongs to the sovereign,” he says and looks at you. “You washed ashore.”',
+      lore: 'A beach bailiff led the salvage of stranded ships and did the paperwork. A single case could fill hundreds of pages.',
+      choices: [
+        {
+          label: 'Object',
+          hint: 'A hard fight. The Beach Bailiff leaves his staff behind.',
+          outcomes: ['He closes his book and puts it somewhere dry. Then he raises the boathook.'],
+        },
+        {
+          label: 'Pay the beach toll',
+          hint: '90 thalers: choose a rare card',
+          outcomes: [
+            'He counts it twice and writes you a receipt. In return, you may take something from the shed.',
+          ],
+        },
+        {
+          label: 'Withdraw',
+          hint: '',
+          outcomes: ['You walk backwards into the flats. He crosses you off the list.'],
+        },
+      ],
+    },
+    nameless: {
+      title: 'The Hallig of the Nameless',
+      text: 'Row upon row of crooked wooden crosses, none with a name. Between them burns a lantern that someone has just filled. A ring hangs on one of the crosses.',
+      lore: 'In 1854, Wulf Hansen Decker laid out the Cemetery of the Homeless on Sylt, for seafarers who washed ashore dead and whom nobody knew.',
+      choices: [
+        {
+          label: 'Take the ring',
+          hint: 'Gain the Ring of the Nameless. Regret joins your deck.',
+          outcomes: [
+            'It fits at once. There is a name on the inside, but whenever you try to read it, it is a different one.',
+          ],
+        },
+        {
+          label: 'Set the crosses upright',
+          hint: '5 driftwood: 12 maximum life',
+          outcomes: [
+            'You prop up one after the other and give each a name that comes to mind. When you leave, the wind is at your back, from every direction.',
+          ],
+        },
+        {
+          label: 'Bow your head and go',
+          hint: '',
+          outcomes: ['Behind you, the lantern flickers once. It might be a greeting.'],
+        },
+      ],
+    },
+  },
   turningPoints: [
     {
       title: 'The Mermaid in the Net',
@@ -1447,6 +1580,7 @@ const en: Texts = {
     village: { name: 'Founding a Village', text: 'Put up 6 buildings in one campaign' },
     storm4: { name: 'Force Nine', text: 'Win at storm level 4 or higher' },
     storm8: { name: 'Defiance, Blanke Hans', text: 'Win at storm level 8' },
+    allIsles: { name: 'On No Chart', text: 'Set foot on all hidden halligen' },
   },
 };
 

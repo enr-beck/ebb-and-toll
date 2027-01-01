@@ -1,7 +1,7 @@
 /* Plays whole campaigns with a simple bot, to see whether the game is balanced and never gets stuck:
    npm run simulate -- [campaigns per hero] [storm level] [level of the chronicle]
    Without a browser, and the same numbers always give the same campaigns. */
-import { CARDS, EVENTS, HEROES, type HeroId, OMENS, type OmenId } from '../src/content.ts';
+import { CARDS, EVENTS, HEROES, type HeroId, ISLES, OMENS, type OmenId } from '../src/content.ts';
 import * as rules from '../src/rules.ts';
 import { fight, run } from '../src/rules.ts';
 
@@ -127,7 +127,7 @@ function playFight() {
     fight.result = 'lost';
   }
   const lost = fight.result === 'lost';
-  const name = `${run.chapter} ${kind}`;
+  const name = `${run.chapter} ${run.isle?.state === 'guarded' ? 'isle' : kind}`;
   const record = { life: lost ? before : before - run.life, turns, lost };
   fights.set(name, [...(fights.get(name) ?? []), record]);
   if (lost) rules.afterDefeat();
@@ -135,6 +135,10 @@ function playFight() {
   rules.takeEffects();
 }
 function chooseWay() {
+  if (run.isle?.state === 'open') {
+    rules.goToIsle();
+    return;
+  }
   const worth: Record<rules.PlaceKind, number> = {
     fight: 2,
     event: 2.4,
@@ -172,6 +176,16 @@ const SCREENS: Record<rules.Screen, (seed: number) => void> = {
     rules.choose(rules.pick(possible));
     if (!run.outcome) throw new Error(`${run.event} has no outcome`);
     rules.backToMap();
+  },
+  isle: () => {
+    const { id } = run.isle!;
+    const possible = ISLES[id].choices.flatMap(({ can, guard, signs }, index) =>
+      (!can || can()) && (!guard || run.life > run.maxLife * 0.7) && Object.keys(signs).length
+        ? [index]
+        : [],
+    );
+    rules.choose(possible.length ? rules.pick(possible) : ISLES[id].choices.length - 1);
+    rules.leaveIsle();
   },
   turningPoint: (seed) => {
     rules.choose(seed % 5 === 0 ? 2 : rules.between(0, 2));
@@ -226,7 +240,8 @@ if (process.argv[1] === import.meta.filename) {
     console.log(
       `  chapter ${mean(runs, (r) => r.chapter)}, lanterns ${mean(runs, (r) => r.lanterns)},`,
       `fights ${mean(runs, (r) => r.stats.fights)}, turns ${mean(runs, (r) => r.stats.turns)},`,
-      `cards ${mean(runs, (r) => r.deck.length)}, relics ${mean(runs, (r) => r.relics.length)}`,
+      `cards ${mean(runs, (r) => r.deck.length)}, relics ${mean(runs, (r) => r.relics.length)},`,
+      `halligen ${mean(runs, (r) => r.isles.length)}`,
     );
   }
   console.log('\nFights by chapter: life lost, turns, defeats in %');
