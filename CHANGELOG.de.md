@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.32] - 2027-01-01 23:43 UTC - Alte Bilder, neu gezeichnet
+
+### Neu
+
+- Drei wahre Kerne haben ein Bild nach einem alten Original: eine Karte mit Rungholt, die Flut von 1634 und der Klabautermann
+
 ## [0.1.31] - 2027-01-01 23:34 UTC - Ein wahrer Kern
 
 ### Neu

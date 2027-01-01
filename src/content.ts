@@ -381,6 +381,9 @@ export type TruthId =
   | 'ekke'
   | 'klabautermann'
   | 'willOTheWisp';
+/* Those with a picture drawn after an old original */
+export const ORIGINAL_IDS = ['rungholt', 'strand', 'klabautermann'] as const satisfies TruthId[];
+export type OriginalId = (typeof ORIGINAL_IDS)[number];
 export type EndingId = 'dyke' | 'sea' | 'watch' | 'voice';
 
 /* ---------- Heroes ---------- */

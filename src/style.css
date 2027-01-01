@@ -1575,6 +1575,32 @@ body.flood .drop {
     background: #fff8e4;
   }
 }
+.original {
+  margin: 0 0 16px;
+}
+.original svg {
+  display: block;
+  /* As large as it fits without taking up the whole height */
+  width: min(100%, 84vh);
+  aspect-ratio: 320 / 176;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.original figcaption {
+  margin-top: 4px;
+  color: #6b5a2c;
+  font-size: 14px;
+}
+.truths-found .signed:has(.original) {
+  flex-wrap: wrap;
+}
+.truths-found .signed:has(.original) > span {
+  flex: 1;
+}
+.truths-found .original {
+  width: 100%;
+  margin: 0;
+}
 .truth-kind {
   margin: 0 0 8px;
   font-size: 16px;

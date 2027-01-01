@@ -45,6 +45,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/card-art.ts`, `src/card-art-wrecker.ts`, `src/card-art-ringer.ts` | Pictures of the cards, also as SVG |
 | `src/chart.ts`, `src/place-art.ts` | Pictures of the map and the places, also as SVG |
 | `src/chronicle-art.ts` | Pictures of the chronicle and the choice of hero, also as SVG |
+| `src/truth-art.ts` | Pictures after old originals, for what is true behind the game, also as SVG |
 | `src/item-art.ts` | Pictures of relics, brews, loot and companions, also as SVG |
 | `src/things.ts` | What the pictures of cards and places have in common |
 | `src/sound.ts` | All sounds, made in the browser, and when they are silent |
