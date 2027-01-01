@@ -2,6 +2,17 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.27] - 2027-01-01 20:51 UTC - The forest and Rungholt in detail
+
+### Changed
+
+- The enemies of the fourth and fifth chapter have many more details ([#33](https://github.com/enr-beck/ebb-and-toll/pull/33))
+- The sunken forest has moss, toadstools and lights in the bog, and Rungholt has gabled houses, street lamps and a tower clock, also on the start screen ([#33](https://github.com/enr-beck/ebb-and-toll/pull/33))
+
+### Fixed
+
+- Houses, lanterns and trees in the backgrounds stand on the ground instead of floating above it ([#33](https://github.com/enr-beck/ebb-and-toll/pull/33))
+
 ## [0.1.26] - 2027-01-01 20:45 UTC - Halligen and wrecks in detail
 
 ### Changed
