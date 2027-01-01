@@ -2,6 +2,12 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.14] - 2027-01-01 17:11 UTC - A German subtitle
+
+### Changed
+
+- In German, the game is now called “Ebb & Toll: Die Glocken von Rungholt”. ([#16](https://github.com/enr-beck/ebb-and-toll/pull/16))
+
 ## [0.1.13] - 2027-01-01 15:59 UTC - A chronicle with pictures
 
 ### Added

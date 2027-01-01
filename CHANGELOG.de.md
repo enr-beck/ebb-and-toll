@@ -1,6 +1,12 @@
 # Changelog
 
-Was sich für Spieler in Ebb & Toll: The Bells of Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
+Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
+
+## [0.1.14] - 2027-01-01 17:11 UTC - Ein deutscher Untertitel
+
+### Geändert
+
+- Auf Deutsch heißt das Spiel jetzt „Ebb & Toll: Die Glocken von Rungholt“.
 
 ## [0.1.13] - 2027-01-01 15:59 UTC - Eine Chronik mit Bildern
 

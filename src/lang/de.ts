@@ -28,7 +28,7 @@ interface EventTexts {
 const de = {
   locale: 'de-DE',
   name: 'Deutsch',
-  title: 'Ebb & Toll: The Bells of Rungholt',
+  title: 'Ebb & Toll: Die Glocken von Rungholt',
   start: {
     intro:
       'Die See ist fort bis zum Horizont. Du hast drei Laternen und ein Deck voll Karten, bis sie wiederkommt.',
