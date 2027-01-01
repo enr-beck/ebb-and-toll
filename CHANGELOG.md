@@ -2,6 +2,13 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.28] - 2027-01-01 22:37 UTC - Terp, campfire and events in detail
+
+### Changed
+
+- The buildings on the terp, the campfire, the events and the chronicle have many more details ([#34](https://github.com/enr-beck/ebb-and-toll/pull/34))
+- Ships, bells, lanterns, houses and people on the cards are drawn in more detail too ([#34](https://github.com/enr-beck/ebb-and-toll/pull/34))
+
 ## [0.1.27] - 2027-01-01 20:51 UTC - The forest and Rungholt in detail
 
 ### Changed

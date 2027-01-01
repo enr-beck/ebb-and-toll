@@ -7,7 +7,9 @@ Figures and landscapes consisted of a few flat shapes. Enrico wants them more de
 - **Figures:** three heroes and 24 shapes of enemies
 - **Landscapes:** five chapters and the start screen
 
-Out of scope: pictures of cards, relics and places, except that heroes and enemies in them change too.
+- **Small pictures:** the things, skies and grounds in `src/things.ts` that places, chronicle and cards share, and the terp
+
+Out of scope: what only a single card or relic shows.
 
 ## Decisions
 
@@ -25,12 +27,14 @@ Out of scope: pictures of cards, relics and places, except that heroes and enemi
 - [x] Chapter 4: tree, wisp, stag, wolf, monk and the forest
 - [x] Chapter 5: organ, bell, Rungholt and the start screen
 - [x] Pictures for the link preview and the website still right
+- [x] Shared things in `src/things.ts`, the terp, the campfire and some events
 
 ## Status log
 
 - 2027-01-01: Phase created, three levels drafted, Enrico chose the second. Chapter 1 done.
 - 2027-01-01: Chapters 2 and 3 done.
 - 2027-01-01: Chapters 4 and 5 and the start screen done.
+- 2027-01-01: Small pictures added, because they looked old next to the new figures, also on softcapgames.com.
 
 ## Open items
 

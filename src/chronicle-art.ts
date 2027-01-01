@@ -59,7 +59,7 @@ const HOMES: Record<HeroId, string> = {
     disc(124, 20, 9) +
     sea(54) +
     dyke(56) +
-    house(26, 66, 0.7) +
+    house(33, 68, 0.7) +
     put(120, 78, 0, 1, stake(26, 8)) +
     put(134, 80, 0, 1, stake(24, 8)) +
     put(148, 82, 0, 1, stake(22, 8)) +
