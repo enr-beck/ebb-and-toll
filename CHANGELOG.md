@@ -16,6 +16,8 @@ What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. 
 
 ## [0.1.15] - 2027-01-01 17:40 UTC - Old legends
 
+<!-- highlight -->
+
 ### Added
 
 - In the wreck field and in Rungholt, you can come across two new events from the old legends of the town. ([#19](https://github.com/enr-beck/ebb-and-toll/pull/19))
