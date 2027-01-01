@@ -97,6 +97,7 @@ const ICONS = {
   fades:
     'M6 2h20v12l-5 3-4-3-5 4-6-3zM7 20l4 1-2 4-4-1zM15 20h4v4h-4zM22 21l4-2 1 4-4 1zM11 27h3v3h-3zM19 27h4v3h-4z',
   house: 'M16 3L1 16h4v13h8v-9h6v9h8V16h4z',
+  book: 'M2 6q8-3 13 1v20q-5-4-13-1zM30 6q-8-3-13 1v20q5-4 13-1z',
   menu: 'M3 6h26v4H3zM3 14h26v4H3zM3 22h26v4H3z',
   help: 'M10 11q0-8 7-8t7 7q0 4-4 6-2 1-2 4h-4q0-6 4-8 2-1 2-3 0-2-3-2t-3 4zM14 23h4v5h-4z',
 };

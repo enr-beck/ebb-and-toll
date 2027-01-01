@@ -31,6 +31,7 @@ import {
   dialogHtml,
   pageHtml,
   sceneNumber,
+  truthsHere,
   ui,
   unlockedAt,
 } from './screens.ts';
@@ -75,8 +76,15 @@ function followLesson() {
   }
   ui.lesson = lesson;
 }
+function discoverTruths() {
+  const found = truthsHere().filter((id) => !chronicle.truths.includes(id));
+  if (!found.length) return;
+  chronicle.truths.push(...found);
+  saveChronicle();
+}
 function draw(keepScroll = false) {
   followLesson();
+  if (isShown()) discoverTruths();
   const marked = ui.page === 'campaign' && rules.inFight() && rules.living().some(isMarked);
   if (!marked) ui.marked = null;
   $('tip').hidden = true;
@@ -479,9 +487,16 @@ const ACTIONS: Record<string, (value: string) => Result> = {
   },
   close: () => {
     ui.dialog = null;
+    return 'keepScroll';
   },
   open: (value) => {
     if (!ui.busy) ui.dialog = value as Dialog;
+  },
+  truth: (value) => {
+    if (ui.busy) return 'drawn';
+    ui.truth = value as typeof ui.truth;
+    ui.dialog = 'truth';
+    return 'keepScroll';
   },
   resume: () => {
     resume();

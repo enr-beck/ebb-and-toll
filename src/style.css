@@ -1502,6 +1502,95 @@ body.flood .drop {
   font-size: 16px;
   flex: none;
 }
+/* What is true behind something: a button with its name, or only the icon beside an enemy */
+.truths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.center > .truths {
+  justify-content: center;
+  margin: 0;
+}
+/* Beside the title, because the terp has to fit without scrolling */
+.town .between:has(.truths) {
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.town .truths {
+  flex: 1;
+  margin: 0 0 8px;
+}
+@media (max-width: 640px) {
+  .town .truths {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+.truth {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 14px 4px 11px;
+  border-radius: 18px;
+  background: #ffefc6;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px #94660a;
+  font-size: 16px;
+  line-height: 1.15;
+  text-align: left;
+}
+.truth .icon,
+.truth-mark .icon {
+  flex: none;
+  color: #94660a;
+}
+.truth-mark {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffefc6;
+  box-shadow:
+    0 0 0 2px var(--deep),
+    0 3px 8px rgba(8, 28, 32, 0.4);
+  font-size: 18px;
+}
+/* A larger area for fingers */
+.truth-mark::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+@media (hover: hover) {
+  .truth:hover,
+  .truth-mark:hover {
+    background: #fff8e4;
+  }
+}
+.truth-kind {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.truth-kind .token {
+  margin-right: 4px;
+}
+.sheet .entries.truths-found {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+.truths-found small {
+  display: block;
+  margin-bottom: 4px;
+  color: #6b5a2c;
+  font-size: 14px;
+}
 /* A hint that appears once, next to what it explains */
 .lesson {
   display: flex;
@@ -3175,7 +3264,7 @@ body:has(#game:not([hidden])) #update {
   }
   .sheet:has(.choices) > .choices {
     grid-column: 2;
-    grid-row: 1 / span 4;
+    grid-row: 1 / span 5;
     align-content: center;
     margin: 0;
   }

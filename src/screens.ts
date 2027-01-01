@@ -30,6 +30,9 @@ import {
   type SignId,
   type Signs,
   type StatusId,
+  type TruthId,
+  type TruthPlace,
+  TRUTHS,
 } from './content.ts';
 import { texts } from './i18n.ts';
 import { START_SCENE } from './landscapes.ts';
@@ -47,11 +50,22 @@ import * as rules from './rules.ts';
 import { type CardCopy, type DeckTask, fight, type Offer, run, type Task } from './rules.ts';
 
 export type Dialog =
-  'deck' | 'drawPile' | 'discard' | 'faded' | 'settings' | 'rules' | 'giveUp' | 'chronicle' | null;
+  | 'deck'
+  | 'drawPile'
+  | 'discard'
+  | 'faded'
+  | 'settings'
+  | 'rules'
+  | 'giveUp'
+  | 'chronicle'
+  | 'truth'
+  | null;
 /* What the page knows and the rules do not need */
 export const ui = {
   page: 'setup' as 'setup' | 'prologue' | 'campaign',
   dialog: null as Dialog,
+  /* What the dialog about the truth behind something is about */
+  truth: 'flood1362' as TruthId | IsleId,
   setup: { hero: 'warden' as HeroId, storm: 0, omens: [] as OmenId[], omen: 'denseFog' as OmenId },
   /* Card in the hand that waits for its target */
   selected: null as number | null,
@@ -198,6 +212,77 @@ const lessonHtml = (...ids: LessonId[]) => {
     ? `<div class="lesson" role="note">${icon('lantern')}<p>${escape(lessonText(id))}</p>${mainButton('learn', texts.understood, id)}</div>`
     : '';
 };
+
+/* ---------- What is true behind it ---------- */
+
+const truthsAt = (...places: TruthPlace[]) =>
+  keysOf(TRUTHS).filter((id) => TRUTHS[id].at.some((place) => places.includes(place)));
+const atRelics = (ids: readonly (RelicId | null)[]) =>
+  truthsAt(...ids.flatMap((id): TruthPlace[] => (id ? [`relic:${id}`] : [])));
+const relicsForSale = () =>
+  run.wares.flatMap((ware) => (ware.kind === 'relic' && !ware.sold ? [ware.relic] : []));
+/* Everything of it that the page shows right now */
+export function truthsHere(): TruthId[] {
+  if (ui.page === 'prologue') return truthsAt('prologue');
+  if (ui.page !== 'campaign' || run.restarted) return [];
+  const [task] = run.tasks;
+  if (task) return 'relics' in task ? atRelics(task.relics) : [];
+  switch (run.screen) {
+    case 'event':
+      return run.event ? truthsAt(`event:${run.event}`) : [];
+    case 'fight':
+      return truthsAt(...rules.living().map(({ id }): TruthPlace => `enemy:${id}`));
+    case 'merchant':
+      return atRelics(relicsForSale());
+    case 'terp':
+      return truthsAt('terp');
+    case 'turningPoint':
+      return truthsAt(`turningPoint:${run.chapter}`);
+    default:
+      return [];
+  }
+}
+const isIsle = (id: TruthId | IsleId): id is IsleId => id in ISLES;
+const truthOf = (id: TruthId | IsleId) =>
+  isIsle(id)
+    ? { name: texts.isles[id].title, text: texts.isles[id].lore, kind: 'history' as const }
+    : { ...texts.truths[id], kind: TRUTHS[id].kind };
+const truthSign = (kind: 'history' | 'legend') =>
+  kind === 'history' ? token('book', 'help') : token('ghost', 'lasting');
+const truthButtons = (ids: readonly (TruthId | IsleId)[]) =>
+  ids.length
+    ? `<div class="truths">${each(ids, (id) =>
+        button({
+          do: 'truth',
+          value: id,
+          classes: 'truth',
+          label: `${icon('book')}<span>${texts.truth.title}: <b>${escape(truthOf(id).name)}</b></span>`,
+        }),
+      )}</div>`
+    : '';
+/* Only the icon, where there is no room for more */
+const truthMark = (ids: readonly TruthId[]) =>
+  each(ids, (id) => {
+    const { title } = texts.truth;
+    const { name } = truthOf(id);
+    return button({
+      do: 'truth',
+      value: id,
+      classes: 'truth-mark',
+      label: icon('book'),
+      more: `aria-label="${title}: ${escape(name)}" ${tip(title, name)}`,
+    });
+  });
+function truthHtml() {
+  const { name, text, kind } = truthOf(ui.truth);
+  return sheet(
+    name,
+    text,
+    `<div class="row left">${mainButton('close', texts.common.close)}</div>`,
+    '',
+    `<p class="truth-kind">${truthSign(kind)} ${texts.truth.title}: <b>${texts.truth[kind]}</b></p>`,
+  );
+}
 
 /* ---------- Cards ---------- */
 
@@ -438,7 +523,7 @@ function enemyHtml(enemy: rules.Enemy) {
   const kind = ENEMIES[enemy.id];
   const { name } = texts.enemies[enemy.id];
   return `<div class="figure ${kind.rank ? 'big' : ''} ${isAiming() ? 'targetable' : ''} ${ui.marked === enemy.key ? 'marked' : ''}" data-key="${enemy.key}" data-do="target" data-value="${enemy.key}">
-    <div class="stand" style="--tall:${spriteHeight(kind.sprite).toFixed(3)}"><div class="picture" ${tip(name, enemyTraits(enemy))}>${standing(sprite(kind.sprite, kind.colours))}${blockHtml(enemy.block)}</div>${intentHtml(enemy)}</div>
+    <div class="stand" style="--tall:${spriteHeight(kind.sprite).toFixed(3)}"><div class="picture" ${tip(name, enemyTraits(enemy))}>${standing(sprite(kind.sprite, kind.colours))}${blockHtml(enemy.block)}</div>${intentHtml(enemy)}${isAiming() ? '' : truthMark(truthsAt(`enemy:${enemy.id}`))}</div>
     ${lifeHtml(enemy.life, enemy.maxLife, enemy.block)}<div class="figure-name">${escape(name)}</div><div class="status">${statusHtml(enemy.status)}</div></div>`;
 }
 function playerHtml() {
@@ -644,8 +729,8 @@ function mapHtml() {
 const banner = (drawing: string, size = '320 80') =>
   drawing &&
   `<svg class="banner" viewBox="0 0 ${size}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${drawing}</svg>`;
-const sheet = (title: string, text: string, more = '', picture = '') =>
-  `<div class="center"><div class="sheet">${banner(picture)}<h2>${escape(title)}</h2><div class="prose">${escape(text)}</div>${more}</div></div>`;
+const sheet = (title: string, text: string, more = '', picture = '', above = '') =>
+  `<div class="center"><div class="sheet">${banner(picture)}${above}<h2>${escape(title)}</h2><div class="prose">${escape(text)}</div>${more}</div></div>`;
 const wideSheet = (content: string, kind = '') =>
   `<div class="center"><div class="sheet wide ${kind}">${content}</div></div>`;
 const next = (action: string) =>
@@ -708,6 +793,7 @@ function decisionHtml(
   { title, text, choices }: (typeof texts.events)['altar'],
   continueWith: string,
   picture: string,
+  truths: readonly (TruthId | IsleId)[],
 ) {
   const { outcome } = run;
   if (!outcome) {
@@ -716,14 +802,14 @@ function decisionHtml(
       signs: choice.signs,
       possible: !choice.can || choice.can(),
     }));
-    return sheet(title, text, choicesHtml('choose', list), picture);
+    return sheet(title, text, truthButtons(truths) + choicesHtml('choose', list), picture);
   }
   const names = run.swapped.map((id) => texts.cards[id].name);
   const told = at(at(choices, outcome.choice).outcomes, outcome.text);
   return sheet(
     title,
     told.replace(/\{(\d)\}/g, (_, i: string) => at(names, Number(i))),
-    next(continueWith),
+    truthButtons(truths) + next(continueWith),
     picture,
   );
 }
@@ -773,7 +859,7 @@ function merchantHtml() {
     '',
     !rules.canPayRemoval(),
   );
-  return `<div class="center market"><div class="stall">${banner(merchantPicture(run.hero))}<h2>${t.title}</h2></div><div class="wares">${shelf(true)}${shelf(false)}</div><div class="row">${rules.isOmen('barrenCoast') ? '' : remove}${mainButton('toMap', t.leave)}</div></div>`;
+  return `<div class="center market"><div class="stall">${banner(merchantPicture(run.hero))}<h2>${t.title}</h2></div><div class="wares">${shelf(true)}${shelf(false)}</div>${truthButtons(atRelics(relicsForSale()))}<div class="row">${rules.isOmen('barrenCoast') ? '' : remove}${mainButton('toMap', t.leave)}</div></div>`;
 }
 function terpHtml() {
   const { terp: t } = texts;
@@ -789,7 +875,7 @@ function terpHtml() {
     });
   };
   return wideSheet(
-    `${banner(terpPicture(run.buildings), '640 96')}<div class="between"><h2>${t.title}</h2><b class="wood">${icon('wood')} ${t.wood(run.wood)}</b></div><p class="prose">${t.text}</p>${lessonHtml('terp')}
+    `${banner(terpPicture(run.buildings), '640 96')}<div class="between"><h2>${t.title}</h2>${truthButtons(truthsAt('terp'))}<b class="wood">${icon('wood')} ${t.wood(run.wood)}</b></div><p class="prose">${t.text}</p>${lessonHtml('terp')}
     <div class="buildings">${each(keysOf(BUILDINGS), building)}</div>
     <div class="row left">${mainButton('nextChapter', t.leave(at(texts.chapters, run.chapter)))}</div>`,
     'broad town',
@@ -816,17 +902,25 @@ const SCREENS: Record<rules.Screen, () => string> = {
   fight: fightHtml,
   event: () =>
     run.event
-      ? decisionHtml(texts.events[run.event], 'toMap', eventPicture(run.event, run.hero))
+      ? decisionHtml(
+          texts.events[run.event],
+          'toMap',
+          eventPicture(run.event, run.hero),
+          truthsAt(`event:${run.event}`),
+        )
       : '',
   isle: () =>
     run.isle
-      ? decisionHtml(texts.isles[run.isle.id], 'leaveIsle', islePicture(run.isle.id, run.hero))
+      ? decisionHtml(texts.isles[run.isle.id], 'leaveIsle', islePicture(run.isle.id, run.hero), [
+          run.isle.id,
+        ])
       : '',
   turningPoint: () =>
     decisionHtml(
       at(texts.turningPoints, run.chapter - 1),
       'toTerp',
       turningPointPicture(run.chapter, run.hero),
+      truthsAt(`turningPoint:${run.chapter}`),
     ),
   campfire: campfireHtml,
   merchant: merchantHtml,
@@ -886,7 +980,7 @@ function setupHtml() {
 export const pageHtml = () =>
   ui.page === 'campaign'
     ? `${barHtml()}<div class="page">${SCREENS[run.screen]()}</div>`
-    : `<div class="page">${ui.page === 'setup' ? setupHtml() : sheet(texts.setup.prologue, texts.prologue, next('resume'))}</div>`;
+    : `<div class="page">${ui.page === 'setup' ? setupHtml() : sheet(texts.setup.prologue, texts.prologue, truthButtons(truthsAt('prologue')) + next('resume'))}</div>`;
 
 /* ---------- Dialogs ---------- */
 
@@ -917,7 +1011,7 @@ export const unlockedAt = (wanted: number): string[] => [
 ];
 function chronicleHtml() {
   const { chronicle: t } = texts;
-  const { memories, endings, isles, wins, storms, achievements } = chronicle;
+  const { memories, endings, isles, truths, wins, storms, achievements } = chronicle;
   const reached = level();
   const from = at(LEVELS, reached - 1);
   const to = LEVELS[reached];
@@ -935,6 +1029,15 @@ function chronicleHtml() {
       ? entry(true, texts.isles[id].title, texts.isles[id].lore, isleView(id))
       : entry(false, t.unfound.name, t.unfound.text, isleView(null)),
   );
+  const truthIds = keysOf(TRUTHS);
+  const missing = truthIds.length - truths.length;
+  const truthEntries = each(
+    truthIds.filter((id) => truths.includes(id)),
+    (id) => {
+      const { name, text, kind } = truthOf(id);
+      return `<div class="signed">${truthSign(kind)}<span><b>${escape(name)}</b><small>${texts.truth[kind]}</small>${escape(text)}</span></div>`;
+    },
+  );
   const heroEntries = each(keysOf(HEROES), (id) =>
     entry(isUnlocked(id), texts.heroes[id].name, t.hero(wins[id], storms[id]), portrait(id)),
   );
@@ -951,7 +1054,9 @@ function chronicleHtml() {
   return wideSheet(
     `<h2>${t.title}</h2><p><b>${t.level(reached, LEVELS.length)}</b>, ${t.memories(memories)} ${escape(goal)}</p>
     <div class="progress"><i style="width:${progress}%"></i></div>
-    <h3>${t.endings}</h3><div class="entries told">${endingEntries}</div><h3>${t.isles(isles.length, isleIds.length)}</h3><div class="entries told">${isleEntries}</div><h3>${t.heroes}</h3><div class="entries medals">${heroEntries}</div>
+    <h3>${t.endings}</h3><div class="entries told">${endingEntries}</div><h3>${t.isles(isles.length, isleIds.length)}</h3><div class="entries told">${isleEntries}</div>
+    <h3>${t.truths(truths.length, truthIds.length)}</h3><p>${t.truthsIntro}${missing ? ` ${t.truthsLeft(missing)}` : ''}</p>${truthEntries && `<div class="entries truths-found">${truthEntries}</div>`}
+    <h3>${t.heroes}</h3><div class="entries medals">${heroEntries}</div>
     <h3>${t.achievements(achievements.length, ACHIEVEMENT_IDS.length)}</h3><div class="entries medals">${achievementEntries}</div>
     <div class="row left">${mainButton('close', texts.common.close)}</div>`,
     'broad',
@@ -1025,6 +1130,7 @@ const DIALOGS: Record<Exclude<Dialog, null>, () => string> = {
   settings: settingsHtml,
   rules: rulebookHtml,
   chronicle: chronicleHtml,
+  truth: truthHtml,
   giveUp: () =>
     sheet(
       texts.giveUp.title,
@@ -1046,7 +1152,7 @@ function rewardHtml({ source, lines, relics, cards }: Extract<Task, { kind: 'rew
   const relicList = each(relics, (id) =>
     id ? relicItem(id, { more: 'tabindex="-1"' }) : `<span>${t.noRelic}</span>`,
   );
-  return `<div class="center"><h2>${t[source]}</h2>${lessonHtml('relic', 'cards')}<div class="gains"><div class="row lines">${each(lines, line)}</div>${relicList && `<div class="row">${relicList}</div>`}</div>
+  return `<div class="center"><h2>${t[source]}</h2>${lessonHtml('relic', 'cards')}<div class="gains"><div class="row lines">${each(lines, line)}</div>${relicList && `<div class="row">${relicList}</div>`}</div>${truthButtons(atRelics(relics))}
     ${cards.length ? `<p>${t.takeCard}</p>${offersHtml(cards)}${plainButton('skip', t.noCard)}` : mainButton('skip', texts.common.next)}</div>`;
 }
 function deckTaskHtml({
@@ -1081,7 +1187,7 @@ function taskHtml(task: Task) {
     case 'card':
       return `<div class="center"><h2>${t.chooseCard}</h2>${lessonHtml('cards')}${offersHtml(task.cards)}${plainButton('skip', t.noCard)}</div>`;
     case 'relic':
-      return `<div class="center"><h2>${task.boss ? t.bossRelic : t.chooseRelic}</h2>${lessonHtml('relic')}<div class="row cards">${each(task.relics, (id) => relicItem(id, { do: 'takeRelic', value: id }))}</div>${plainButton('skip', t.noRelicTaken)}</div>`;
+      return `<div class="center"><h2>${task.boss ? t.bossRelic : t.chooseRelic}</h2>${lessonHtml('relic')}<div class="row cards">${each(task.relics, (id) => relicItem(id, { do: 'takeRelic', value: id }))}</div>${truthButtons(atRelics(task.relics))}${plainButton('skip', t.noRelicTaken)}</div>`;
     default:
       return deckTaskHtml(task);
   }
