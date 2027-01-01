@@ -1164,6 +1164,31 @@ body:not(.flood) .body {
   font-size: 15px;
   min-height: 34px;
 }
+.companions small {
+  font-size: 13px;
+  font-weight: 500;
+}
+/* Glows as long as the companion can help */
+.companions button:not(:disabled) {
+  background: var(--light);
+  animation: glow 1.8s ease-in-out infinite;
+}
+.companions button:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px #fff6dc,
+      0 0 8px 2px #ffd98a66;
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px #fff6dc,
+      0 0 18px 6px #ffd98acc;
+  }
+}
 .companions button:disabled {
   background: #3e5558;
   color: #aebfbe;
@@ -1338,6 +1363,58 @@ body.flood .drop {
   padding: 4px 14px;
   font-size: 16px;
   margin-top: 8px;
+}
+/* A hint that appears once, next to what it explains */
+.lesson {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(760px, 100%);
+  background: #ffefc6;
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.lesson > .icon {
+  flex: none;
+  font-size: 30px;
+  color: #94660a;
+}
+.lesson p {
+  margin: 0;
+  flex: 1;
+}
+.lesson .btn {
+  flex: none;
+  min-height: 36px;
+  padding: 4px 14px;
+  font-size: 16px;
+}
+.sheet .lesson {
+  width: auto;
+  margin-bottom: 18px;
+}
+.battle .lesson {
+  position: absolute;
+  left: 50%;
+  top: 58px;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: min(600px, 92%);
+  box-shadow: 0 10px 30px #0007;
+}
+.side .lesson {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  font-size: 15px;
+}
+.side .lesson > .icon {
+  display: none;
 }
 
 /* Map */
@@ -1517,6 +1594,13 @@ body.flood .drop {
   grid-template-columns: 1fr 1fr;
   gap: 3px 10px;
   font-size: 15px;
+}
+.along {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.list .between {
+  align-items: baseline;
 }
 .list {
   display: grid;
@@ -1724,6 +1808,34 @@ button.item:hover {
 .entries b {
   display: block;
 }
+.entries .signed {
+  display: flex;
+  gap: 10px;
+}
+.signed > .icon {
+  flex: none;
+  margin-top: 1px;
+  font-size: 20px;
+}
+.between.top {
+  align-items: flex-start;
+}
+/* A small card that shows only the frame, or only the colour of the cost */
+.swatch.card {
+  width: 26px;
+  height: 36px;
+  margin-top: 2px;
+  border-radius: 5px;
+}
+.swatch.cost-only {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.swatch.cost-only::after {
+  display: none;
+}
 .progress {
   height: 14px;
   border-radius: 7px;
@@ -1762,6 +1874,16 @@ textarea {
 }
 #tip b {
   color: var(--light);
+}
+/* In the colour of the frame, but bright enough for the dark box */
+#tip .card-kind b {
+  color: #c3cecd;
+}
+#tip .card-kind.rare-2 b {
+  color: #8fd6f5;
+}
+#tip .card-kind.rare-3 b {
+  color: #ffcf5c;
 }
 #tip div + div {
   margin-top: 6px;
@@ -2094,7 +2216,8 @@ body:has(#game:not([hidden])) #update {
     bottom: 4px;
   }
   /* Over the hand, because the hints are about what is above it */
-  .hint {
+  .hint,
+  .battle .lesson {
     top: auto;
     bottom: 8px;
   }

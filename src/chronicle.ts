@@ -12,6 +12,8 @@ import {
   EVENTS,
   HEROES,
   type HeroId,
+  LESSON_IDS,
+  type LessonId,
   LEVELS,
   OMENS,
   RELICS,
@@ -30,6 +32,8 @@ export interface Chronicle {
   fast: boolean;
   /* How many hints for beginners were read */
   hints: number;
+  /* Hints that were shown when something came up for the first time */
+  lessons: LessonId[];
 }
 
 type Unknown = Record<string, unknown>;
@@ -66,6 +70,7 @@ export function readChronicle(value: unknown): Chronicle {
     sound: from.sound !== false,
     fast: from.fast === true,
     hints: count(from.hints),
+    lessons: known(LESSON_IDS, from.lessons),
   };
 }
 
@@ -194,8 +199,9 @@ export function loadAll() {
   chronicle = readChronicle(load('chronicle'));
   useRun(readRun(load('run')));
 }
+export const saveChronicle = () => save('chronicle', chronicle);
 export function saveAll() {
-  save('chronicle', chronicle);
+  saveChronicle();
   save('run', runningOrNull());
 }
 

@@ -276,8 +276,10 @@ export function changeMaxLife(amount: number): void {
   run.life = amount > 0 ? run.life + amount : Math.min(run.life, run.maxLife);
 }
 
+/* How many companions can come along */
+export const companionRoom = (): number => (hasBuilding('boathouse') ? 2 : 1);
 export function takeAlong(id: CompanionId): void {
-  if (run.companions.length >= (hasBuilding('boathouse') ? 2 : 1)) run.companions.shift();
+  if (run.companions.length >= companionRoom()) run.companions.shift();
   run.companions.push(id);
 }
 export function addCompanion(id: CompanionId): void {

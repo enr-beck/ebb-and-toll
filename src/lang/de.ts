@@ -9,6 +9,7 @@ import type {
   EnemyId,
   EventId,
   HeroId,
+  LessonId,
   OmenId,
   RelicId,
   StatusId,
@@ -84,6 +85,11 @@ const de = {
     fades: 'Verklingt.',
     now: 'Jetzt',
     cost: (n: number) => `Kosten ${n}.`,
+    /* Shown with the class: “Ungewöhnlich, Deichwacht” */
+    rarities: { 0: 'Startkarte', 1: 'Gewöhnlich', 2: 'Ungewöhnlich', 3: 'Selten' },
+    anyClass: 'für alle Klassen',
+    made: { name: 'Erzeugt', text: 'nur für diesen Kampf' },
+    useless: 'liegt dir nur im Weg',
   },
   /* Explained in the tooltips of cards that use these words */
   terms: {
@@ -110,6 +116,13 @@ const de = {
     fog: { name: 'Nebel', text: 'In der ersten Runde siehst du keine Absichten.' },
     sluice: 'Siel öffnen',
     pause: (n: number) => `Danach ${n} Runden Pause.`,
+    ready: 'bereit',
+    readyTip: { name: 'Bereit', text: 'Klicken zum Rufen. Kostet keine Energie.' },
+    resting: (n: number) => `noch ${n}`,
+    restingTip: (n: number) => ({
+      name: 'Pause',
+      text: n === 1 ? 'Nächste Runde wieder bereit.' : `In ${n} Runden wieder bereit.`,
+    }),
     drawPile: 'Stapel',
     discard: 'Ablage',
     faded: 'Verklungen',
@@ -145,6 +158,17 @@ const de = {
     'Karten kosten Energie. Ziehe eine Karte auf einen Gegner oder ins Feld. Du kannst auch beide nacheinander anklicken, egal in welcher Reihenfolge. Oder drücke die Zifferntasten, und E beendet die Runde.',
     'Oben siehst du die Gezeit. Manche Karten wirken nur bei Ebbe oder Flut, und manche Gegner werden dann stärker. Die Punkte zeigen, wie viele Runden sie noch bleibt.',
   ],
+  /* Each appears once, when it comes up for the first time */
+  lessons: {
+    cards:
+      'Der Rahmen zeigt, wie selten eine Karte ist: Grau ist gewöhnlich, Blau ungewöhnlich, Gold selten. Du musst keine nehmen: Mit einem kleinen Deck ziehst du deine besten Karten öfter.',
+    relic:
+      'Ein Relikt wirkt von selbst, bis die Kampagne endet. Deine Relikte liegen oben links. Fahre darüber, um zu lesen, was sie tun.',
+    companion:
+      'Gefährten kommen mit in jeden Kampf und verbrauchen sich nicht. Anfangs begleitet dich nur einer. Kennst du mehrere, kannst du hier vor jedem Kampf kostenlos wechseln.',
+    call: 'Dein Gefährte hilft, wenn du ihn rufst: Klicke auf den leuchtenden Knopf über deiner Figur. Das kostet keine Energie. Danach braucht er ein paar Runden Pause, also ruf ihn ruhig früh.',
+    terp: 'Nach jedem Kapitel kommst du hierher. Jedes Gebäude bezahlst du mit Treibholz. Was du nicht ausgibst, behältst du für das nächste Mal.',
+  } satisfies Record<LessonId, string>,
   understood: 'Verstanden',
   places: {
     fight: { name: 'Kampf', text: 'Taler, Treibholz und eine Karte.' },
@@ -166,6 +190,10 @@ const de = {
     shards: { name: 'Glockensplitter', text: 'Drei davon führen zu einem verborgenen Ende.' },
     shardCount: (n: number) => `Glockensplitter ${n} von 3`,
     companions: 'Gefährten',
+    companionsAlong: (n: number, room: number) => `${n} von ${room} dabei`,
+    changeCompanion: 'zum Wechseln anklicken',
+    addCompanion: 'zum Mitnehmen anklicken',
+    along: 'dabei',
     places: 'Orte',
     terp: 'Warft',
     omen: 'Vorzeichen',
@@ -260,6 +288,76 @@ const de = {
     load: 'Code laden',
     home: 'Zum Titel',
     giveUp: 'Kampagne aufgeben',
+  },
+  rulebook: {
+    title: 'Regelheft',
+    goal: 'Du gehst durch fünf Kapitel. Auf der Karte wählst du deinen Weg von Ort zu Ort, und am Ende jedes Kapitels wartet ein Boss. Unterwegs wird dein Deck besser.',
+    fight: 'Kampf',
+    turn: [
+      {
+        name: 'Runde',
+        text: 'Du ziehst 5 Karten und hast 3 Energie, um sie zu spielen. Was übrig bleibt, kommt auf die Ablage. Dann handeln die Gegner.',
+      },
+      {
+        name: 'Stapel',
+        text: 'Ist dein Stapel leer, wird die Ablage gemischt und zum neuen Stapel.',
+      },
+      {
+        name: 'Absicht',
+        text: 'Über jedem Gegner steht, was er als Nächstes tut. Eine Klinge mit Zahl ist Schaden.',
+      },
+    ],
+    tide: {
+      name: 'Gezeit',
+      text: 'Ebbe und Flut wechseln sich ab. Manche Karten wirken nur bei einer von beiden, und manche Gegner sind dann stärker.',
+    },
+    brews: {
+      name: 'Tränke',
+      text: 'Wirken einmal und kosten keine Energie. Du kannst 3 bei dir haben.',
+    },
+    cards: 'Karten',
+    cardsIntro:
+      'Der Rahmen zeigt, wie selten eine Karte ist, die Farbe um die Kosten ihre Klasse. Fahre über eine Karte, um beides zu lesen.',
+    frames: {
+      1: 'Grauer Rahmen, auch bei Startkarten.',
+      2: 'Blauer Rahmen.',
+      3: 'Goldener Rahmen.',
+    },
+    onlyFor: 'Nur diese Klasse findet sie.',
+    forAll: { name: 'Alle Klassen', text: 'Jede Klasse kann sie finden.' },
+    types: {
+      attack: 'Verursacht Schaden.',
+      skill: 'Alles andere, zum Beispiel Block oder neue Karten.',
+      power: 'Wirkt bis zum Ende des Kampfes. Du spielst sie nur einmal.',
+      burden: 'Hilft nicht und nimmt anderen Karten den Platz. Händler nehmen sie dir ab.',
+    },
+    upgraded: {
+      name: 'Verbessert',
+      text: 'Ein + hinter dem Namen. Jede Karte lässt sich einmal verbessern.',
+    },
+    companions: 'Gefährten',
+    companionRules: [
+      {
+        name: 'Mitnehmen',
+        text: 'Einer begleitet dich, mit dem Bootshaus sind es zwei. Auf der Karte wechselst du kostenlos.',
+      },
+      {
+        name: 'Rufen',
+        text: 'Im Kampf klickst du auf den Knopf über deiner Figur. Das kostet keine Energie.',
+      },
+      {
+        name: 'Pause',
+        text: 'Nach dem Helfen ruhen sie 3 oder 4 Runden. Im nächsten Kampf sind sie sofort bereit.',
+      },
+    ],
+    places: 'Orte',
+    terp: {
+      name: 'Warft',
+      text: 'Nach jedem Kapitel. Mit Treibholz baust du, was dir für den Rest der Kampagne hilft.',
+    },
+    supplies: 'Was du bei dir hast',
+    relics: { name: 'Relikte', text: 'Wirken von selbst, bis die Kampagne endet.' },
+    statuses: 'Zustände',
   },
   giveUp: {
     title: 'Wirklich aufgeben?',

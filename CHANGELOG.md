@@ -2,6 +2,18 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.10] - 2027-01-01 15:44 UTC - Easier to get into
+
+### Added
+
+- **Hints at the right moment:** when you first meet a companion, find a relic, choose a card or reach your terp, the game explains it once. “Show the introduction again” in the settings brings all hints back. ([#11](https://github.com/enr-beck/ebb-and-toll/pull/11))
+- **The rulebook** explains fights, cards, companions, places and statuses. You find it on the start screen and in the menu. ([#11](https://github.com/enr-beck/ebb-and-toll/pull/11))
+- **Rarity and class in words:** hover over a card to read both. ([#11](https://github.com/enr-beck/ebb-and-toll/pull/11))
+
+### Changed
+
+- **Companions are easier to understand:** in a fight, the button glows while they can help, and otherwise shows how many turns they still rest. The map shows who comes along and when you can switch. ([#11](https://github.com/enr-beck/ebb-and-toll/pull/11))
+
 ## [0.1.9] - 2027-01-01 15:19 UTC - Drag your cards
 
 ### Added

@@ -37,6 +37,7 @@ $('resume').onclick = () => {
   resume();
 };
 $('open-chronicle').onclick = () => openDialog('chronicle');
+$('open-rules').onclick = () => openDialog('rules');
 $('open-settings').onclick = () => openDialog('settings');
 
 useLanguage(chosenLanguage());

@@ -349,6 +349,9 @@ export const ACHIEVEMENT_IDS = [
   'storm8',
 ] as const;
 export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
+/* Hints that appear once, when what they explain comes up for the first time */
+export const LESSON_IDS = ['cards', 'relic', 'companion', 'call', 'terp'] as const;
+export type LessonId = (typeof LESSON_IDS)[number];
 export type EndingId = 'dyke' | 'sea' | 'watch' | 'voice';
 
 /* ---------- Heroes ---------- */
