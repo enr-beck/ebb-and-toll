@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.24] - 2027-01-01 20:23 UTC - Lebensbalken, die sich abheben
+
+### Geändert
+
+- Lebensbalken haben einen Rand in ihrer Farbe: rot, oder blau mit Block
+
 ## [0.1.23] - 2027-01-01 20:05 UTC - Absichten näher an den Gegnern
 
 ### Geändert
