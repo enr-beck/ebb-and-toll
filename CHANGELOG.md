@@ -6,8 +6,8 @@ What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. 
 
 ### Added
 
-- **Campaign:** five chapters from the mudflats to Rungholt, with four endings. It is saved after every move.
-- **Three heroes** with their own cards, two of them still to be unlocked.
-- **Ebb and flood:** the tide turns during a fight, and many cards change with it.
-- **Chronicle:** your memories unlock new cards, relics and omens for the next campaign.
-- **Storm levels** for everyone who has won and wants it harder.
+- **Campaign:** five chapters from the mudflats to Rungholt, with four endings. It is saved after every move. ([#1](https://github.com/enr-beck/ebb-and-toll/pull/1))
+- **Three heroes** with their own cards, two of them still to be unlocked. ([#1](https://github.com/enr-beck/ebb-and-toll/pull/1))
+- **Ebb and flood:** the tide turns during a fight, and many cards change with it. ([#1](https://github.com/enr-beck/ebb-and-toll/pull/1))
+- **Chronicle:** your memories unlock new cards, relics and omens for the next campaign. ([#1](https://github.com/enr-beck/ebb-and-toll/pull/1))
+- **Storm levels** for everyone who has won and wants it harder. ([#1](https://github.com/enr-beck/ebb-and-toll/pull/1))
