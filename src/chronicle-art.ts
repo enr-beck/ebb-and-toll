@@ -1,4 +1,5 @@
 /* Pictures of the chronicle and the choice of hero. Scenes are 160 x 80, medals 64 x 64. */
+import { horse } from './horse.ts';
 import { heroDrawing, l, o, p } from './art.ts';
 import type { AchievementId, EndingId, HeroId } from './content.ts';
 import {
@@ -94,15 +95,35 @@ const HOMES: Record<HeroId, string> = {
     l('M96 66V80M122 66V80M148 66V80', '#452e1f', 2) +
     l('M142 62V44', WOOD_DARK, 6) +
     l('M142 48Q120 58 104 56', '#d8c8a0', 2.4),
+  rider:
+    sky(NIGHT) +
+    stars +
+    disc(30, 22, 10) +
+    sea(50) +
+    dyke(58) +
+    house(134, 71, 0.5) +
+    tufts([24, 72], [124, 70]),
 };
-const STANDS: Record<HeroId, number> = { warden: 78, wrecker: 78, ringer: 66, pilot: 88 };
+const STANDS: Record<HeroId, number> = {
+  warden: 78,
+  wrecker: 78,
+  ringer: 66,
+  pilot: 88,
+  rider: 78,
+};
 export const heroPicture = (id: HeroId) =>
   scene(
     `${HOMES[id]}${o(STANDS[id], 76, 20, 2.4, '#10201f', 'opacity=".35"')}<g class="who">${figure(STANDS[id], 76, 0.36, heroDrawing(id))}</g>`,
   );
 export const portrait = (id: HeroId) =>
   medal(
-    { warden: '#c98e68', wrecker: '#5f757a', ringer: '#2d5863', pilot: '#d99a76' }[id],
+    {
+      warden: '#c98e68',
+      wrecker: '#5f757a',
+      ringer: '#2d5863',
+      pilot: '#d99a76',
+      rider: '#33566a',
+    }[id],
     `<g class="who" transform="translate(-34 -2) scale(.64)">${heroDrawing(id)}</g>`,
   );
 
@@ -199,6 +220,19 @@ const MEDALS: Record<AchievementId, string> = {
   winPilot: medal(
     '#2f5f96',
     wave(44) + put(32, 42, -6, 0.92, SHIP) + l('M6 52q5 -4 10 0t10 0 10 0 10 0 10 0', FOAM, 2.4),
+  ),
+  winRider: medal(
+    '#8a5f1e',
+    l('M21 50Q8 12 32 11T43 50', '#5d6b6f', 11) +
+      l('M20 49Q9 13 31 12.500', STEEL, 4) +
+      coin(14, 30) +
+      coin(50, 30) +
+      coin(32, 13),
+  ),
+  whiteHorse: medal(
+    '#33566a',
+    ground(GRASS_DARK) +
+      `<g transform="translate(5 4) scale(.5)">${horse('#e4ebe8', '#a9b9b6', o(32, 54, 4, 4, '#10201f'))}</g>`,
   ),
   allEndings: medal('#2d5863', book(32, 40, 1)),
   allLanterns: medal(

@@ -2,6 +2,7 @@
    so nothing important is below 66. The type check reports a card without a picture. */
 import { heroDrawing, l, o, p, spriteDrawing } from './art.ts';
 import { PILOT_ART } from './card-art-pilot.ts';
+import { RIDER_ART } from './card-art-rider.ts';
 import { RINGER_ART } from './card-art-ringer.ts';
 import { WRECKER_ART } from './card-art-wrecker.ts';
 import type { CardId } from './content.ts';
@@ -53,6 +54,7 @@ export const CARD_ART: Record<CardId, string> = {
   ...WRECKER_ART,
   ...RINGER_ART,
   ...PILOT_ART,
+  ...RIDER_ART,
   strike:
     p('M0 0H160V80H0z', '#4d2f30') +
     p('M0 80Q50 62 84 26T146 0H160V80z', '#73403a') +

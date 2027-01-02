@@ -1,8 +1,8 @@
 /* Plays whole campaigns with a simple bot, to see whether the game is balanced and never gets stuck:
    npm run simulate -- [campaigns per hero] [storm level] [level of the chronicle]
    Without a browser, and the same numbers always give the same campaigns.
-   The bot does not plan ahead and takes cards by rarity. That suits the Dyke Warden and holds back the other
-   two, so compare a hero with their own numbers before a change, not with the other heroes. */
+   The bot does not plan ahead and takes cards by rarity. That suits the Dyke Warden and holds back the
+   others, so compare a hero with their own numbers before a change, not with the other heroes. */
 import { CARDS, EVENTS, HEROES, type HeroId, ISLES, OMENS, type OmenId } from '../src/content.ts';
 import * as rules from '../src/rules.ts';
 import { fight, run } from '../src/rules.ts';
@@ -33,6 +33,7 @@ function score() {
   return (
     score +
     fight.undertow * 1.5 +
+    fight.momentum * 1.5 +
     fight.chime * 1.6 +
     fight.loot * 1.5 +
     fight.hand.length * 1.2 +

@@ -41,8 +41,9 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/sprites.ts`, `src/sprites-night.ts`, `src/heroes.ts` | Figures of the enemies and the heroes as SVG |
 | `src/landscapes.ts` | Landscapes of the chapters and the water, also as SVG |
 | `src/art.ts` | Icons, and the figures as finished pictures |
+| `src/horse.ts` | The white horse, which an enemy and a hero share |
 | `src/draw.ts` | Tools that all drawings use |
-| `src/card-art.ts`, `src/card-art-wrecker.ts`, `src/card-art-ringer.ts`, `src/card-art-pilot.ts` | Pictures of the cards, also as SVG |
+| `src/card-art.ts`, `src/card-art-wrecker.ts`, `src/card-art-ringer.ts`, `src/card-art-pilot.ts`, `src/card-art-rider.ts` | Pictures of the cards, also as SVG |
 | `src/chart.ts`, `src/place-art.ts` | Pictures of the map and the places, also as SVG |
 | `src/chronicle-art.ts` | Pictures of the chronicle and the choice of hero, also as SVG |
 | `src/truth-art.ts` | Pictures after old originals, for what is true behind the game, also as SVG |

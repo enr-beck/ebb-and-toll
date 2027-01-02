@@ -88,6 +88,8 @@ export interface Fight {
   ownTurns: number;
   /* Whether the Mistress of the Tide has already used her right in this turn */
   tideCalled: boolean;
+  /* What the rider gathers with every card */
+  momentum: number;
   /* In this turn: cards played, attacks played, damage dealt */
   played: number;
   attacks: number;
@@ -619,7 +621,9 @@ export function goTo(target: Target) {
     case 'monster': {
       const monster = pick(chapter.monsters.filter((id) => id !== run.lastMonster));
       run.lastMonster = monster;
-      startFight([monster], 'monster');
+      /* The rider does not meet himself, but what is left of his horse. */
+      const isSelf = run.hero === 'rider' && monster === 'riderOnTheWhiteHorse';
+      startFight([isSelf ? 'skeletonHorse' : monster], 'monster');
       break;
     }
     case 'chest': {
@@ -880,8 +884,15 @@ const trigger = (hook: Hook) => {
   for (const id of run.relics) RELICS[id][hook]?.();
 };
 
-/* Also for fights that were saved before there was a pilot */
-export const NO_TIDES = { undertow: 0, tideTurns: 0, turnsNow: 0, ownTurns: 0, tideCalled: false };
+/* Also for fights that were saved before there was a pilot or a rider */
+export const NOTHING_YET = {
+  undertow: 0,
+  tideTurns: 0,
+  turnsNow: 0,
+  ownTurns: 0,
+  tideCalled: false,
+  momentum: 0,
+};
 export function startFight(ids: readonly EnemyId[], kind: FightKind) {
   const flood = waterLevel() > 0;
   run.screen = 'fight';
@@ -901,7 +912,7 @@ export function startFight(ids: readonly EnemyId[], kind: FightKind) {
     tideLeft: tideLength(flood) + 1,
     chime: 0,
     loot: 0,
-    ...NO_TIDES,
+    ...NOTHING_YET,
     played: 0,
     attacks: 0,
     dealt: 0,
@@ -1117,10 +1128,14 @@ export function damage(enemy: Enemy, amount: number, ignoresBlock = false): numb
 export function damageAll(amount: number): void {
   for (const enemy of living()) damage(enemy, amount);
 }
+/* Whom the card that is being played has already hit: each enemy feels the momentum only once. */
+let struck: Set<number> | null = null;
 export function attack(enemy: Enemy, amount: number, times = 1): number {
   let dealt = 0;
   for (let i = 0; i < times && enemy.life > 0; i++) {
-    dealt += damage(enemy, attackValue(amount, enemy) * (fight.doubleDamage ? 2 : 1));
+    const momentum = struck && !struck.has(enemy.key) ? fight.momentum : 0;
+    struck?.add(enemy.key);
+    dealt += damage(enemy, attackValue(amount + momentum, enemy) * (fight.doubleDamage ? 2 : 1));
     if (enemy.status.stakes) wound(enemy.status.stakes, true);
   }
   return dealt;
@@ -1203,6 +1218,30 @@ export function turnTide(): void {
   trigger('tideTurned');
 }
 
+/* ---------- The rider: momentum ---------- */
+
+export const MAX_MOMENTUM = 12;
+export const GALLOP = 5;
+const EARLY_GALLOP = 3;
+/* Whoever plays fewer cards in a turn loses all momentum. */
+export const CARDS_TO_KEEP = 3;
+export const isGallop = (): boolean =>
+  fight.momentum >= (fight.status.oneWithTheHorse ? EARLY_GALLOP : GALLOP);
+export function gainMomentum(amount: number): void {
+  fight.momentum = Math.min(MAX_MOMENTUM, fight.momentum + amount);
+}
+export function spendMomentum(): number {
+  const spent = fight.momentum;
+  fight.momentum = 0;
+  return spent;
+}
+function slowDown() {
+  const { status, momentum, played } = fight;
+  if (useUp('catchBreath')) return;
+  if (status.tireless) fight.momentum = Math.max(0, momentum - 2);
+  else fight.momentum = played < CARDS_TO_KEEP ? 0 : Math.floor(momentum / 2);
+}
+
 /* The tide stays as it is for longer. */
 export function holdTide(turns: number): void {
   fight.tideLeft += turns;
@@ -1252,13 +1291,17 @@ export function play(index: number, target?: number): boolean {
   for (let i = 0; i < times && !fight.result; i++) {
     if (enemy && enemy.life <= 0) enemy = living()[0];
     if (card.aimed && !enemy) break;
+    struck = new Set();
     card.play(copy.upgraded ? card.upgraded : card.values, enemy);
   }
+  struck = null;
   fight.doubleDamage = false;
   if (card.type !== 'power') {
     if (card.fades) fade(copy);
     else fight.discard.push(copy);
   }
+  if (run.hero === 'rider') gainMomentum(1);
+  if (fight.played === CARDS_TO_KEEP) gainBlock(status.firmSeat ?? 0);
   for (const id of run.relics) RELICS[id].cardPlayed?.(card.type);
   if (status.nimble && fight.played % 3 === 0) draw(status.nimble);
   checkResult();
@@ -1306,6 +1349,8 @@ export function endTurn() {
   if (fight.result) return;
   const { status } = fight;
   gainBlock(status.turf ?? 0);
+  if (status.spray) damageAll(fight.momentum * status.spray);
+  slowDown();
   trigger('turnEnd');
   for (const card of fight.hand) if (card.id === 'regret') wound(2);
   fight.discard.push(...fight.hand);
@@ -1395,6 +1440,7 @@ export function afterVictory() {
     if (run.chapter === 3) achieve('wrecks');
     if (isNight()) achieve('bellFounder');
   }
+  if (fight.enemies.some(({ id }) => id === 'riderOnTheWhiteHorse')) achieve('whiteHorse');
   trigger('won');
   if (hasBuilding('herbGarden')) heal(4);
 
@@ -1513,6 +1559,7 @@ const WIN: Record<HeroId, AchievementId> = {
   wrecker: 'winWrecker',
   ringer: 'winRinger',
   pilot: 'winPilot',
+  rider: 'winRider',
 };
 export function achieveVictory() {
   achieve('win');

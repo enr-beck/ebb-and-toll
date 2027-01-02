@@ -30,6 +30,7 @@ import {
   gainEnergy,
   gainLoot,
   gainThalers,
+  gainMomentum,
   gainUndertow,
   heal,
   healInFight,
@@ -37,6 +38,7 @@ import {
   hurt,
   isEbb,
   isFlood,
+  isGallop,
   living,
   offerCards,
   pick,
@@ -47,6 +49,7 @@ import {
   shiftWater,
   spendAllLoot,
   spendLoot,
+  spendMomentum,
   spendUndertow,
   swapHand,
   swapCard,
@@ -61,6 +64,33 @@ import {
 /* ---------- Names of everything ---------- */
 export type CardId =
   | 'strike'
+  | 'cropStroke'
+  | 'trotOn'
+  | 'rideUp'
+  | 'hoofbeat'
+  | 'stayInTheSaddle'
+  | 'dykeCrest'
+  | 'flankRide'
+  | 'callOut'
+  | 'glancingBlow'
+  | 'swerve'
+  | 'pursue'
+  | 'drawRein'
+  | 'whipCrack'
+  | 'rideDown'
+  | 'catchBreath'
+  | 'overTheDitch'
+  | 'aboutTurn'
+  | 'thunderingHooves'
+  | 'firmSeat'
+  | 'spray'
+  | 'digInTheSpurs'
+  | 'overTheDyke'
+  | 'oneWithTheHorse'
+  | 'tireless'
+  | 'raceTheFlood'
+  | 'intoTheBreach'
+  | 'lastOnTheDyke'
   | 'oarStroke'
   | 'turnOfTheStream'
   | 'rapids'
@@ -238,12 +268,18 @@ export type StatusId =
   | 'breakers'
   | 'neapTide'
   | 'mistressOfTheTide'
-  | 'homePort';
+  | 'homePort'
+  | 'firmSeat'
+  | 'spray'
+  | 'catchBreath'
+  | 'oneWithTheHorse'
+  | 'tireless';
 export type RelicId =
   | 'heirloomSpade'
   | 'wreckersLamp'
   | 'tuningFork'
   | 'soundingPole'
+  | 'silverSpur'
   | 'amber'
   | 'horseshoe'
   | 'whalebone'
@@ -327,6 +363,7 @@ export type EnemyId =
   | 'drownedOx'
   | 'tidewayEel'
   | 'riderOnTheWhiteHorse'
+  | 'skeletonHorse'
   | 'burrowerKing'
   | 'stormMother'
   | 'drownedSailor'
@@ -402,6 +439,7 @@ export const ACHIEVEMENT_IDS = [
   'winWrecker',
   'winRinger',
   'winPilot',
+  'winRider',
   'allEndings',
   'allLanterns',
   'smallDeck',
@@ -413,6 +451,7 @@ export const ACHIEVEMENT_IDS = [
   'storm8',
   'allIsles',
   'bellFounder',
+  'whiteHorse',
 ] as const;
 export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
 /* Hints that appear once, when what they explain comes up for the first time */
@@ -467,7 +506,7 @@ export type OriginalId = (typeof ORIGINAL_IDS)[number];
 export type EndingId = 'dyke' | 'sea' | 'watch' | 'voice';
 
 /* ---------- Heroes ---------- */
-export type HeroId = 'warden' | 'wrecker' | 'ringer' | 'pilot';
+export type HeroId = 'warden' | 'wrecker' | 'ringer' | 'pilot' | 'rider';
 interface Hero {
   life: number;
   relic: RelicId;
@@ -542,6 +581,23 @@ export const HEROES: Record<HeroId, Hero> = {
       'turnOfTheStream',
     ],
   },
+  rider: {
+    life: 76,
+    relic: 'silverSpur',
+    unlockedBy: 'whiteHorse',
+    deck: [
+      'strike',
+      'strike',
+      'strike',
+      'strike',
+      'guard',
+      'guard',
+      'guard',
+      'guard',
+      'cropStroke',
+      'trotOn',
+    ],
+  },
 };
 
 /* ---------- Cards ---------- */
@@ -563,6 +619,9 @@ interface CardBase {
   discount?: () => number;
   /* What its first value grows to in the fight right now */
   scales?: (values: readonly number[]) => number;
+  /* How the momentum of the rider counts if not once for every enemy: only for the first of several hits, as
+     `scales` says, or not at all, because nothing changes the damage */
+  momentum?: 'first' | 'own' | 'none';
   /* Statuses that it gives, shown as icons on the card */
   gives?: readonly StatusId[];
 }
@@ -606,6 +665,9 @@ const burden = (definition: Pick<CardBase, 'cost' | 'fades'>): Card =>
     upgraded: [],
     play: () => {},
   });
+
+/* How many cards the Thundering Hooves count at most */
+export const MAX_HOOVES = 10;
 
 export const CARDS: Record<CardId, Card> = {
   strike: aimed({
@@ -1602,6 +1664,322 @@ export const CARDS: Record<CardId, Card> = {
     play: (v) => gainChime(v[0]),
   }),
 
+  /* Rider on the white horse */
+  cropStroke: aimed({
+    class: 'rider',
+    type: 'attack',
+    rarity: 0,
+    cost: 1,
+    values: [6, 4],
+    upgraded: [8, 6],
+    play: (v, enemy) => attack(enemy, v[0] + (isGallop() ? v[1] : 0)),
+  }),
+  trotOn: card({
+    class: 'rider',
+    type: 'skill',
+    rarity: 0,
+    cost: 0,
+    values: [3, 1],
+    upgraded: [5, 2],
+    play: (v) => {
+      block(v[0]);
+      gainMomentum(v[1]);
+    },
+  }),
+  rideUp: aimed({
+    class: 'rider',
+    type: 'attack',
+    rarity: 1,
+    cost: 0,
+    values: [3],
+    upgraded: [6],
+    play: (v, enemy) => attack(enemy, v[0]),
+  }),
+  hoofbeat: aimed({
+    class: 'rider',
+    momentum: 'first',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    values: [4],
+    upgraded: [6],
+    play: (v, enemy) => attack(enemy, v[0], 2),
+  }),
+  stayInTheSaddle: card({
+    class: 'rider',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    values: [8],
+    upgraded: [11],
+    play: (v) => {
+      block(v[0]);
+      if (isGallop()) draw(1);
+    },
+  }),
+  dykeCrest: card({
+    class: 'rider',
+    scales: ([base = 0]) => base + fight.momentum,
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    values: [6],
+    upgraded: [9],
+    play: (v) => block(v[0] + fight.momentum),
+  }),
+  flankRide: card({
+    class: 'rider',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    values: [5],
+    upgraded: [8],
+    play: (v) => attackAll(v[0]),
+  }),
+  callOut: card({
+    class: 'rider',
+    type: 'skill',
+    rarity: 1,
+    cost: 0,
+    values: [1, 1],
+    upgraded: [1, 2],
+    play: (v) => {
+      draw(v[0]);
+      gainMomentum(v[1]);
+    },
+  }),
+  glancingBlow: aimed({
+    class: 'rider',
+    gives: ['breach'],
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    values: [7, 2],
+    upgraded: [9, 3],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      if (isGallop()) affect(enemy, 'breach', v[1]);
+    },
+  }),
+  swerve: card({
+    class: 'rider',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    values: [8, 1],
+    upgraded: [10, 2],
+    play: (v) => {
+      block(v[0]);
+      gainMomentum(v[1]);
+    },
+  }),
+  pursue: aimed({
+    class: 'rider',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    discount: () => (fight.played >= 3 ? 1 : 0),
+    values: [7],
+    upgraded: [10],
+    play: (v, enemy) => attack(enemy, v[0]),
+  }),
+  drawRein: card({
+    class: 'rider',
+    scales: ([base = 0, each = 0]) => base + fight.momentum * each,
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    values: [6, 3],
+    upgraded: [8, 4],
+    play: (v) => block(v[0] + spendMomentum() * v[1]),
+  }),
+  whipCrack: card({
+    class: 'rider',
+    gives: ['numb', 'breach'],
+    type: 'skill',
+    rarity: 2,
+    cost: 0,
+    values: [1, 1],
+    upgraded: [2, 2],
+    play: (v) => {
+      affectAll('numb', v[0]);
+      if (isGallop()) affectAll('breach', v[1]);
+    },
+  }),
+  rideDown: aimed({
+    class: 'rider',
+    momentum: 'own',
+    scales: ([base = 0, each = 0]) => base + fight.momentum * each,
+    type: 'attack',
+    rarity: 2,
+    cost: 2,
+    values: [14, 3],
+    upgraded: [18, 4],
+    play: (v, enemy) => {
+      /* It counts once by itself */
+      attack(enemy, v[0] + fight.momentum * (v[1] - 1));
+    },
+  }),
+  catchBreath: card({
+    class: 'rider',
+    gives: ['reserve', 'catchBreath'],
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    values: [7],
+    upgraded: [10],
+    play: (v) => {
+      block(v[0]);
+      gain('reserve', 1);
+      gain('catchBreath', 1);
+    },
+  }),
+  overTheDitch: card({
+    class: 'rider',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    values: [5, 2],
+    upgraded: [8, 2],
+    play: (v) => {
+      block(v[0]);
+      draw(v[1]);
+    },
+  }),
+  aboutTurn: card({
+    class: 'rider',
+    type: 'skill',
+    rarity: 2,
+    cost: 0,
+    values: [1],
+    upgraded: [3],
+    play: (v) => {
+      gainMomentum(v[0]);
+      swapHand();
+    },
+  }),
+  thunderingHooves: card({
+    class: 'rider',
+    momentum: 'none',
+    scales: ([each = 0]) => Math.min(MAX_HOOVES, fight.played + 1) * each,
+    type: 'attack',
+    rarity: 2,
+    cost: 1,
+    values: [3],
+    upgraded: [4],
+    play: (v) => damageAll(Math.min(MAX_HOOVES, fight.played) * v[0]),
+  }),
+  firmSeat: card({
+    class: 'rider',
+    gives: ['firmSeat'],
+    type: 'power',
+    rarity: 2,
+    cost: 1,
+    values: [6],
+    upgraded: [9],
+    play: (v) => gain('firmSeat', v[0]),
+  }),
+  spray: card({
+    class: 'rider',
+    gives: ['spray'],
+    type: 'power',
+    rarity: 2,
+    cost: 2,
+    upgradedCost: 1,
+    values: [1],
+    upgraded: [1],
+    play: (v) => gain('spray', v[0]),
+  }),
+  digInTheSpurs: card({
+    class: 'rider',
+    type: 'skill',
+    rarity: 2,
+    cost: 0,
+    values: [3, 1],
+    upgraded: [4, 2],
+    play: (v) => {
+      wound(2);
+      gainMomentum(v[0]);
+      draw(v[1]);
+    },
+  }),
+  overTheDyke: aimed({
+    class: 'rider',
+    type: 'attack',
+    rarity: 3,
+    cost: 3,
+    discount: () => Math.floor(fight.played / 2),
+    values: [26],
+    upgraded: [36],
+    play: (v, enemy) => attack(enemy, v[0]),
+  }),
+  oneWithTheHorse: card({
+    class: 'rider',
+    gives: ['oneWithTheHorse'],
+    type: 'power',
+    rarity: 3,
+    cost: 2,
+    upgradedCost: 1,
+    values: [2],
+    upgraded: [2],
+    play: (v) => {
+      gain('oneWithTheHorse', 1);
+      gainMomentum(v[0]);
+    },
+  }),
+  tireless: card({
+    class: 'rider',
+    level: 6,
+    gives: ['tireless'],
+    type: 'power',
+    rarity: 3,
+    cost: 2,
+    upgradedCost: 1,
+    values: [],
+    upgraded: [],
+    play: () => gain('tireless', 1),
+  }),
+  raceTheFlood: card({
+    class: 'rider',
+    level: 3,
+    type: 'skill',
+    rarity: 3,
+    cost: 0,
+    fades: true,
+    values: [2, 1],
+    upgraded: [3, 2],
+    play: (v) => {
+      draw(v[0]);
+      gainEnergy(isGallop() ? 2 : 1);
+    },
+  }),
+  intoTheBreach: aimed({
+    class: 'rider',
+    level: 9,
+    momentum: 'own',
+    scales: ([base = 0, each = 0]) => base + fight.momentum * each,
+    type: 'attack',
+    rarity: 3,
+    cost: 2,
+    fades: true,
+    values: [12, 5],
+    upgraded: [16, 6],
+    play: (v, enemy) => {
+      attack(enemy, v[0] + spendMomentum() * v[1]);
+      wound(4);
+    },
+  }),
+  lastOnTheDyke: card({
+    class: 'rider',
+    scales: ([base = 0, each = 0]) => base + fight.momentum * each,
+    type: 'skill',
+    rarity: 3,
+    cost: 2,
+    values: [12, 2],
+    upgraded: [16, 3],
+    play: (v) => block(v[0] + fight.momentum * v[1]),
+  }),
+
   /* Pilot */
   oarStroke: aimed({
     class: 'pilot',
@@ -2179,6 +2557,7 @@ export const CARDS: Record<CardId, Card> = {
   }),
   allHandsOnDeck: aimed({
     class: 'any',
+    momentum: 'first',
     type: 'attack',
     rarity: 2,
     cost: 1,
@@ -2280,6 +2659,13 @@ export const RELICS: Record<RelicId, Relic> = {
     fightStart: () => {
       gainUndertow(4);
       gainBlock(10);
+    },
+  },
+  silverSpur: {
+    rarity: 0,
+    fightStart: () => {
+      gainMomentum(2);
+      gainBlock(5);
     },
   },
   amber: { rarity: 1, won: () => heal(4) },
@@ -2666,6 +3052,19 @@ export const ENEMIES: Record<EnemyId, EnemyKind> = {
     rank: 'monster',
     sprite: 'rider',
     colours: ['#dfe4e2', '#7d8b8c'],
+    floodBonus: 0.2,
+    moves: [
+      { block: 10, self: { strength: 2 } },
+      { damage: 7, hits: 2 },
+      { damage: 15, player: { breach: 2 } },
+    ],
+  },
+  /* Takes the place of the rider when he is the hero */
+  skeletonHorse: {
+    life: [118, 124],
+    rank: 'monster',
+    sprite: 'bones',
+    colours: ['#e6e2cf', '#a49f88'],
     floodBonus: 0.2,
     moves: [
       { block: 10, self: { strength: 2 } },
@@ -3131,7 +3530,7 @@ export const TRUTHS: Record<TruthId, Truth> = {
   bells: { kind: 'legend', at: ['event:sunkenTowers'] },
   sow: { kind: 'legend', at: ['event:sickbed', 'event:dreamer', 'enemy:sowInNightcap'] },
   blankeHans: { kind: 'legend', at: ['prologue', 'enemy:blankeHans'] },
-  whiteHorse: { kind: 'legend', at: ['enemy:riderOnTheWhiteHorse'] },
+  whiteHorse: { kind: 'legend', at: ['enemy:riderOnTheWhiteHorse', 'enemy:skeletonHorse'] },
   gonger: { kind: 'legend', at: ['enemy:gonger'] },
   nisPuk: { kind: 'legend', at: ['event:porridge'] },
   ekke: { kind: 'legend', at: ['turningPoint:2'] },

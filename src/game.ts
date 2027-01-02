@@ -275,6 +275,7 @@ function store() {
       if (id === 'mudPrince') toast(texts.toasts.hero(texts.heroes.wrecker.name));
       if (id === 'wrecks') toast(texts.toasts.hero(texts.heroes.ringer.name));
       if (id === 'bellFounder') toast(texts.toasts.hero(texts.heroes.pilot.name));
+      if (id === 'whiteHorse') toast(texts.toasts.hero(texts.heroes.rider.name));
     }
   }
   saveAll();

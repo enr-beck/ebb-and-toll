@@ -45,7 +45,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
     party: 'Strandräuberin, Deichwacht und Glöcknerin',
     heroes: {
       title: 'Wer geht hinaus?',
-      text: 'Vier Klassen mit eigenen Karten und eigener Spielweise. Drei davon schaltest du unterwegs frei.',
+      text: 'Fünf Klassen mit eigenen Karten und eigener Spielweise. Vier davon schaltest du unterwegs frei.',
       about: {
         warden:
           'Zäh und geduldig. Stapelt Block und rammt Pfähle in den Schlick, an denen Gegner zerschellen.',
@@ -55,6 +55,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
           'Baut Klang auf, bis ein Glockenschlag alle Gegner trifft. Ihre Karten hallen nach.',
         pilot:
           'Lässt das Wasser kippen, wann sie will. Jeder Wechsel gibt ihr Sog für große Schläge.',
+        rider: 'Lebt vom Tempo. Jede Karte macht seine Angriffe härter, bis er stehen bleibt.',
       },
     },
     tide: {
@@ -97,7 +98,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
     party: 'Wrecker, Dyke Warden and Bell Ringer',
     heroes: {
       title: 'Who sets out?',
-      text: 'Four classes with their own cards and their own way to play. You unlock three of them along the way.',
+      text: 'Five classes with their own cards and their own way to play. You unlock four of them along the way.',
       about: {
         warden:
           'Tough and patient. Piles up block and drives stakes into the mud for enemies to break on.',
@@ -105,6 +106,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
           'Fast and greedy. Collects loot to spend in the fight or turn into money afterwards.',
         ringer: 'Builds up chime until a bell strike hits all enemies. Her cards reverberate.',
         pilot: 'Turns the tide when she likes. Every change gives her undertow for mighty blows.',
+        rider: 'Lives from speed. Each card makes his attacks harder, until he stands still.',
       },
     },
     tide: {

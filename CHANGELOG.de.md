@@ -2,6 +2,14 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.40] - 2027-01-02 02:56 UTC - Der Schimmelreiter
+
+### Neu
+
+- Eine fünfte Klasse: Der Schimmelreiter gewinnt mit jeder Karte Schwung, schlägt immer härter zu und fällt in den Galopp, doch wer stehen bleibt, verliert alles wieder
+- 27 Karten, ein Relikt und ein Erfolg nur für ihn
+- Wer ihn im zweiten Kapitel besiegt, schaltet ihn frei
+
 ## [0.1.39] - 2027-01-02 01:55 UTC - Die Lotsin
 
 ### Neu

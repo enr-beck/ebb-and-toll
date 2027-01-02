@@ -10,7 +10,7 @@ Checked against sources on 2027-01-01: [German Wikipedia on Rungholt](https://de
 
 ### New heroes
 
-Recommended order: after the pilot (phase 007), the gonger as a contrast. The other two have no order yet. Each hero is a phase of its own: about 27 cards with pictures, a starting relic, a figure, a way to unlock it and a lot of balancing. The legends were checked on 2027-01-01: German Wikipedia on the [Spökenkieker](https://de.wikipedia.org/wiki/Sp%C3%B6kenkieker) and the [Gonger](https://de.wikipedia.org/wiki/Gonger).
+Recommended order: after the pilot (phase 007) and the rider (phase 008), the gonger as a contrast. The other two have no order yet. Each hero is a phase of its own: about 27 cards with pictures, a starting relic, a figure, a way to unlock it and a lot of balancing. The legends were checked on 2027-01-01: German Wikipedia on the [Spökenkieker](https://de.wikipedia.org/wiki/Sp%C3%B6kenkieker) and the [Gonger](https://de.wikipedia.org/wiki/Gonger).
 
 - [ ] **The Spökenkieker** (legend): a seer with the “second sight”, known above all from Westphalia and Friesland, who foresees illness, death and war. He sees his next cards, rearranges them and grows stronger when he correctly predicts what an enemy does. Open: enemies already show their intent, so what is left to predict?
 - [ ] **The gonger** (legend): on Sylt and Amrum, a drowned sailor comes back at night in the clothes he died in, puts out the light and leaves a trail of salt water, until his family remembers him and his death. He pays for cards with life instead of energy and grows stronger the closer he is to death. Risky, for experienced players. Open: the gonger is already an enemy, so one of the two needs another name or a story that connects them.

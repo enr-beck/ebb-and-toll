@@ -51,6 +51,7 @@ const de = {
       wrecker: 'Besiege den ersten Kapitelboss, um diese Klasse freizuschalten.',
       ringer: 'Besiege den dritten Kapitelboss, um diese Klasse freizuschalten.',
       pilot: 'Besiege den Glockengießer, um diese Klasse freizuschalten.',
+      rider: 'Besiege den Schimmelreiter in Kapitel 2, um diese Klasse freizuschalten.',
     },
     omens: 'Vorzeichen dieser Nacht',
     storm: (n: number) => `Sturmstufe ${n}`,
@@ -87,6 +88,7 @@ const de = {
     burden: 'Last',
     ebb: 'Ebbe',
     flood: 'Flut',
+    gallop: 'Galopp',
     fades: 'Verklingt.',
     now: 'Jetzt',
     cost: (n: number) => `Kosten ${n}.`,
@@ -111,6 +113,11 @@ const de = {
       name: 'Sog',
       text: 'Die Lotsin erhält 3, wenn die Gezeit wechselt. Ihre Karten kippen die Gezeit höchstens zweimal je Runde.',
     },
+    momentum: {
+      name: 'Schwung',
+      text: 'Jede Karte gibt dem Schimmelreiter 1, höchstens 12. Angriffe richten je Schwung 1 Schaden mehr an, bei jedem Gegner einmal je Karte. Am Ende der Runde halbiert er sich. Mit weniger als 3 Karten ist er ganz weg, das zeigen die Punkte.',
+    },
+    gallop: { name: 'Galopp', text: 'Wirkt nur, wenn du mindestens 5 Schwung hast.' },
     fades: { name: 'Verklingt', text: 'Die Karte ist nach dem Spielen für diesen Kampf weg.' },
     ebb: { name: 'Ebbe', text: 'Wirkt nur, wenn gerade Ebbe ist.' },
     flood: { name: 'Flut', text: 'Wirkt nur, wenn gerade Flut ist.' },
@@ -475,6 +482,10 @@ const de = {
       name: 'Lotsin',
       text: 'Lässt die Gezeit kippen, wann es ihr passt. Jeder Wechsel gibt ihr Sog, den sie in Schaden oder Block verwandelt.',
     },
+    rider: {
+      name: 'Schimmelreiter',
+      text: 'Lebt vom Tempo. Jede Karte gibt ihm Schwung für härtere Angriffe, doch wer stehen bleibt, verliert ihn.',
+    },
   },
   cards: {
     strike: { name: 'Hieb', text: '{d0} Schaden.' },
@@ -646,6 +657,63 @@ const de = {
       name: 'Heimathafen',
       text: 'Dein Block verfällt nicht ganz: Je Sog bleiben {0} erhalten.',
     },
+    cropStroke: { name: 'Gertenschlag', text: '{d0} Schaden. [G:{1} mehr.]' },
+    trotOn: { name: 'Antraben', text: '{b0} Block. {1} Schwung.' },
+    rideUp: { name: 'Anreiten', text: '{d0} Schaden.' },
+    hoofbeat: { name: 'Hufschlag', text: '2-mal {d0} Schaden.' },
+    stayInTheSaddle: { name: 'Im Sattel bleiben', text: '{b0} Block. [G:Ziehe 1 Karte.]' },
+    dykeCrest: { name: 'Deichkrone', text: '{b0} Block, 1 mehr je Schwung.' },
+    flankRide: { name: 'Flankenritt', text: '{d0} Schaden an allen.' },
+    callOut: { name: 'Zuruf', text: 'Ziehe {0} Karte. {1} Schwung.' },
+    glancingBlow: { name: 'Streifhieb', text: '{d0} Schaden. [G:{1} Leck.]' },
+    swerve: { name: 'Ausscheren', text: '{b0} Block. {1} Schwung.' },
+    pursue: {
+      name: 'Nachsetzen',
+      text: '{d0} Schaden. Kostet 0, wenn du in dieser Runde schon 3 Karten gespielt hast.',
+    },
+    drawRein: {
+      name: 'Zügel anziehen',
+      text: '{b0} Block. Verbrauche allen Schwung: je {1} mehr.',
+    },
+    whipCrack: { name: 'Peitschenknall', text: 'Alle Gegner: {0} Klamm. [G:Auch {1} Leck.]' },
+    rideDown: { name: 'Niederreiten', text: '{d0} Schaden. Schwung zählt {1}-fach.' },
+    catchBreath: {
+      name: 'Atem holen',
+      text: '{b0} Block. Nächste Runde: 1 Energie. Dein Schwung bleibt diesmal ganz.',
+    },
+    overTheDitch: { name: 'Über den Graben', text: '{b0} Block. Ziehe {1} Karten.' },
+    aboutTurn: {
+      name: 'Kehrtwende',
+      text: '{0} Schwung. Lege deine Hand ab und ziehe ebenso viele Karten.',
+    },
+    thunderingHooves: {
+      name: 'Donnernde Hufe',
+      text: '{0} Schaden an allen je Karte dieser Runde (höchstens 10), ohne Schwung.',
+    },
+    firmSeat: { name: 'Fester Sitz', text: 'Deine dritte Karte in jeder Runde gibt {0} Block.' },
+    spray: {
+      name: 'Gischt',
+      text: 'Am Ende jeder Runde: Schaden an allen in Höhe deines Schwungs.',
+    },
+    digInTheSpurs: { name: 'Die Sporen geben', text: 'Verliere 2 Leben. {0} Schwung. Ziehe {1}.' },
+    overTheDyke: {
+      name: 'Über den Deich',
+      text: '{d0} Schaden. Kostet 1 weniger je 2 Karten, die du in dieser Runde gespielt hast.',
+    },
+    oneWithTheHorse: {
+      name: 'Eins mit dem Schimmel',
+      text: '{0} Schwung. Der Galopp beginnt schon ab 3 Schwung.',
+    },
+    tireless: { name: 'Nimmermüde', text: 'Am Ende der Runde verlierst du nur noch 2 Schwung.' },
+    raceTheFlood: {
+      name: 'Wettlauf mit der Flut',
+      text: 'Ziehe {0} Karten. 1 Energie. [G:Noch 1 Energie.]',
+    },
+    intoTheBreach: {
+      name: 'In den Bruch',
+      text: 'Verliere 4 Leben. {d0} Schaden. Verbrauche allen Schwung: je {1} mehr.',
+    },
+    lastOnTheDyke: { name: 'Der Letzte auf dem Deich', text: '{b0} Block, {1} mehr je Schwung.' },
     lanternLight: { name: 'Laternenlicht', text: 'Ziehe {0} Karten.' },
     turnOfTheTide: { name: 'Gezeitenwende', text: 'Die Gezeit kippt. Ziehe {0}.' },
     sailorsYarn: {
@@ -762,6 +830,14 @@ const de = {
       name: 'Heimathafen',
       text: 'Je Sog bleibt zu Rundenbeginn so viel Block erhalten.',
     },
+    firmSeat: { name: 'Fester Sitz', text: 'Block für die dritte Karte in jeder Runde.' },
+    spray: { name: 'Gischt', text: 'Am Ende der Runde trifft dein Schwung alle Gegner.' },
+    catchBreath: { name: 'Atem holen', text: 'Dein Schwung bleibt am Ende dieser Runde ganz.' },
+    oneWithTheHorse: {
+      name: 'Eins mit dem Schimmel',
+      text: 'Der Galopp beginnt schon ab 3 Schwung.',
+    },
+    tireless: { name: 'Nimmermüde', text: 'Am Ende der Runde verlierst du nur 2 Schwung.' },
   },
   relics: {
     heirloomSpade: { name: 'Erbspaten', text: 'Beginne jeden Kampf mit 8 Block und 1 Pfahl.' },
@@ -771,6 +847,7 @@ const de = {
     },
     tuningFork: { name: 'Stimmgabel', text: 'Beginne jeden Kampf mit 3 Klang und 8 Block.' },
     soundingPole: { name: 'Peilstock', text: 'Beginne jeden Kampf mit 4 Sog und 10 Block.' },
+    silverSpur: { name: 'Silberner Sporn', text: 'Beginne jeden Kampf mit 2 Schwung und 5 Block.' },
     amber: { name: 'Bernstein', text: 'Nach jedem Kampf: heile 4.' },
     horseshoe: { name: 'Hufeisen', text: 'Beginne jeden Kampf mit 1 Kraft.' },
     whalebone: { name: 'Walbein', text: 'Beginne jeden Kampf mit 1 Standfest.' },
@@ -997,6 +1074,10 @@ const de = {
     riderOnTheWhiteHorse: {
       name: 'Der Schimmelreiter',
       moves: ['Heranreiten', 'Hufe', 'Peitschenhieb'],
+    },
+    skeletonHorse: {
+      name: 'Das Gerippe von Jevershallig',
+      moves: ['Aufbäumen', 'Hufe', 'Knochentritt'],
     },
     burrowerKing: { name: 'Wühlerkönig', moves: ['Rudel rufen', 'Zernagen', 'Raserei'] },
     stormMother: {
@@ -2153,6 +2234,7 @@ const de = {
     winWrecker: { name: 'Strandrecht', text: 'Gewinne als Strandräuberin' },
     winRinger: { name: 'Geläut', text: 'Gewinne als Glöcknerin' },
     winPilot: { name: 'Hohe See', text: 'Gewinne als Lotsin' },
+    winRider: { name: 'Bis zuletzt', text: 'Gewinne als Schimmelreiter' },
     allEndings: { name: 'Vier Lieder', text: 'Erlebe alle vier Enden' },
     allLanterns: { name: 'Drei Lichter', text: 'Gewinne, ohne eine Laterne zu verlieren' },
     smallDeck: { name: 'Leichtes Gepäck', text: 'Gewinne mit höchstens 20 Karten' },
@@ -2166,6 +2248,7 @@ const de = {
     storm4: { name: 'Windstärke neun', text: 'Gewinne auf Sturmstufe 4 oder höher' },
     storm8: { name: 'Trutz, Blanke Hans', text: 'Gewinne auf Sturmstufe 8' },
     bellFounder: { name: 'Dreizehn Schläge', text: 'Besiege den Glockengießer' },
+    whiteHorse: { name: 'Aus dem Sattel', text: 'Besiege den Schimmelreiter' },
     allIsles: { name: 'Auf keiner Karte', text: 'Betritt alle versteckten Halligen' },
   },
 } satisfies Record<string, unknown> & {
