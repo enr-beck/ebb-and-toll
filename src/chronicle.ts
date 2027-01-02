@@ -22,7 +22,7 @@ import {
   type TruthId,
   TRUTHS,
 } from './content.ts';
-import { hasRun, MAX_STORM, type Run, run, RUN_VERSION, useRun } from './rules.ts';
+import { hasRun, MAX_STORM, NO_TIDES, type Run, run, RUN_VERSION, useRun } from './rules.ts';
 import { load, save } from './store.ts';
 
 export interface Chronicle {
@@ -66,6 +66,7 @@ const perHero = (value: unknown, max?: number): Record<HeroId, number> => {
     warden: count(values.warden, max),
     wrecker: count(values.wrecker, max),
     ringer: count(values.ringer, max),
+    pilot: count(values.pilot, max),
   };
 };
 /* Anything missing or wrong gets its default, so that older chronicles stay usable. */
@@ -141,7 +142,17 @@ const isFight = (value: unknown) =>
     return isCount(enemy.move) && enemy.move < (enemy.raging && rage ? rage : moves).length;
   }) &&
   [value.hand, value.drawPile, value.discard, value.faded].every(areCards) &&
-  [value.turn, value.energy, value.block, value.chime, value.loot].every(isCount) &&
+  [
+    value.turn,
+    value.energy,
+    value.block,
+    value.chime,
+    value.loot,
+    value.undertow,
+    value.tideTurns,
+    value.turnsNow,
+    value.ownTurns,
+  ].every(isCount) &&
   isObject(value.status) &&
   isObject(value.cooldowns);
 
@@ -160,6 +171,7 @@ const ADDED = { isle: null, isles: [], way: 'forest', waterShift: 0 };
 export function readRun(from: unknown, isSnapshot = false): Run | null {
   if (!isObject(from) || from.version !== RUN_VERSION) return null;
   const value: Unknown = { ...structuredClone(ADDED), ...from };
+  if (isObject(value.fight)) value.fight = { ...NO_TIDES, ...value.fight };
   const numbers = [
     value.life,
     value.maxLife,

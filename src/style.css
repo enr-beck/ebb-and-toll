@@ -14,6 +14,7 @@
   --warden: #2f6f62;
   --wrecker: #a8452f;
   --ringer: #5d5794;
+  --pilot: #2f5f96;
   --none: #3a3836;
   --added: #23714a;
   --changed: #2b56b8;
@@ -598,6 +599,9 @@ header .round {
 }
 .card.ringer {
   --tone: var(--ringer);
+}
+.card.pilot {
+  --tone: var(--pilot);
 }
 .card.none {
   --tone: var(--none);
@@ -2049,7 +2053,7 @@ body.flood .drop {
 }
 .heroes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 .heroes > button,
@@ -3224,6 +3228,11 @@ body:has(#game:not([hidden])) #update {
   }
 }
 /* A phone on its side: everything in one low row at the top, and the hand partly below the edge */
+@media (min-width: 641px) and (max-width: 1000px) and (min-height: 481px) {
+  .heroes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-height: 480px) and (min-width: 560px) {
   :root {
     --hand: 0.78;
@@ -3268,6 +3277,11 @@ body:has(#game:not([hidden])) #update {
   }
   .tide-bar b {
     font-size: 19px;
+  }
+  /* With a button, the tide reaches over the hero */
+  .battle:has(.tide-bar .btn) .resources {
+    position: relative;
+    left: 92px;
   }
   .field {
     padding-bottom: 2px;
@@ -3378,6 +3392,7 @@ body:has(#game:not([hidden])) #update {
   }
   .sheet .heroes h3 {
     margin: 0 0 4px;
+    font-size: 21px;
   }
   .wide .banner,
   .sheet.wide .banner {

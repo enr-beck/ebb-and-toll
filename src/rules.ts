@@ -80,6 +80,14 @@ export interface Fight {
   tideLeft: number;
   chime: number;
   loot: number;
+  /* What the pilot gathers whenever the tide turns */
+  undertow: number;
+  /* How often the tide has turned: in this fight, in this turn, and in this turn by cards of the pilot */
+  tideTurns: number;
+  turnsNow: number;
+  ownTurns: number;
+  /* Whether the Mistress of the Tide has already used her right in this turn */
+  tideCalled: boolean;
   /* In this turn: cards played, attacks played, damage dealt */
   played: number;
   attacks: number;
@@ -858,8 +866,9 @@ function nextMove(enemy: Enemy, first = false) {
     enemy.move = (enemy.move + 1) % length;
 }
 export const living = (): Enemy[] => fight.enemies.filter((enemy) => enemy.life > 0);
-export const isEbb = (): boolean => !fight.flood;
-export const isFlood = (): boolean => fight.flood;
+/* At neap tide, cards work as if both were true. */
+export const isEbb = (): boolean => !fight.flood || !!fight.status.neapTide;
+export const isFlood = (): boolean => fight.flood || !!fight.status.neapTide;
 /* Where the water stands at the church, flood lasts longer and ebb is short. */
 function tideLength(flood: boolean) {
   const usual = isOmen('racingTides') ? 1 : 2;
@@ -871,6 +880,8 @@ const trigger = (hook: Hook) => {
   for (const id of run.relics) RELICS[id][hook]?.();
 };
 
+/* Also for fights that were saved before there was a pilot */
+export const NO_TIDES = { undertow: 0, tideTurns: 0, turnsNow: 0, ownTurns: 0, tideCalled: false };
 export function startFight(ids: readonly EnemyId[], kind: FightKind) {
   const flood = waterLevel() > 0;
   run.screen = 'fight';
@@ -890,6 +901,7 @@ export function startFight(ids: readonly EnemyId[], kind: FightKind) {
     tideLeft: tideLength(flood) + 1,
     chime: 0,
     loot: 0,
+    ...NO_TIDES,
     played: 0,
     attacks: 0,
     dealt: 0,
@@ -925,7 +937,11 @@ function startTurn() {
   fight.attacks = 0;
   fight.dealt = 0;
   run.stats.turns++;
-  if (!status.goldenRing) fight.block = 0;
+  fight.turnsNow = 0;
+  fight.ownTurns = 0;
+  fight.tideCalled = false;
+  if (!status.goldenRing)
+    fight.block = status.homePort ? Math.min(fight.block, fight.undertow * status.homePort) : 0;
   if (fight.turn === 1) fight.block = fight.startBlock;
   fight.energy = 3 + useUp('reserve') + (status.blackSails ?? 0);
   if (--fight.tideLeft <= 0) turnTide();
@@ -1155,11 +1171,33 @@ export function gainChime(amount: number): void {
     bellStrike();
   }
 }
+/* How much undertow the pilot gains when the tide turns, and how often in a turn her cards can make it do so */
+export const UNDERTOW = 3;
+export const MAX_OWN_TURNS = 2;
+export function gainUndertow(amount: number): void {
+  fight.undertow += amount;
+}
+export function spendUndertow(most = Infinity): number {
+  const spent = Math.min(most, fight.undertow);
+  fight.undertow -= spent;
+  return spent;
+}
+/* By a card of the pilot. The limit keeps relics that reward a change of the tide from giving endless turns. */
+export function pilotTide(): void {
+  if (fight.ownTurns >= MAX_OWN_TURNS) return;
+  fight.ownTurns++;
+  turnTide();
+}
 export function turnTide(): void {
   fight.flood = !fight.flood;
   fight.tideLeft = tideLength(fight.flood);
+  fight.tideTurns++;
+  fight.turnsNow++;
   effect('tide', 'tide', { word: fight.flood ? 'flood' : 'ebb' });
-  const { lunarPull, compass } = fight.status;
+  const { lunarPull, compass, localWaters, secondStream = 0, breakers } = fight.status;
+  if (run.hero === 'pilot') gainUndertow(UNDERTOW + secondStream);
+  if (localWaters) gainBlock(localWaters);
+  if (breakers) damageAll(breakers);
   if (lunarPull) gain('strength', lunarPull);
   if (compass) draw(compass);
   trigger('tideTurned');
@@ -1183,9 +1221,12 @@ export const costOf = (card: Offer & { free?: boolean }) => {
   const { cost, upgradedCost } = CARDS[card.id];
   return card.free ? 0 : card.upgraded ? (upgradedCost ?? cost) : cost;
 };
+/* In a fight, some cards get cheaper. */
+export const costNow = (card: CardCopy) =>
+  Math.max(0, costOf(card) - (CARDS[card.id].discount?.() ?? 0));
 /* Burdens with negative costs stay in the hand. */
 export const isPlayable = (card: CardCopy) =>
-  !fight.result && CARDS[card.id].cost >= 0 && costOf(card) <= fight.energy;
+  !fight.result && CARDS[card.id].cost >= 0 && costNow(card) <= fight.energy;
 
 export function play(index: number, target?: number): boolean {
   const copy = fight.hand[index];
@@ -1193,7 +1234,7 @@ export function play(index: number, target?: number): boolean {
   const card = CARDS[copy.id];
   const { status } = fight;
   let enemy = living().find(({ key }) => key === target) ?? living()[0];
-  fight.energy -= costOf(copy);
+  fight.energy -= costNow(copy);
   fight.hand.splice(index, 1);
   fight.played++;
   let times = 1;
@@ -1237,9 +1278,13 @@ export function call(id: CompanionId) {
   checkResult();
 }
 export const canOpenSluice = () => hasBuilding('sluice') && !fight.sluiceUsed;
+export const canCallTide = () => !!fight.status.mistressOfTheTide && !fight.tideCalled;
+/* The Mistress of the Tide may do it in every turn, so the sluice is kept for later. */
 export function openSluice() {
-  if (!canOpenSluice()) return;
-  fight.sluiceUsed = true;
+  if (fight.result) return;
+  if (canCallTide()) fight.tideCalled = true;
+  else if (canOpenSluice()) fight.sluiceUsed = true;
+  else return;
   turnTide();
   checkResult();
 }
@@ -1268,6 +1313,7 @@ export function endTurn() {
   fight.energy = 0;
   lower(status, 'numb');
   lower(status, 'brittle');
+  status.neapTide = 0;
   fight.breachBefore = status.breach ?? 0;
   checkResult();
 }
@@ -1466,6 +1512,7 @@ const WIN: Record<HeroId, AchievementId> = {
   warden: 'winWarden',
   wrecker: 'winWrecker',
   ringer: 'winRinger',
+  pilot: 'winPilot',
 };
 export function achieveVictory() {
   achieve('win');

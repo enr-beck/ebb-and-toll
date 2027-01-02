@@ -2,6 +2,16 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.39] - 2027-01-02 01:55 UTC - The Pilot
+
+<!-- highlight -->
+
+### Added
+
+- A fourth class: the Pilot turns the tide herself, and every change gives her Undertow for mighty blows or thick block ([#45](https://github.com/enr-beck/ebb-and-toll/pull/45))
+- 27 cards, a relic and an achievement of her own ([#45](https://github.com/enr-beck/ebb-and-toll/pull/45))
+- The Bell Founder in the last night of Rungholt unlocks her ([#45](https://github.com/enr-beck/ebb-and-toll/pull/45))
+
 ## [0.1.38] - 2027-01-02 01:46 UTC - The last night of Rungholt
 
 <!-- highlight -->

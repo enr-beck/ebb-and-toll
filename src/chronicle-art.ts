@@ -84,15 +84,25 @@ const HOMES: Record<HeroId, string> = {
     p('M98 22L126 6 154 22z', '#37291f') +
     l('M126 26V32', '#22312f', 3) +
     bell(126, 56, 0.6),
+  pilot:
+    sky(EVENING) +
+    disc(132, 22, 10) +
+    sea(44) +
+    put(30, 50, -3, 0.7, SHIP) +
+    p('M44 80Q50 64 74 62H160V80z', WOOD_DARK) +
+    p('M44 80Q50 64 74 62H160V66H78Q56 68 50 80z', WOOD) +
+    l('M96 66V80M122 66V80M148 66V80', '#452e1f', 2) +
+    l('M142 62V44', WOOD_DARK, 6) +
+    l('M142 48Q120 58 104 56', '#d8c8a0', 2.4),
 };
-const STANDS: Record<HeroId, number> = { warden: 78, wrecker: 78, ringer: 66 };
+const STANDS: Record<HeroId, number> = { warden: 78, wrecker: 78, ringer: 66, pilot: 88 };
 export const heroPicture = (id: HeroId) =>
   scene(
     `${HOMES[id]}${o(STANDS[id], 76, 20, 2.4, '#10201f', 'opacity=".35"')}<g class="who">${figure(STANDS[id], 76, 0.36, heroDrawing(id))}</g>`,
   );
 export const portrait = (id: HeroId) =>
   medal(
-    { warden: '#c98e68', wrecker: '#5f757a', ringer: '#2d5863' }[id],
+    { warden: '#c98e68', wrecker: '#5f757a', ringer: '#2d5863', pilot: '#d99a76' }[id],
     `<g class="who" transform="translate(-34 -2) scale(.64)">${heroDrawing(id)}</g>`,
   );
 
@@ -186,6 +196,10 @@ const MEDALS: Record<AchievementId, string> = {
       coin(51, 53),
   ),
   winRinger: medal('#5d5794', l('M32 6V16', WOOD_DARK, 4) + bell(32, 46, 0.82)),
+  winPilot: medal(
+    '#2f5f96',
+    wave(44) + put(32, 42, -6, 0.92, SHIP) + l('M6 52q5 -4 10 0t10 0 10 0 10 0 10 0', FOAM, 2.4),
+  ),
   allEndings: medal('#2d5863', book(32, 40, 1)),
   allLanterns: medal(
     '#1b3742',

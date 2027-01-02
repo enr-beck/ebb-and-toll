@@ -61,7 +61,7 @@ export function drawScene() {
   }
   shownScene = number;
   const inFight = isShown() && ui.page === 'campaign' && rules.inFight();
-  document.body.classList.toggle('flood', inFight && rules.isFlood());
+  document.body.classList.toggle('flood', inFight && run.fight?.flood === true);
   document.body.classList.toggle('dim', isShown() && !inFight);
 }
 /* Whoever goes on without confirming a hint has had it in view too. */
@@ -274,6 +274,7 @@ function store() {
       toast(texts.toasts.achievement(texts.achievements[id].name));
       if (id === 'mudPrince') toast(texts.toasts.hero(texts.heroes.wrecker.name));
       if (id === 'wrecks') toast(texts.toasts.hero(texts.heroes.ringer.name));
+      if (id === 'bellFounder') toast(texts.toasts.hero(texts.heroes.pilot.name));
     }
   }
   saveAll();
