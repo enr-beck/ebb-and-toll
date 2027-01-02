@@ -39,9 +39,23 @@ The links in `SOURCES` were read for the longer texts on 2027-01-02, most of the
 - 2027-01-02: Phase created, longer texts and timeline built. `npm test` and the browser tests pass.
 - 2027-01-02: Six new topics: law of the shore, gravestones of Amrum, Hark Olufs, storm glass, mermaid of Edam, hag stone. In decisions the button moved beside the title, because the first turning point no longer fitted at 953 px.
 - 2027-01-02: Enrico sent a collection of facts about Rungholt, which became four topics: Mejer's map, Andreas Busch, the finds and the church. Everything was checked against the pages in `SOURCES`.
+- 2027-01-02: Enrico sent five pictures and the ballad by Liliencron. Two more topics (`will`, `ballad`) and three pictures in `src/truth-art.ts`.
+
+## Originals of the pictures
+
+The pictures are new drawings, no part of the originals is in the game.
+
+| Picture | Original, provided by Enrico |
+|---|---|
+| `mejerMap` | Detail of “Landtcarte Von dem Alten Nortfrieslande Anno 1240”, Johannes Mejer (1606–1674). The scan is from a later reprint, whose green areas and red lines are not Mejer's and were left out |
+| `will` | Photograph of the back of the will from 1345. The lettering is the title font, the wording is [Albert Panten's reading](https://www.westkuestenet.de/nordstr5.htm) |
+| `busch` | Modern map of the area around Südfall, author and licence unknown. Only the geography was taken from it, the drawing is our own |
+
+The ballad is quoted in two lines. Detlev von Liliencron died in 1909, so it is in the public domain.
 
 ## Open items
 
 - Left out: amber, because the page read only covers the Baltic coast, and the prayer for a “blessed shore”, because no source for it was found.
 - Left out from Enrico's collection, because no page that could be read confirms it: Mejer used church registers, Busch took photographs, bone skates were found.
-- A picture after Mejer's map would fit `mejerMap`. Enrico has to provide the original. Whether photographs by Busch (died 1972) may be used is not known.
+- Whether photographs by Busch (died 1972) may be used is not known.
+- Not drawn: Mejer's map of 1634, because the picture of `rungholt` shows the same islands.

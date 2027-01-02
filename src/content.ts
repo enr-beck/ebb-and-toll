@@ -390,9 +390,18 @@ export type TruthId =
   | 'mejerMap'
   | 'busch'
   | 'finds'
-  | 'church';
-/* Those with a picture drawn after an old original */
-export const ORIGINAL_IDS = ['rungholt', 'strand', 'klabautermann'] as const satisfies TruthId[];
+  | 'church'
+  | 'will'
+  | 'ballad';
+/* Those with a picture drawn after an original */
+export const ORIGINAL_IDS = [
+  'rungholt',
+  'strand',
+  'klabautermann',
+  'mejerMap',
+  'will',
+  'busch',
+] as const satisfies TruthId[];
 export type OriginalId = (typeof ORIGINAL_IDS)[number];
 export type EndingId = 'dyke' | 'sea' | 'watch' | 'voice';
 
@@ -2628,6 +2637,8 @@ export const TRUTHS: Record<TruthId, Truth> = {
   busch: { kind: 'history', at: ['event:footprints'] },
   finds: { kind: 'history', at: ['event:sealedChest'] },
   church: { kind: 'history', at: ['event:register'] },
+  will: { kind: 'history', at: ['relic:sealOfEdomsharde'] },
+  ballad: { kind: 'legend', at: ['event:sunkenTowers'] },
 };
 /* Where it can be read up. The page shows them below the longer text. */
 export const SOURCES: Record<TruthId, readonly string[]> = {
@@ -2702,6 +2713,7 @@ export const SOURCES: Record<TruthId, readonly string[]> = {
     'https://mass.cultureelerfgoed.nl/rungholt-1362',
     'https://www.planet-wissen.de/kultur/nordsee/halligen_welten_zwischen_den_wassern/untergang-von-rungholt-100.html',
     'https://de.wikipedia.org/wiki/Rungholt',
+    'https://www.scinexx.de/dossierartikel/wo-lag-rungholt/',
   ],
   busch: [
     'https://www.nationalpark-wattenmeer.de/wp-content/uploads/2022/03/FB-Suedfall-web.pdf',
@@ -2718,6 +2730,15 @@ export const SOURCES: Record<TruthId, readonly string[]> = {
     'https://press.uni-mainz.de/lost-since-1362-researchers-discover-the-church-of-a-sunken-medieval-trading-place',
     'https://www.archaeologie-online.de/nachrichten/weiterer-ortsteil-von-rungholt-nachgewiesen-5948/',
     'https://link.springer.com/article/10.1038/s41598-024-66245-0',
+  ],
+  will: [
+    'https://www.westkuestenet.de/nordstr5.htm',
+    'https://www.scinexx.de/dossierartikel/wo-lag-rungholt/',
+    'https://www.nordfriesland-datenbank.de/orte/rungholdt.html',
+  ],
+  ballad: [
+    'https://projekt-gutenberg.org/authors/detlev-freiherr-von-liliencron/books/gedichte/chapter/71',
+    'https://www.goethe.de/lrn/prj/mlg/mad/mit/de8560339.htm',
   ],
 };
 /* The great storm floods for the timeline. Each shows up with the first truth that leads to it. */

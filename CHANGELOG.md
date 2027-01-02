@@ -6,7 +6,8 @@ What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. 
 
 ### Added
 
-- Four more grains of truth about Rungholt: the old map, the farmer who searched for it, the finds from the mudflats and the church ([#42](https://github.com/enr-beck/ebb-and-toll/pull/42))
+- Six more grains of truth about Rungholt: the old map, a will from 1345, the farmer who searched for it, the finds from the mudflats, the church and the ballad ([#42](https://github.com/enr-beck/ebb-and-toll/pull/42))
+- Three of them have a picture drawn after an original: Mejer’s old map, the address on the will and a map of the sunken terps ([#42](https://github.com/enr-beck/ebb-and-toll/pull/42))
 
 ## [0.1.35] - 2027-01-02 00:08 UTC - More gulls
 
