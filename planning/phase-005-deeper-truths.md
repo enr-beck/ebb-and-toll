@@ -32,12 +32,13 @@ The links in `SOURCES` were read for the longer texts on 2027-01-02, most of the
 - [x] Timeline in the chronicle
 - [x] Checks in `tests/check.ts` and `tests/browser/`
 - [x] Both changelogs
-- [ ] New topics, in a pull request of their own
+- [x] New topics, in a pull request of their own
 
 ## Status log
 
 - 2027-01-02: Phase created, longer texts and timeline built. `npm test` and the browser tests pass.
+- 2027-01-02: Six new topics: law of the shore, gravestones of Amrum, Hark Olufs, storm glass, mermaid of Edam, hag stone. In decisions the button moved beside the title, because the first turning point no longer fitted at 953 px.
 
 ## Open items
 
-- New topics: law of the shore, life on the terps and others, each only with a source that could be read.
+- Left out: amber, because the page read only covers the Baltic coast, and the prayer for a “blessed shore”, because no source for it was found.

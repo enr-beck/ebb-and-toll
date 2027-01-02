@@ -1644,6 +1644,36 @@ const de = {
       text: 'Lichter über dem Moor hielt man für die Seelen von Toten oder für Kobolde, die Wanderer ins Verderben locken. Heute vermutet man dahinter meist Faulgas, das in Blasen aufsteigt und sich entzündet.',
       more: 'Wie sich das Gas entzündet, war lange ein Rätsel. 2025 filmten Forscher um Richard Zare von der Universität Stanford winzige Blitze zwischen Gasbläschen, die im Wasser aufsteigen. Sie bringen das Methan zu einem kühlen, blauvioletten Leuchten, ganz ohne Funken von außen.\nManches Irrlicht war vielleicht auch nur ein Glühwürmchen oder ein leuchtender Pilz.',
     },
+    shoreLaw: {
+      name: 'Strandrecht',
+      text: 'Wem gehört, was das Meer anspült? Darüber stritt man an der Küste jahrhundertelang. 1238 einigte sich Hamburg mit dem Land Wursten an der Wesermündung: Der Finder durfte Strandgut nur behalten, wenn niemand den Schiffbruch überlebt hatte.',
+      more: 'Man kann sich denken, wie gefährlich eine solche Regel für Überlebende war. 1874 bekam das Deutsche Reich eine Strandungsordnung: Strandvögte leiteten die Bergung, und der Eigentümer erhielt sein Gut zurück, wenn er die Kosten bezahlte. Sie galt bis 1990.\nDass Strandräuber Schiffe mit falschen Lichtern auf Grund lockten, erzählt man sich an vielen Küsten. Sichere Belege dafür gibt es nicht, und eine Laterne am Strand ist vom Meer aus kaum zu sehen.',
+    },
+    gravestones: {
+      name: 'Sprechende Grabsteine',
+      text: 'Auf dem Friedhof von Nebel auf Amrum stehen 152 alte Grabsteine, die ganze Leben erzählen: Herkunft, Hochzeit, Kinder, Beruf und was einem auf See geschah. Reicht der Platz nicht, geht es auf der Rückseite weiter.',
+      more: 'Die Steine stammen aus den Jahren 1678 bis 1858. Die größten sind etwa zwei Meter hoch und 800 Kilogramm schwer. Viele zeigen Schiffe, oft als Bild für die Reise durch das Leben.\nBillig war das nicht: Jeder Buchstabe kostete Geld, und so erzählen die längsten Texte von den Kapitänen, die auf Walfang reich geworden waren. Ärmere Leute bekamen eine schlichte Platte oder ein Holzkreuz.',
+    },
+    harkOlufs: {
+      name: 'Hark Olufs',
+      text: 'Der Kapitän ist erfunden, die Gefahr war echt. 1724 überfielen Piraten aus Algier ein Schiff auf dem Weg von Nantes nach Hamburg. An Bord war Hark Olufs aus Amrum, noch keine sechzehn. Er wurde in Algier als Sklave verkauft.',
+      more: 'Seine Familie konnte das Lösegeld nicht aufbringen, und die dänische Kasse für solche Fälle lehnte ab: Das Schiff war unter Hamburger Flagge gefahren.\nHark Olufs kam zum Bey von Constantine, wurde dort Schatzmeister und befehligte später sogar die Reiterei. 1735 ließ man ihn als Dank für seine Dienste frei. Er kehrte nach Amrum zurück, schrieb sein Leben auf und starb 1754. Sein Grabstein steht noch immer in Nebel.',
+    },
+    stormGlass: {
+      name: 'Das Sturmglas',
+      text: 'Ein Glasrohr, darin Kampfer, Alkohol, Wasser und Salze: Wachsen Kristalle, kommt Sturm. Im 19. Jahrhundert machte der britische Admiral Robert FitzRoy das Sturmglas bekannt. Heute weiß man, dass es fast nur auf die Temperatur antwortet.',
+      more: 'Erfunden hat FitzRoy es nicht. Wer es war, wusste schon er nicht mehr, in England gab es solche Gläser da seit über hundert Jahren. Nach schweren Stürmen im Jahr 1859 bekamen viele kleine Fischerorte in Großbritannien ein Sturmglas, in das man vor dem Auslaufen sehen sollte.\nSchon 1863 nannte es ein Forscher ein schlechtes Thermometer. 2008 bestätigte das eine Studie aus Japan: Nur Wärme und Kälte lassen die Kristalle wachsen.',
+    },
+    mermaid: {
+      name: 'Das Meerweib von Edam',
+      text: 'Eine Flut durchbrach 1403 in Holland den Deich, und danach, so erzählt man, fanden Mädchen aus Edam im Wasser eine fremde Frau. Sie sprach, aber niemand verstand sie. Man nahm sie mit und zog ihr Kleider an.',
+      more: 'Später soll sie nach Haarlem gekommen sein. Dort lebte sie noch viele Jahre, und weil sie Ehrfurcht vor dem Kreuz zeigte, begrub man sie auf dem Kirchhof.\nAufgeschrieben wurde das am Ende des 15. Jahrhunderts, und von einem Fischschwanz war noch keine Rede. Den bekam sie erst 1645 in einem Buch, das sie beim Spinnen zeigt. Am Stadttor von Edam erinnerte eine Tafel an sie, bis man es 1836 abriss.',
+    },
+    hagStone: {
+      name: 'Der Hühnergott',
+      text: 'So heißt ein Stein mit einem natürlichen Loch. Wer einen findet, hat Glück, sagt man an der Küste. In Russland hängte man solche Steine auf den Hof, damit der Hausgeist Kikimora den Hühnern nichts tat.',
+      more: 'Steine mit Loch galten in vielen Ländern als Schutz. In Großbritannien heißen sie Hexensteine. An einer Schnur über dem Bett oder über dem Pferd sollten sie Albträume fernhalten.\nWoher das Loch kam, erklärte man sich mit Schlangen, die den Stein mit ihrem Speichel oder ihren Zungen durchbohrt haben sollten. In Wahrheit war es das Wasser.',
+    },
   },
   floods: {
     1362: {
