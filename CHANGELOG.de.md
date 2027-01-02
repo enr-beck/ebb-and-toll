@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.35] - 2027-01-02 00:08 UTC - Mehr Möwen
+
+### Geändert
+
+- Die Möwen rufen öfter und mehrmals hintereinander, in unregelmäßigen Abständen und verschieden laut
+
 ## [0.1.34] - 2027-01-02 00:01 UTC - Sechs neue wahre Kerne
 
 ### Neu

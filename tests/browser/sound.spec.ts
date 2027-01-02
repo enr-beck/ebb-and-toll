@@ -34,7 +34,7 @@ async function watchSound(page: Page) {
     globalThis.OscillatorNode = class extends OscillatorNode {
       override start(when = 0) {
         /* Only gulls are planned that far ahead. */
-        if (when > this.context.currentTime + 5) gulls.push({ voice: this, start: when });
+        if (when > this.context.currentTime + 3) gulls.push({ voice: this, start: when });
         super.start(when);
       }
     };
@@ -198,8 +198,8 @@ test('a gull calls now and then, one after the other', async ({ page }) => {
   for (let n = 1; n <= 3; n++) {
     expect(await page.evaluate(() => gulls.length)).toBe(n);
     const pause = await page.evaluate(() => gulls.at(-1)!.start - contexts[0]!.currentTime);
-    expect(pause).toBeGreaterThan(5);
-    expect(pause).toBeLessThan(40);
+    expect(pause).toBeGreaterThan(3);
+    expect(pause).toBeLessThan(21);
     /* Nobody waits for the gull. */
     await page.evaluate(() => gulls.at(-1)!.voice.dispatchEvent(new Event('ended')));
   }
