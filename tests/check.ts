@@ -49,13 +49,22 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
     /* Already on the enemy */
     salt?: number;
     loot?: number;
+    momentum?: number;
     run?: Partial<rules.Run>;
   }
   const ids = (cards: rules.CardCopy[]) => cards.map((card) => card.id);
   let enemy!: rules.Enemy;
   function playFirst(
     id: CardId,
-    { flood = false, hand = [], discard = [], salt = 0, loot = 0, run }: Situation = {},
+    {
+      flood = false,
+      hand = [],
+      discard = [],
+      salt = 0,
+      loot = 0,
+      momentum = 0,
+      run,
+    }: Situation = {},
   ) {
     rules.newRun('warden', 0, 'denseFog', 10, 5);
     rules.run.relics = [];
@@ -68,6 +77,7 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
     enemy = fight.enemies[0]!;
     Object.assign(enemy, { life: 200, maxLife: 200, block: 0 });
     fight.loot = loot;
+    fight.momentum = momentum;
     if (salt) enemy.status.salt = salt;
     rules.play(0, enemy.key);
     return fight;
@@ -84,6 +94,7 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
         hand: ['strike', 'strike', 'guard'],
         salt: 1,
         loot: 9,
+        momentum: rules.GALLOP,
       });
       for (const [key, value] of Object.entries({ ...status, ...enemy.status }))
         if (value > (key === 'salt' ? 1 : 0)) given.add(key);
@@ -672,9 +683,110 @@ for (const [id, { at }] of Object.entries(TRUTHS)) {
   rules.newRun('ringer', 0, 'denseFog', 10, 5);
   rules.startFight(['drownedOx'], 'fight');
   const old = JSON.parse(JSON.stringify(rules.run)) as { fight: object };
-  const added = Object.keys(rules.NO_TIDES);
+  const added = Object.keys(rules.NOTHING_YET);
   old.fight = Object.fromEntries(Object.entries(old.fight).filter(([key]) => !added.includes(key)));
   assert.equal(readRun(old)?.fight?.undertow, 0);
+}
+
+/* ---------- The rider: every card gives him momentum, and whoever stands still loses it ---------- */
+{
+  const start = (momentum: number, ...hand: CardId[]) => {
+    rules.newRun('rider', 0, 'denseFog', 10, 5);
+    rules.run.relics = [];
+    rules.startFight(['drownedOx', 'dykeRat'], 'fight');
+    const { fight } = rules;
+    Object.assign(fight, { energy: 9, flood: false, tideLeft: 9, momentum });
+    fight.hand = hand.map((id) => rules.newCard(id));
+    for (const enemy of fight.enemies) Object.assign(enemy, { life: 200, maxLife: 200, block: 0 });
+    return fight;
+  };
+  const dealt = () => rules.fight.enemies.map((enemy) => 200 - enemy.life);
+
+  /* The same cards hit harder in the right order */
+  let fight = start(2, 'trotOn', 'strike', 'cropStroke');
+  for (let i = 0; i < 3; i++) rules.play(0);
+  assert.deepEqual([dealt(), fight.momentum], [[25, 0], 6]);
+  fight = start(2, 'cropStroke', 'strike', 'trotOn');
+  for (let i = 0; i < 3; i++) rules.play(0);
+  assert.deepEqual([dealt(), fight.momentum], [[17, 0], 6]);
+  rules.endTurn();
+  assert.equal(fight.momentum, 3, 'half of it stays');
+
+  /* Each enemy feels it once per card */
+  start(4, 'hoofbeat');
+  rules.play(0);
+  assert.deepEqual(dealt(), [4 + 4 + 4, 0]);
+  start(4, 'flankRide');
+  rules.play(0);
+  assert.deepEqual(dealt(), [9, 9]);
+  start(4, 'rideDown');
+  rules.play(0);
+  assert.deepEqual(dealt(), [14 + 4 * 3, 0]);
+  fight = start(4, 'intoTheBreach');
+  rules.play(0);
+  assert.deepEqual([dealt(), fight.momentum, fight.lifeLost], [[12 + 4 * 5, 0], 1, 4]);
+  start(4, 'strike', 'thunderingHooves');
+  rules.play(0);
+  rules.play(0);
+  assert.deepEqual(dealt(), [10 + 2 * 3, 2 * 3]);
+
+  /* Too few cards, or cards that change how it ends */
+  const after = (momentum: number, ...hand: CardId[]) => {
+    fight = start(momentum, ...hand);
+    hand.forEach(() => rules.play(0));
+    rules.endTurn();
+    return fight.momentum;
+  };
+  assert.equal(after(8, 'strike', 'strike'), 0);
+  assert.equal(after(8, 'strike', 'strike', 'strike'), 5);
+  assert.equal(after(8, 'catchBreath'), 9);
+  assert.equal(after(8, 'tireless'), 7);
+  assert.equal(after(rules.MAX_MOMENTUM, 'guard', 'guard', 'guard'), rules.MAX_MOMENTUM / 2);
+  after(3, 'spray');
+  assert.deepEqual(dealt(), [4, 4]);
+  after(0, 'firmSeat', 'rideUp', 'rideUp', 'rideUp');
+  assert.equal(fight.block, 6, 'only for the third card');
+
+  /* Gallop, and two cards that get cheaper */
+  fight = start(rules.GALLOP - 1);
+  assert.equal(rules.isGallop(), false);
+  rules.gainMomentum(1);
+  assert.equal(rules.isGallop(), true);
+  fight = start(0, 'pursue', 'overTheDyke');
+  fight.played = 3;
+  assert.deepEqual(fight.hand.map(rules.costNow), [0, 2]);
+
+  /* Nobody else gathers it, and the texts name the right numbers */
+  rules.newRun('warden', 0, 'denseFog', 10, 5);
+  rules.startFight(['drownedOx'], 'fight');
+  rules.play(0);
+  assert.equal(rules.fight.momentum, 0);
+  for (const [id, { terms }] of Object.entries(LANGUAGES)) {
+    for (const number of [rules.MAX_MOMENTUM, rules.CARDS_TO_KEEP])
+      assert.match(terms.momentum.text, new RegExp(`\\b${number}\\b`), id);
+    assert.match(terms.gallop.text, new RegExp(`\\b${rules.GALLOP}\\b`), id);
+  }
+
+  /* Defeating him in chapter 2 unlocks him. He himself only meets what is left of his horse. */
+  rules.startFight(['riderOnTheWhiteHorse'], 'monster');
+  rules.afterVictory();
+  assert.ok(rules.run.achievements.includes('whiteHorse'));
+  assert.equal(HEROES.rider.unlockedBy, 'whiteHorse');
+  const met = (hero: HeroId) => {
+    const found = new Set<string>();
+    for (let seed = 1; seed <= 20; seed++) {
+      rules.newRun(hero, 0, 'denseFog', 10, seed);
+      rules.startChapter(2);
+      const [target] = rules.targets();
+      if (typeof target !== 'number') continue;
+      rules.run.map[rules.nextRow()]![target]!.kind = 'monster';
+      rules.goTo(target);
+      found.add(rules.fight.enemies[0]!.id);
+    }
+    return [...found].sort();
+  };
+  assert.deepEqual(met('warden'), ['burrowerKing', 'riderOnTheWhiteHorse']);
+  assert.deepEqual(met('rider'), ['burrowerKing', 'skeletonHorse']);
 }
 
 /* ---------- Styles: the build merges `translate` and the like into `transform`, in the wrong order ---------- */

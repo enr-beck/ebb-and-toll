@@ -363,6 +363,39 @@ test('the pilot is unlocked by the Bell Founder and lives from the tide', async 
   await expectToFit(page);
 });
 
+test('the rider is unlocked by himself and gallops with enough momentum', async ({ page }) => {
+  const rider = page.locator('.heroes button').filter({ hasText: de.heroes.rider.text });
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, '{"hints":99,"achievements":["whiteHorse"]}'),
+    KEY + 'chronicle',
+  );
+  await page.goto('./');
+  await page.locator('#play').click();
+  await rider.click();
+  await expectToFit(page);
+
+  rules.newRun('rider', 0, 'denseFog', 10, 3);
+  rules.startFight(['skeletonHorse'], 'monster');
+  rules.fight.hand = [
+    rules.newCard('trotOn'),
+    rules.newCard('rideUp'),
+    rules.newCard('cropStroke'),
+  ];
+  rules.fight.momentum = 2;
+  await openRun(page);
+  const momentum = page.locator('.resources .momentum');
+  await expect(momentum).toHaveText(`${de.terms.momentum.name} 2`);
+  await expect(page.locator('.at-gallop.on')).toHaveCount(0);
+  await page.locator('[data-card="trotOn"]').click();
+  await expect(momentum).toHaveText(`${de.terms.momentum.name} 4`);
+  await page.locator('[data-card="rideUp"]').click();
+  await page.locator('.enemies .figure').click();
+  await expect(momentum).toHaveText(`${de.terms.gallop.name} 5`);
+  await expect(momentum.locator('.on')).toHaveCount(2);
+  await expect(page.locator('.at-gallop.on')).toHaveCount(1);
+  await expectToFit(page);
+});
+
 test('a large window shows everything larger, but still without scrolling', async ({ page }) => {
   test.skip(isPhone(), 'Only for large windows');
   await page.addInitScript(

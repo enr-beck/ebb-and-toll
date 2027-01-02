@@ -159,6 +159,11 @@ const STATUS_ICONS: Record<StatusId, IconId> = {
   neapTide: 'level',
   mistressOfTheTide: 'moon',
   homePort: 'house',
+  firmSeat: 'shield',
+  spray: 'wave',
+  catchBreath: 'endless',
+  oneWithTheHorse: 'gallop',
+  tireless: 'steps',
 };
 /* Statuses that the rulebook explains. All others come from a single card each. */
 const COMMON: readonly StatusId[] = [
@@ -323,6 +328,7 @@ const onlyEnemy = () => {
 function cardText(copy: Offer, live: boolean) {
   const card = CARDS[copy.id];
   const values = copy.upgraded ? card.upgraded : card.values;
+  const momentum = live && !card.momentum ? fight.momentum : 0;
   const now = (value: number, result: number) =>
     result === value
       ? String(value)
@@ -337,21 +343,25 @@ function cardText(copy: Offer, live: boolean) {
       if (!live || !kind) return String(value);
       const result =
         kind === 'd'
-          ? rules.attackValue(value, card.aimed ? onlyEnemy() : null)
+          ? rules.attackValue(value + momentum, card.aimed ? onlyEnemy() : null)
           : rules.blockValue(value);
       return now(value, result);
     })
     .replace(/\[E:(.*?)\]/g, tide(texts.card.ebb, ebb, 'at-ebb'))
-    .replace(/\[F:(.*?)\]/g, tide(texts.card.flood, flood, 'at-flood'));
+    .replace(/\[F:(.*?)\]/g, tide(texts.card.flood, flood, 'at-flood'))
+    .replace(/\[G:(.*?)\]/g, tide(texts.card.gallop, live && rules.isGallop(), 'at-gallop'));
   if (live && copy.id === 'dykeBreach') text += ` (${rules.attackValue(fight.block, onlyEnemy())})`;
   if (live && copy.id === 'driftwoodClub')
-    text += ` (${rules.attackValue(at(values, 0) + Math.min(10, run.wood), onlyEnemy())})`;
+    text += ` (${rules.attackValue(at(values, 0) + Math.min(10, run.wood) + momentum, onlyEnemy())})`;
+  if (live && card.momentum === 'first' && fight.momentum) text += ` (+${fight.momentum})`;
   if (live && card.scales) {
     const value = card.scales(values);
     const result =
-      card.type === 'attack'
-        ? rules.attackValue(value, card.aimed ? onlyEnemy() : null)
-        : rules.blockValue(value);
+      card.momentum === 'none'
+        ? value
+        : card.type === 'attack'
+          ? rules.attackValue(value, card.aimed ? onlyEnemy() : null)
+          : rules.blockValue(value);
     text += ` (${result})`;
   }
   return text + (card.fades ? ` ${texts.card.fades}` : '');
@@ -359,7 +369,7 @@ function cardText(copy: Offer, live: boolean) {
 /* Explains the words that the text of the card uses */
 function cardTerms({ id }: Offer): Named[] {
   const { text } = texts.cards[id];
-  const { block, loot, chime, undertow, fades, ebb, flood } = texts.terms;
+  const { block, loot, chime, undertow, momentum, gallop, fades, ebb, flood } = texts.terms;
   const uses = (word: string) => new RegExp(`\\b${word}\\b(?!-)`, 'i').test(text);
   return [
     ...[
@@ -367,10 +377,12 @@ function cardTerms({ id }: Offer): Named[] {
       { ...loot, sign: token('coin') },
       { ...chime, sign: token('bell') },
       { ...undertow, sign: token('undertow') },
+      { ...momentum, sign: token('gallop') },
     ].filter(({ name }) => uses(name)),
     ...(CARDS[id].fades || uses(fades.name) ? [{ ...fades, sign: token('fades') }] : []),
     ...(text.includes('[E:') ? [ebb] : []),
     ...(text.includes('[F:') ? [flood] : []),
+    ...(text.includes('[G:') || uses(gallop.name) ? [gallop] : []),
     ...keysOf(STATUS_ICONS)
       .filter(
         (status) =>
@@ -570,20 +582,21 @@ function enemyHtml(enemy: rules.Enemy) {
     ${lifeHtml(enemy.life, enemy.maxLife, enemy.block)}<div class="figure-name">${escape(name)}</div><div class="status">${statusHtml(enemy.status)}</div></div>`;
 }
 function playerHtml() {
-  const { loot, chime, undertow } = texts.terms;
-  const chimes = Array.from(
-    { length: rules.MAX_CHIME },
-    (_, i) => `<i class="${i < fight.chime ? 'on' : ''}"></i>`,
-  );
+  const { loot, chime, undertow, momentum } = texts.terms;
+  const dots = (lit: number, all: number) =>
+    Array.from({ length: all }, (_, i) => `<i class="${i < lit ? 'on' : ''}"></i>`).join('');
   const resources =
     (run.hero === 'ringer' || fight.chime
-      ? `<span class="chime" ${tipFor(chime)}>${chimes.join('')}</span>`
+      ? `<span class="chime" ${tipFor(chime)}>${dots(fight.chime, rules.MAX_CHIME)}</span>`
       : '') +
     (run.hero === 'wrecker' || fight.loot
       ? `<span ${tipFor(loot)}>${loot.name} ${fight.loot}</span>`
       : '') +
     (run.hero === 'pilot' || fight.undertow
       ? `<span ${tipFor(undertow)}>${undertow.name} ${fight.undertow}</span>`
+      : '') +
+    (run.hero === 'rider' || fight.momentum
+      ? `<span class="momentum ${rules.isGallop() ? 'gallop' : ''}" ${tipFor(momentum)}>${rules.isGallop() ? texts.card.gallop : momentum.name} ${fight.momentum}${dots(fight.played, rules.CARDS_TO_KEEP)}</span>`
       : '');
   const companions = each(run.companions, (id) => {
     const { name, text } = texts.companions[id];
@@ -1179,6 +1192,7 @@ function rulebookHtml() {
     lootPicture('loot'),
     lootPicture('bell'),
     token('undertow', 'lasting'),
+    token('gallop', 'lasting'),
   ];
   return wideSheet(
     `<div class="between top"><h2>${t.title}</h2>${close}</div><p class="prose">${t.goal}</p>
@@ -1186,7 +1200,7 @@ function rulebookHtml() {
     ${section(t.cards, rarities + classes + entry(t.forAll, swatch('cost-only')) + types + list([terms.fades, t.upgraded], [token('fades'), token('upgrade', 'help')]), (isTouch() ? texts.touch : t).cardsIntro)}
     ${section(t.companions, list(companionRules, [companionPicture('nisPuk'), token('hand', 'lasting'), token('moon')]))}
     ${section(t.places, places + entry(t.terp, token('house', 'help')))}
-    ${section(t.supplies, list([bar.life, bar.lanterns, bar.thalers, bar.wood, t.relics, terms.loot, terms.chime, terms.undertow], supplySigns))}
+    ${section(t.supplies, list([bar.life, bar.lanterns, bar.thalers, bar.wood, t.relics, terms.loot, terms.chime, terms.undertow, terms.momentum], supplySigns))}
     ${section(
       t.statuses,
       each(COMMON, (id) => entry(texts.status[id], statusSign(id))),

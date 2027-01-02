@@ -2,6 +2,16 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.40] - 2027-01-02 02:56 UTC - The Rider on the White Horse
+
+<!-- highlight -->
+
+### Added
+
+- A fifth class: the Rider on the White Horse gains Momentum with every card, hits harder and harder and breaks into a Gallop, but whoever stands still loses it all ([#46](https://github.com/enr-beck/ebb-and-toll/pull/46))
+- 27 cards, a relic and an achievement of his own ([#46](https://github.com/enr-beck/ebb-and-toll/pull/46))
+- Defeating him in the second chapter unlocks him ([#46](https://github.com/enr-beck/ebb-and-toll/pull/46))
+
 ## [0.1.39] - 2027-01-02 01:55 UTC - The Pilot
 
 <!-- highlight -->

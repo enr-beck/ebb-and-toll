@@ -2,7 +2,7 @@
 
 ## Goal
 
-A single-player roguelite deck-building game for the browser on a PC, with a campaign of several hours. It should motivate over a long time and be worth starting again: four heroes that play differently, four endings, storm levels, and a chronicle that unlocks new content.
+A single-player roguelite deck-building game for the browser on a PC, with a campaign of several hours. It should motivate over a long time and be worth starting again: five heroes that play differently, four endings, storm levels, and a chronicle that unlocks new content.
 
 ## Decisions
 
@@ -28,3 +28,4 @@ One file per phase, created with the skill `new-phase`. Small changes need none.
 | 005 | [phase-005-deeper-truths.md](phase-005-deeper-truths.md) | Longer texts, a timeline of the floods and new topics for the grain of truth | done |
 | 006 | [phase-006-last-night.md](phase-006-last-night.md) | A second way through the fourth chapter: Rungholt alive, in its last night | in progress |
 | 007 | [phase-007-pilot.md](phase-007-pilot.md) | A fourth hero who turns the tide herself | in progress |
+| 008 | [phase-008-rider.md](phase-008-rider.md) | A fifth hero who lives from speed: the Rider on the White Horse | in progress |

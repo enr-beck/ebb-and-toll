@@ -15,6 +15,7 @@
   --wrecker: #a8452f;
   --ringer: #5d5794;
   --pilot: #2f5f96;
+  --rider: #7d5717;
   --none: #3a3836;
   --added: #23714a;
   --changed: #2b56b8;
@@ -603,6 +604,9 @@ header .round {
 .card.pilot {
   --tone: var(--pilot);
 }
+.card.rider {
+  --tone: var(--rider);
+}
 .card.none {
   --tone: var(--none);
 }
@@ -753,7 +757,8 @@ header .round {
   font-weight: 800;
 }
 .at-ebb,
-.at-flood {
+.at-flood,
+.at-gallop {
   display: inline;
   border-radius: 4px;
   padding: 0 3px;
@@ -767,6 +772,10 @@ header .round {
 .at-flood.on {
   background: #a6d6d4;
   color: #0c3b42;
+}
+.at-gallop.on {
+  background: #f3cf6b;
+  color: #4a3206;
 }
 @media (hover: hover) {
   button.card:hover:not(:disabled) {
@@ -1343,6 +1352,31 @@ body:not(.flood) .body {
   font-weight: 800;
   padding: 1px 9px;
   font-size: 16px;
+}
+.resources .momentum {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.momentum i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #0003;
+}
+.momentum i:first-of-type {
+  margin-left: 4px;
+}
+.momentum i.on {
+  background: #7a3f00;
+}
+.resources .gallop {
+  background: var(--red);
+  color: #fff;
+}
+.gallop i.on {
+  background: #fff;
 }
 .chime {
   display: flex !important;
@@ -2053,8 +2087,8 @@ body.flood .drop {
 }
 .heroes {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
 }
 .heroes > button,
 .omens > button {
@@ -3219,6 +3253,11 @@ body:has(#game:not([hidden])) #update {
   }
 }
 /* A short phone */
+@media (max-width: 640px) {
+  .hero .resources {
+    align-self: flex-start;
+  }
+}
 @media (max-width: 640px) and (max-height: 620px) {
   .figure-name {
     display: none;
