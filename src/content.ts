@@ -32,6 +32,7 @@ import {
   gainThalers,
   heal,
   healInFight,
+  holdTide,
   hurt,
   isEbb,
   isFlood,
@@ -41,8 +42,10 @@ import {
   random,
   retrieve,
   run,
+  shiftWater,
   spendAllLoot,
   spendLoot,
+  swapHand,
   swapCard,
   turnTide,
   upgradeHand,
@@ -250,7 +253,8 @@ export type BrewId =
   | 'jellyfishJuice'
   | 'powderFlask'
   | 'bottledFlood';
-export type CompanionId = 'nisPuk' | 'wiebke' | 'ole' | 'momme' | 'ekke' | 'hark' | 'piet';
+export type CompanionId =
+  'nisPuk' | 'wiebke' | 'ole' | 'momme' | 'ekke' | 'hark' | 'piet' | 'gesche' | 'jelle';
 export type BuildingId =
   | 'smithy'
   | 'chapel'
@@ -313,7 +317,15 @@ export type EnemyId =
   | 'hangmanOfRungholt'
   | 'blankeHans'
   | 'dykeLordOfRungholt'
-  | 'voiceBeneathTheTower';
+  | 'voiceBeneathTheTower'
+  | 'townGuard'
+  | 'merchantOfRungholt'
+  | 'cantor'
+  | 'reveller'
+  | 'leapingWave'
+  | 'sowInNightcap'
+  | 'tideGate'
+  | 'bellFounder';
 export type EventId =
   | 'tideway'
   | 'porridge'
@@ -336,7 +348,13 @@ export type EventId =
   | 'lookout'
   | 'ownGrave'
   | 'sickbed'
-  | 'sunkenTowers';
+  | 'sunkenTowers'
+  | 'lastShip'
+  | 'sluiceGate'
+  | 'lastMass'
+  | 'dreamer'
+  | 'heiress'
+  | 'flute';
 /* Halligen that are on no chart until the water lays open the way to them */
 export type IsleId = 'birds' | 'biike' | 'bailiff' | 'nameless';
 export const ACHIEVEMENT_IDS = [
@@ -356,6 +374,7 @@ export const ACHIEVEMENT_IDS = [
   'storm4',
   'storm8',
   'allIsles',
+  'bellFounder',
 ] as const;
 export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
 /* Hints that appear once, when what they explain comes up for the first time */
@@ -381,6 +400,7 @@ export type TruthId =
   | 'ekke'
   | 'klabautermann'
   | 'willOTheWisp'
+  | 'harbour'
   | 'shoreLaw'
   | 'gravestones'
   | 'harkOlufs'
@@ -2051,6 +2071,8 @@ export const COMPANIONS: Record<CompanionId, { pause: number; help: () => void }
       gainEnergy(1);
     },
   },
+  gesche: { pause: 3, help: () => swapHand() },
+  jelle: { pause: 4, help: () => holdTide(2) },
 };
 export const BUILDINGS: Record<BuildingId, { cost: number }> = {
   smithy: { cost: 9 },
@@ -2569,6 +2591,88 @@ export const ENEMIES: Record<EnemyId, EnemyKind> = {
       { damage: 40 },
     ],
   },
+  /* The last night of Rungholt, when they were still alive */
+  townGuard: {
+    life: [88, 96],
+    sprite: 'guard',
+    colours: ['#a8543a', '#62301f'],
+    moves: [{ damage: 21 }, { block: 18, allies: { strength: 1 } }, { damage: 10, hits: 2 }],
+  },
+  merchantOfRungholt: {
+    life: [84, 92],
+    sprite: 'trader',
+    colours: ['#8a3f4e', '#471c26'],
+    moves: [
+      { damage: 11, adds: 'mud', count: 2 },
+      { block: 10, self: { strength: 3 } },
+      { damage: 23 },
+    ],
+  },
+  cantor: {
+    life: [90, 98],
+    sprite: 'singer',
+    colours: ['#e4dcc6', '#a89d83'],
+    moves: [{ player: { numb: 2, brittle: 2 } }, { damage: 5, hits: 4 }, { damage: 21 }],
+  },
+  reveller: {
+    life: [50, 56],
+    sprite: 'drinker',
+    colours: ['#7d8a5a', '#525d3c'],
+    moves: [
+      { damage: 15 },
+      { heals: 12, self: { strength: 2 } },
+      { damage: 6, hits: 2, player: { brittle: 1 } },
+    ],
+  },
+  leapingWave: {
+    life: [56, 62],
+    sprite: 'surge',
+    colours: ['#5fa3a3', '#1f5560'],
+    floodBonus: 0.35,
+    moves: [{ damage: 13 }, { damage: 6, hits: 2 }, { block: 10, self: { strength: 2 } }],
+  },
+  sowInNightcap: {
+    life: [272, 282],
+    rank: 'monster',
+    sprite: 'sow',
+    colours: ['#e0a093', '#a8665c'],
+    moves: [
+      { damage: 11, hits: 2, self: { strength: 2 } },
+      { heals: 24, block: 10 },
+      { damage: 30 },
+      { player: { breach: 2 }, self: { strength: 2 } },
+    ],
+  },
+  tideGate: {
+    life: [258, 268],
+    rank: 'monster',
+    sprite: 'gate',
+    colours: ['#8b6a4a', '#4f3826'],
+    moves: [
+      { block: 20, summons: 'leapingWave' },
+      { damage: 20, turnsTide: true },
+      { damage: 31 },
+      { block: 16, player: { numb: 2 } },
+    ],
+  },
+  bellFounder: {
+    life: [540, 540],
+    rank: 'boss',
+    sprite: 'founder',
+    colours: ['#8a5a3c', '#4a2c1e'],
+    moves: [
+      { block: 20, self: { strength: 2 } },
+      { damage: 17, player: { brittle: 2 } },
+      { damage: 11, hits: 3 },
+      { damage: 36 },
+    ],
+    rage: [
+      { damage: 9, hits: 4, turnsTide: true },
+      { block: 24, self: { strength: 3 } },
+      { damage: 18, player: { breach: 2, brittle: 2 } },
+      { damage: 38, turnsTide: true },
+    ],
+  },
   voiceBeneathTheTower: {
     life: [720, 720],
     rank: 'boss',
@@ -2606,10 +2710,13 @@ interface Truth {
 /* What is true about the hidden halligen is in
    their own texts. */
 export const TRUTHS: Record<TruthId, Truth> = {
-  flood1362: { kind: 'history', at: ['prologue', 'relic:parishBookOf1362'] },
+  flood1362: {
+    kind: 'history',
+    at: ['prologue', 'relic:parishBookOf1362', 'enemy:leapingWave'],
+  },
   rungholt: {
     kind: 'history',
-    at: ['event:market', 'turningPoint:4', 'relic:sealOfEdomsharde'],
+    at: ['event:market', 'turningPoint:4', 'relic:sealOfEdomsharde', 'event:lastShip'],
   },
   terps: { kind: 'history', at: ['terp'] },
   freshWater: { kind: 'history', at: ['event:freshWater'] },
@@ -2619,7 +2726,7 @@ export const TRUTHS: Record<TruthId, Truth> = {
   strand: { kind: 'history', at: ['enemy:wolfOfStrand'] },
   whaling: { kind: 'history', at: ['event:lookout', 'relic:whalebone'] },
   bells: { kind: 'legend', at: ['event:sunkenTowers'] },
-  sow: { kind: 'legend', at: ['event:sickbed'] },
+  sow: { kind: 'legend', at: ['event:sickbed', 'event:dreamer', 'enemy:sowInNightcap'] },
   blankeHans: { kind: 'legend', at: ['prologue', 'enemy:blankeHans'] },
   whiteHorse: { kind: 'legend', at: ['enemy:riderOnTheWhiteHorse'] },
   gonger: { kind: 'legend', at: ['enemy:gonger'] },
@@ -2635,13 +2742,15 @@ export const TRUTHS: Record<TruthId, Truth> = {
   hagStone: { kind: 'legend', at: ['relic:hagStone'] },
   mejerMap: { kind: 'history', at: ['event:pilot'] },
   busch: { kind: 'history', at: ['event:footprints'] },
-  finds: { kind: 'history', at: ['event:sealedChest'] },
-  church: { kind: 'history', at: ['event:register'] },
-  will: { kind: 'history', at: ['relic:sealOfEdomsharde'] },
+  finds: { kind: 'history', at: ['event:sealedChest', 'event:flute'] },
+  church: { kind: 'history', at: ['event:register', 'event:lastMass'] },
+  will: { kind: 'history', at: ['relic:sealOfEdomsharde', 'event:heiress'] },
+  harbour: { kind: 'history', at: ['event:sluiceGate', 'enemy:tideGate'] },
   ballad: { kind: 'legend', at: ['event:sunkenTowers'] },
 };
 /* Where it can be read up. The page shows them below the longer text. */
 export const SOURCES: Record<TruthId, readonly string[]> = {
+  harbour: ['https://de.wikipedia.org/wiki/Rungholt'],
   flood1362: ['https://dewiki.de/Lexikon/Zweite_Marcellusflut'],
   rungholt: [
     'https://link.springer.com/article/10.1038/s41598-024-66245-0',
@@ -2832,6 +2941,27 @@ export const CHAPTERS: Chapter[] = [
     boss: 'blankeHans',
   },
 ];
+/* The fourth chapter can also lead through Rungholt in 1362, on the evening before it drowns. */
+export type WayId = 'forest' | 'night';
+export const NIGHT_CHAPTER = 4;
+export const LAST_NIGHT: Chapter = {
+  early: [
+    ['townGuard'],
+    ['reveller', 'reveller'],
+    ['merchantOfRungholt'],
+    ['leapingWave', 'reveller'],
+  ],
+  late: [
+    ['cantor', 'reveller'],
+    ['merchantOfRungholt', 'townGuard'],
+    ['leapingWave', 'leapingWave'],
+    ['cantor', 'leapingWave'],
+    ['townGuard', 'reveller'],
+    ['reveller', 'reveller', 'leapingWave'],
+  ],
+  monsters: ['sowInNightcap', 'tideGate'],
+  boss: 'bellFounder',
+};
 
 /* ---------- Events ---------- */
 /* take returns which of its texts tells what happened, the first one if there is only one. */
@@ -2859,10 +2989,13 @@ export type SignId =
   | 'double'
   | 'burden'
   | 'luck'
-  | 'fight';
+  | 'fight'
+  | 'water';
 export type Signs = Partial<Record<SignId, Amount>> & { companion?: CompanionId };
 interface GameEvent {
   chapters?: number[];
+  /* In the last night of Rungholt: also there, or only there */
+  atNight?: 'also' | 'only';
   when?: () => boolean;
   choices: Choice[];
 }
@@ -2962,6 +3095,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
     ],
   },
   freshWater: {
+    atNight: 'also',
     choices: [
       {
         signs: { life: '+' },
@@ -3290,6 +3424,7 @@ export const EVENTS: Record<EventId, GameEvent> = {
   },
   sickbed: {
     chapters: [5],
+    atNight: 'also',
     choices: [
       {
         signs: { thalers: 120, burden: 1 },
@@ -3344,6 +3479,141 @@ export const EVENTS: Record<EventId, GameEvent> = {
         signs: { life: 15 },
         take: () => {
           heal(15);
+        },
+      },
+    ],
+  },
+  /* The last night of Rungholt */
+  lastShip: {
+    atNight: 'only',
+    choices: [
+      {
+        signs: { thalers: 150, burden: 1 },
+        take: () => {
+          run.thalers += 150;
+          addCard('oldDebt');
+        },
+      },
+      {
+        signs: { sea: 1, life: -10, remove: 1 },
+        take: () => {
+          run.sea++;
+          hurt(10);
+          run.tasks.push({ kind: 'remove', count: 1 });
+        },
+      },
+      {
+        signs: { upgrade: 2 },
+        take: () => {
+          run.tasks.push({ kind: 'upgrade', count: 2 });
+        },
+      },
+    ],
+  },
+  sluiceGate: {
+    atNight: 'only',
+    choices: [
+      {
+        can: () => run.wood >= 4,
+        signs: { coast: 1, wood: -4, water: -1 },
+        take: () => {
+          run.coast++;
+          run.wood -= 4;
+          shiftWater(-1);
+        },
+      },
+      {
+        signs: { sea: 1, card: 1, water: 1 },
+        take: () => {
+          run.sea++;
+          shiftWater(1);
+          run.tasks.push({ kind: 'card', cards: offerCards('rare') });
+        },
+      },
+      {
+        signs: { wood: 3 },
+        take: () => {
+          run.wood += 3;
+        },
+      },
+    ],
+  },
+  lastMass: {
+    atNight: 'only',
+    choices: [
+      {
+        signs: { relic: 1, burden: 1 },
+        take: () => {
+          addRelic(drawRelic());
+          addCard('regret');
+        },
+      },
+      {
+        signs: { remove: 2 },
+        take: () => {
+          run.tasks.push({ kind: 'remove', count: 2 });
+        },
+      },
+      {
+        signs: { maxLife: 12 },
+        take: () => {
+          changeMaxLife(12);
+        },
+      },
+    ],
+  },
+  dreamer: {
+    atNight: 'only',
+    choices: [
+      {
+        signs: { coast: 1, life: -8, relic: 1 },
+        take: () => {
+          run.coast++;
+          hurt(8);
+          addRelic(drawRelic());
+        },
+      },
+      {
+        signs: { life: 30, burden: 1 },
+        take: () => {
+          heal(30);
+          addCard('homesickness');
+        },
+      },
+    ],
+  },
+  heiress: {
+    atNight: 'only',
+    choices: [
+      {
+        signs: { companion: 'gesche' },
+        take: () => {
+          addCompanion('gesche');
+        },
+      },
+      {
+        can: () => run.thalers >= 80,
+        signs: { thalers: -80, relic: 1 },
+        take: () => {
+          run.thalers -= 80;
+          addRelic(drawRelic());
+        },
+      },
+    ],
+  },
+  flute: {
+    atNight: 'only',
+    choices: [
+      {
+        signs: { companion: 'jelle' },
+        take: () => {
+          addCompanion('jelle');
+        },
+      },
+      {
+        signs: { life: 20 },
+        take: () => {
+          heal(20);
         },
       },
     ],

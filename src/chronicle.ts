@@ -33,6 +33,8 @@ export interface Chronicle {
   isles: IsleId[];
   /* What is true behind the game, as far as the player came across it */
   truths: TruthId[];
+  /* Whether any campaign has come as far as Rungholt, which opens the way through its last night */
+  rungholt: boolean;
   /* Per hero: campaigns won, and the highest storm level that can be chosen */
   wins: Record<HeroId, number>;
   storms: Record<HeroId, number>;
@@ -77,6 +79,8 @@ export function readChronicle(value: unknown): Chronicle {
     endings: known(ENDING_IDS, from.endings),
     isles: known(Object.keys(ISLES) as IsleId[], from.isles),
     truths: known(Object.keys(TRUTHS) as TruthId[], from.truths),
+    /* Chronicles from before this way know it from their endings */
+    rungholt: from.rungholt === true || known(ENDING_IDS, from.endings).length > 0,
     wins: perHero(from.wins),
     storms: perHero(from.storms, MAX_STORM),
     sound: from.sound !== false,
@@ -152,7 +156,7 @@ const isIsle = (value: unknown) =>
 
 const SCREENS = ['map', 'fight', 'event', 'isle', 'turningPoint', 'campfire', 'merchant', 'terp'];
 /* A campaign is either complete or not used at all. Fields added later need a default here. */
-const ADDED = { isle: null, isles: [] };
+const ADDED = { isle: null, isles: [], way: 'forest', waterShift: 0 };
 export function readRun(from: unknown, isSnapshot = false): Run | null {
   if (!isObject(from) || from.version !== RUN_VERSION) return null;
   const value: Unknown = { ...structuredClone(ADDED), ...from };
@@ -180,6 +184,8 @@ export function readRun(from: unknown, isSnapshot = false): Run | null {
     isCount(value.chapter) &&
     value.chapter >= 1 &&
     value.chapter <= 5 &&
+    (value.way === 'forest' || value.way === 'night') &&
+    Number.isInteger(value.waterShift) &&
     Number.isInteger(value.random) &&
     areCards(value.deck) &&
     areKeys(RELICS, value.relics) &&

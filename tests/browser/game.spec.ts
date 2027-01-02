@@ -297,10 +297,42 @@ test('what is true behind something can be read there and later in the chronicle
   await expectToFit(page);
 });
 
+test('whoever knows Rungholt can walk into its last night', async ({ page }) => {
+  await page.goto('./');
+  const reach = async (rungholt: boolean) => {
+    await page.evaluate(([key, value]) => localStorage.setItem(key, value), [
+      KEY + 'chronicle',
+      JSON.stringify({ hints: 99, lessons: ['terp'], rungholt }),
+    ] as const);
+    rules.newRun('warden', 0, 'denseFog', 10, 3);
+    rules.run.chapter = 3;
+    rules.goToTerp();
+    await openRun(page);
+  };
+  await reach(false);
+  await expect(action(page, 'nextChapter')).toHaveCount(1);
+  await reach(true);
+  await expect(action(page, 'nextChapter')).toHaveCount(2);
+  await expect(page.locator('.fork')).toHaveText(de.lastNight.fork);
+  await expectToFit(page);
+  await action(page, 'nextChapter').last().click();
+  await expect(page.locator('header .chapter')).toContainText(de.lastNight.name);
+  await expect(page.locator('header')).toContainText('1/3');
+  await expectToFit(page);
+
+  rules.startChapter(4, 'night');
+  rules.run.position = [9, 0];
+  rules.startFight(['reveller', 'townGuard'], 'fight');
+  await openRun(page);
+  await expect(page.locator('.battle')).toBeVisible();
+  await expect(page.locator('header')).toContainText('3/3');
+  await expectToFit(page);
+});
+
 test('a large window shows everything larger, but still without scrolling', async ({ page }) => {
   test.skip(isPhone(), 'Only for large windows');
   await page.addInitScript(
-    (key) => localStorage.setItem(key, '{"hints":99,"lessons":["terp"]}'),
+    (key) => localStorage.setItem(key, '{"hints":99,"lessons":["terp"],"rungholt":true}'),
     KEY + 'chronicle',
   );
   const screens: Record<string, () => void> = {
@@ -316,6 +348,10 @@ test('a large window shows everything larger, but still without scrolling', asyn
       rules.run.chapter = 2;
     },
     terp: () => {
+      rules.goToTerp();
+    },
+    fork: () => {
+      rules.run.chapter = 3;
       rules.goToTerp();
     },
     fight: () => {

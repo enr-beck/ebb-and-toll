@@ -2,7 +2,7 @@
    src/game.ts. Texts and numbers are all our own, nothing comes from outside. */
 import { hero as heroFigure, icon, type IconId, sprite, spriteHeight } from './art.ts';
 import { CARD_ART } from './card-art.ts';
-import { bank, chartBackground, chartMark, hallig } from './chart.ts';
+import { bank, chartBackground, chartMark, hallig, NIGHT_CHART } from './chart.ts';
 import { chronicle, isRunning, isUnlocked, level } from './chronicle.ts';
 import { achievementPicture, endingPicture, heroPicture, portrait } from './chronicle-art.ts';
 import { brewPicture, companionPicture, lootPicture, relicPicture } from './item-art.ts';
@@ -17,6 +17,7 @@ import {
   ENEMIES,
   FLOODS,
   type EndingId,
+  type EventId,
   HEROES,
   type HeroId,
   type IsleId,
@@ -24,6 +25,7 @@ import {
   type LessonId,
   LEVELS,
   type Move,
+  NIGHT_CHAPTER,
   OMENS,
   type OmenId,
   ORIGINAL_IDS,
@@ -38,7 +40,7 @@ import {
   TRUTHS,
 } from './content.ts';
 import { texts } from './i18n.ts';
-import { START_SCENE } from './landscapes.ts';
+import { NIGHT_SCENE, START_SCENE } from './landscapes.ts';
 import {
   buildingPicture,
   campfirePicture,
@@ -463,8 +465,12 @@ function barHtml() {
       more: `aria-label="${escape(name)}" ${tip(name, `${text} ${hint}`)}`,
     });
   });
-  return `<header><span class="chapter">${run.chapter}. ${at(texts.chapters, run.chapter - 1)}</span>
-    ${stat(bar.life, 'heart', `${run.life}/${run.maxLife}`)}${stat(bar.thalers, 'coin', run.thalers)}${stat(bar.wood, 'wood', run.wood)}
+  const water = rules.waterLevel();
+  const level = rules.isNight()
+    ? stat(at(texts.lastNight.water, water), 'level', `${water + 1}/3`)
+    : '';
+  return `<header><span class="chapter">${run.chapter}. ${rules.isNight() ? texts.lastNight.name : at(texts.chapters, run.chapter - 1)}</span>
+    ${level}${stat(bar.life, 'heart', `${run.life}/${run.maxLife}`)}${stat(bar.thalers, 'coin', run.thalers)}${stat(bar.wood, 'wood', run.wood)}
     <span class="stat lanterns" ${tipFor(bar.lanterns)}>${lanterns.join('')}</span>
     ${button({ do: 'open', value: 'deck', classes: 'stat', label: `${icon('cards')}<span class="wordy">${bar.deck(run.deck.length)}</span><span class="brief" data-count="${run.deck.length}"></span>` })}
     ${button({ do: 'open', value: 'settings', classes: 'stat', label: icon('menu'), more: `aria-label="${texts.common.menu}"` })}</header>
@@ -639,6 +645,7 @@ function pathHtml() {
   let lines = '';
   let places = '';
   const { isle } = run;
+  const chart = rules.isNight() ? NIGHT_CHART : run.chapter;
   /* Slightly bent, like drawn by hand */
   const line = (row: number, y1: number, y2: number, walked: boolean) => {
     const bend = ((row * 5 + Math.round(y1)) % 7) - 3;
@@ -651,10 +658,10 @@ function pathHtml() {
       const seed = run.chapter * 3 + row * 5 + column * 11;
       if (!place) {
         if (isle?.at.join() === [row, column].join()) return;
-        ground += chartMark(run.chapter, placeX(row), y, seed);
+        ground += chartMark(chart, placeX(row), y, seed);
         return;
       }
-      ground += bank(run.chapter, placeX(row), y, seed);
+      ground += bank(chart, placeX(row), y, seed);
       if (row === rules.ROWS - 1) line(row, y, BOSS_Y, false);
       for (const to of place.next)
         line(row, y, placeY(row + 1, to), visited(row, column) && visited(row + 1, to));
@@ -688,7 +695,7 @@ function pathHtml() {
       more: `style="left:${x}%;top:${y}%" aria-label="${escape(name.name)}" ${isOpen ? '' : 'tabindex="-1"'} ${tipFor(name)}`,
     });
   }
-  ground += bank(run.chapter, placeX(rules.ROWS), BOSS_Y, 0);
+  ground += bank(chart, placeX(rules.ROWS), BOSS_Y, 0);
   const bossOpen = open[0] === 'boss';
   const boss = texts.enemies[rules.bossOfChapter()].name;
   places += button({
@@ -698,7 +705,7 @@ function pathHtml() {
     classes: `place boss ${bossOpen ? 'open' : ''}`,
     more: `style="left:${placeX(rules.ROWS)}%;top:${BOSS_Y}%" aria-label="${escape(boss)}" ${bossOpen ? '' : 'tabindex="-1"'} ${tip(boss, texts.map.boss)}`,
   });
-  return `<div class="scroller"><div class="path">${chartBackground(run.chapter)}${ground}<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${places}</div></div>`;
+  return `<div class="scroller"><div class="path">${chartBackground(chart)}${ground}<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${places}</div></div>`;
 }
 function mapHtml() {
   const { map: t } = texts;
@@ -774,6 +781,7 @@ const SIGN_ICONS: Record<SignId, IconId> = {
   burden: 'sack',
   luck: 'dice',
   fight: 'monster',
+  water: 'level',
 };
 /* What a decision brings at a glance. The text beside it says the same, so screen readers skip it. */
 function signsHtml({ companion, ...signs }: Signs) {
@@ -781,9 +789,10 @@ function signsHtml({ companion, ...signs }: Signs) {
     const amount = signs[id];
     if (amount === undefined) return '';
     const isLoss = id === 'burden' || amount === '-' || Number(amount) < 0;
-    const isOpen = amount === '?' || id === 'luck' || id === 'fight';
+    const isOpen = amount === '?' || id === 'luck' || id === 'fight' || id === 'water';
     /* One card or relic needs no number */
-    const isPlain = id === 'luck' || (amount === 1 && id !== 'coast' && id !== 'sea');
+    const isPlain =
+      id === 'luck' || (amount === 1 && id !== 'coast' && id !== 'sea' && id !== 'water');
     const number =
       typeof amount === 'string'
         ? amount.replace('-', '−')
@@ -897,10 +906,13 @@ function terpHtml() {
       label: `${buildingPicture(id)}<b><span>${name}</span><span>${isBuilt ? t.built : `${icon('wood')} ${BUILDINGS[id].cost}`}</span></b>${escape(text)}`,
     });
   };
+  /* Rungholt has to be known before one can walk into its last night. */
+  const hasFork = run.chapter + 1 === NIGHT_CHAPTER && chronicle.rungholt;
   return wideSheet(
     `${banner(terpPicture(run.buildings), '640 96')}<div class="between"><h2>${t.title}</h2>${truthButtons(truthsAt('terp'))}<b class="wood">${icon('wood')} ${t.wood(run.wood)}</b></div><p class="prose">${t.text}</p>${lessonHtml('terp')}
     <div class="buildings">${each(keysOf(BUILDINGS), building)}</div>
-    <div class="row left">${mainButton('nextChapter', t.leave(at(texts.chapters, run.chapter)))}</div>`,
+    ${hasFork ? `<div class="prose fork">${escape(texts.lastNight.fork)}</div>` : ''}
+    <div class="row left">${mainButton('nextChapter', t.leave(at(texts.chapters, run.chapter)))}${hasFork ? mainButton('nextChapter', t.leave(texts.lastNight.name), 'night') : ''}</div>`,
     'broad town',
   );
 }
@@ -920,13 +932,23 @@ function endHtml() {
   );
 }
 
+/* Whoever was left behind in the last night has left a trace on the drowned market. */
+function eventTexts(id: EventId) {
+  const event = texts.events[id];
+  if (id !== 'market' || run.way !== 'night') return event;
+  const traces = keysOf(texts.lastNight.traces).filter((who) => !run.companionsMet.includes(who));
+  return {
+    ...event,
+    text: [event.text, ...traces.map((who) => texts.lastNight.traces[who])].join('\n\n'),
+  };
+}
 const SCREENS: Record<rules.Screen, () => string> = {
   map: mapHtml,
   fight: fightHtml,
   event: () =>
     run.event
       ? decisionHtml(
-          texts.events[run.event],
+          eventTexts(run.event),
           'toMap',
           eventPicture(run.event, run.hero),
           truthsAt(`event:${run.event}`),
@@ -940,7 +962,9 @@ const SCREENS: Record<rules.Screen, () => string> = {
       : '',
   turningPoint: () =>
     decisionHtml(
-      at(texts.turningPoints, run.chapter - 1),
+      rules.isNight()
+        ? { ...at(texts.turningPoints, run.chapter - 1), text: texts.lastNight.morning }
+        : at(texts.turningPoints, run.chapter - 1),
       'toTerp',
       turningPointPicture(run.chapter, run.hero),
       truthsAt(`turningPoint:${run.chapter}`),
@@ -1235,4 +1259,9 @@ export function dialogHtml(): string {
 }
 
 /* The landscape behind everything: that of the chapter, or the one of the start screen */
-export const sceneNumber = () => (ui.page === 'campaign' ? run.chapter : START_SCENE);
+export const sceneNumber = () =>
+  ui.page !== 'campaign'
+    ? START_SCENE
+    : rules.isNight()
+      ? NIGHT_SCENE + rules.waterLevel()
+      : run.chapter;

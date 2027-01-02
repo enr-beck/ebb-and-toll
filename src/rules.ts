@@ -21,7 +21,9 @@ import {
   type HeroId,
   type IsleId,
   ISLES,
+  LAST_NIGHT,
   type Move,
+  NIGHT_CHAPTER,
   OMENS,
   type OmenId,
   type Rarity,
@@ -30,6 +32,7 @@ import {
   type StatusId,
   type EndingId,
   TURNING_POINTS,
+  type WayId,
 } from './content.ts';
 
 /* ---------- State ---------- */
@@ -161,6 +164,9 @@ export interface Run {
   companionsMet: CompanionId[];
   buildings: BuildingId[];
   chapter: number;
+  /* Which way leads through the fourth chapter, and how far its water was lowered or raised */
+  way: WayId;
+  waterShift: number;
   lanterns: number;
   maxLanterns: number;
   coast: number;
@@ -418,6 +424,8 @@ export function newRun(hero: HeroId, storm: number, omen: OmenId, level: number,
     companionsMet: [],
     buildings: [],
     chapter: 0,
+    way: 'forest',
+    waterShift: 0,
     lanterns,
     maxLanterns: lanterns,
     coast: 0,
@@ -471,11 +479,26 @@ export const chapterOf = (number: number) => {
   if (!chapter) throw new Error(`There is no chapter ${number}`);
   return chapter;
 };
+/* The fourth chapter has a second way: Rungholt in its last night, before it drowned */
+export const isNight = () => run.chapter === NIGHT_CHAPTER && run.way === 'night';
+const currentChapter = () => (isNight() ? LAST_NIGHT : chapterOf(run.chapter));
 export const bossOfChapter = (): EnemyId =>
-  run.chapter < LAST_CHAPTER ? chapterOf(run.chapter).boss : LAST_BOSSES[endingFor()];
+  run.chapter < LAST_CHAPTER ? currentChapter().boss : LAST_BOSSES[endingFor()];
+/* In that night the water rises with every row of the map: 0 at the dyke, 1 in the alleys, 2 at the church */
+export function waterLevel(): number {
+  if (!isNight()) return 0;
+  const row = run.position?.[0] ?? 0;
+  const risen = row < 4 ? 0 : row < 8 ? 1 : 2;
+  return Math.max(0, Math.min(2, risen + run.waterShift));
+}
+export const shiftWater = (by: number): void => {
+  run.waterShift += by;
+};
 
-export function startChapter(number: number) {
+export function startChapter(number: number, way = run.way) {
   run.chapter = number;
+  run.way = way;
+  run.waterShift = 0;
   run.screen = 'map';
   run.position = null;
   run.path = [];
@@ -575,7 +598,7 @@ export function goTo(target: Target) {
   run.stats.places++;
   run.position = [row, target];
   run.path.push([row, target]);
-  const chapter = chapterOf(run.chapter);
+  const chapter = currentChapter();
   switch (place.kind) {
     case 'fight': {
       const groups = run.fightsInChapter++ < 3 ? chapter.early : chapter.late;
@@ -631,7 +654,7 @@ function siteForIsle([row, column]: [number, number]): [number, number] | null {
   return near.length ? pick(near) : null;
 }
 function discoverIsle() {
-  if (run.isle || !run.position) return;
+  if (run.isle || !run.position || isNight()) return;
   const ids = keysOf(ISLES).filter(
     (id) => !run.isles.includes(id) && ISLES[id].chapters.includes(run.chapter),
   );
@@ -671,15 +694,19 @@ function takePrize(): RelicId | null {
 
 function startEvent() {
   const left = keysOf(EVENTS).filter((id) => {
-    const { chapters, when } = EVENTS[id];
+    const { chapters, atNight, when } = EVENTS[id];
     return (
       !run.eventsSeen.includes(id) &&
-      (!chapters || chapters.includes(run.chapter)) &&
+      (isNight()
+        ? atNight !== undefined
+        : atNight !== 'only' && (!chapters || chapters.includes(run.chapter))) &&
       (!when || when())
     );
   });
   if (!left.length) run.eventsSeen = [];
-  const event = pick<EventId>(left.length ? left : ['tideway', 'freshWater', 'altar']);
+  const event = pick<EventId>(
+    left.length ? left : isNight() ? ['freshWater'] : ['tideway', 'freshWater', 'altar'],
+  );
   run.event = event;
   run.eventsSeen.push(event);
   run.screen = 'event';
@@ -833,7 +860,11 @@ function nextMove(enemy: Enemy, first = false) {
 export const living = (): Enemy[] => fight.enemies.filter((enemy) => enemy.life > 0);
 export const isEbb = (): boolean => !fight.flood;
 export const isFlood = (): boolean => fight.flood;
-const tideLength = () => (isOmen('racingTides') ? 1 : 2);
+/* Where the water stands at the church, flood lasts longer and ebb is short. */
+function tideLength(flood: boolean) {
+  const usual = isOmen('racingTides') ? 1 : 2;
+  return waterLevel() < 2 ? usual : flood ? usual + 1 : 1;
+}
 
 type Hook = 'fightStart' | 'turnStart' | 'turnEnd' | 'tideTurned' | 'defeated' | 'won' | 'wounded';
 const trigger = (hook: Hook) => {
@@ -841,6 +872,7 @@ const trigger = (hook: Hook) => {
 };
 
 export function startFight(ids: readonly EnemyId[], kind: FightKind) {
+  const flood = waterLevel() > 0;
   run.screen = 'fight';
   fight = run.fight = {
     kind,
@@ -854,8 +886,8 @@ export function startFight(ids: readonly EnemyId[], kind: FightKind) {
     discard: [],
     faded: [],
     turn: 0,
-    flood: false,
-    tideLeft: tideLength() + 1,
+    flood,
+    tideLeft: tideLength(flood) + 1,
     chime: 0,
     loot: 0,
     played: 0,
@@ -1125,12 +1157,24 @@ export function gainChime(amount: number): void {
 }
 export function turnTide(): void {
   fight.flood = !fight.flood;
-  fight.tideLeft = tideLength();
+  fight.tideLeft = tideLength(fight.flood);
   effect('tide', 'tide', { word: fight.flood ? 'flood' : 'ebb' });
   const { lunarPull, compass } = fight.status;
   if (lunarPull) gain('strength', lunarPull);
   if (compass) draw(compass);
   trigger('tideTurned');
+}
+
+/* The tide stays as it is for longer. */
+export function holdTide(turns: number): void {
+  fight.tideLeft += turns;
+}
+/* Puts the whole hand away and draws as many cards */
+export function swapHand(): void {
+  const { length } = fight.hand;
+  fight.discard.push(...fight.hand);
+  fight.hand = [];
+  draw(length);
 }
 
 /* ---------- Fight: what the player does ---------- */
@@ -1303,6 +1347,7 @@ export function afterVictory() {
     if (!lifeLost) achieve('unscathed');
     if (run.chapter === 1) achieve('mudPrince');
     if (run.chapter === 3) achieve('wrecks');
+    if (isNight()) achieve('bellFounder');
   }
   trigger('won');
   if (hasBuilding('herbGarden')) heal(4);

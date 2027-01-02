@@ -2,6 +2,18 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.37] - 2027-01-02 01:39 UTC - The last night of Rungholt
+
+<!-- highlight -->
+
+### Added
+
+- Rungholt before it drowned: whoever has reached the town once can spend the fourth chapter in its last night, on 16 January 1362, instead of in the sunken forest ([#44](https://github.com/enr-beck/ebb-and-toll/pull/44))
+- There, the water rises the further you go: first it stands at the dyke, then in the alleys, at last at the church, and flood lasts longer and longer ([#44](https://github.com/enr-beck/ebb-and-toll/pull/44))
+- Five new enemies, two monsters and the Bell Founder wait in the alleys ([#44](https://github.com/enr-beck/ebb-and-toll/pull/44))
+- Six new events, in which Gesche the merchant and Jelle with the flute may come with you ([#44](https://github.com/enr-beck/ebb-and-toll/pull/44))
+- A new achievement, and a grain of truth about the harbour of Rungholt ([#44](https://github.com/enr-beck/ebb-and-toll/pull/44))
+
 ## [0.1.36] - 2027-01-02 00:44 UTC - More about Rungholt
 
 ### Added

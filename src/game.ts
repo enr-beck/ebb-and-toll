@@ -85,6 +85,10 @@ function discoverTruths() {
 function draw(keepScroll = false) {
   followLesson();
   if (isShown()) discoverTruths();
+  if (ui.page === 'campaign' && run.chapter === rules.LAST_CHAPTER && !chronicle.rungholt) {
+    chronicle.rungholt = true;
+    saveChronicle();
+  }
   const marked = ui.page === 'campaign' && rules.inFight() && rules.living().some(isMarked);
   if (!marked) ui.marked = null;
   $('tip').hidden = true;
@@ -632,8 +636,8 @@ const ACTIONS: Record<string, (value: string) => Result> = {
     if (rules.build(value as BuildingId)) sound('block');
     return 'keepScroll';
   },
-  nextChapter: () => {
-    rules.startChapter(run.chapter + 1);
+  nextChapter: (value) => {
+    rules.startChapter(run.chapter + 1, value === 'night' ? 'night' : undefined);
   },
   standUp: () => {
     run.restarted = false;

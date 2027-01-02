@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/enr-beck/ebb-and-toll/actions/workflows/ci.yml/badge.svg)](https://github.com/enr-beck/ebb-and-toll/actions/workflows/ci.yml)
 
-A roguelite deck-building game on the mudflats of North Frisia. The sea has gone out to the horizon, and under the tide the bells of the drowned city of Rungholt are ringing. You set out with ten cards, three lanterns and one of three heroes. In every fight the tide turns every few rounds, and many cards do something else at ebb than at flood. A campaign has five chapters and four endings and takes several hours. What you remember of it unlocks cards, relics and omens for the next one.
+A roguelite deck-building game on the mudflats of North Frisia. The sea has gone out to the horizon, and under the tide the bells of the drowned city of Rungholt are ringing. You set out with ten cards, three lanterns and one of three heroes. In every fight the tide turns every few rounds, and many cards do something else at ebb than at flood. A campaign has five chapters and four endings, the fourth chapter can be walked in two ways, and it takes several hours. What you remember of it unlocks cards, relics and omens for the next one.
 
 It is available in English and German and starts in the preferred language of your browser. It can be installed as an app and then also runs without a network.
 
@@ -38,7 +38,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/rules.ts` | The rules: campaign, map, fights, rewards |
 | `src/content.ts` | Heroes, cards, relics, enemies, events and everything else, with values and effects but without texts |
 | `src/game.ts`, `src/screens.ts` | The game on the page: input and animations, and the HTML of every screen |
-| `src/sprites.ts`, `src/heroes.ts` | Figures of the enemies and the heroes as SVG |
+| `src/sprites.ts`, `src/sprites-night.ts`, `src/heroes.ts` | Figures of the enemies and the heroes as SVG |
 | `src/landscapes.ts` | Landscapes of the chapters and the water, also as SVG |
 | `src/art.ts` | Icons, and the figures as finished pictures |
 | `src/draw.ts` | Tools that all drawings use |

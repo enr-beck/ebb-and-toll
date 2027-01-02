@@ -150,6 +150,14 @@ export const endingPicture = (id: EndingId | null) => scene(id ? ENDINGS[id] : U
 const ground = (fill: string) => p('M0 48Q32 42 64 48V64H0z', fill);
 const wave = (y: number) => `<g transform="translate(-20 0)">${sea(y)}</g>`;
 const MEDALS: Record<AchievementId, string> = {
+  bellFounder: medal(
+    '#5c444a',
+    o(32, 34, 24, 24, '#ff9a4a', 'opacity=".25"') +
+      l('M14 12L50 50', '#5f4028', 5) +
+      p('M8 16L22 4L30 12L16 24z', STEEL) +
+      p('M15 20L28 9L30 12L16 24z', STEEL_DARK) +
+      bell(36, 50, 0.8),
+  ),
   mudPrince: medal(
     '#d99a76',
     ground('#7d6250') +

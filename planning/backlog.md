@@ -24,15 +24,13 @@ Recommended order: the pilot first, because the tide is what makes this game spe
 ### Salt, trade and dykes
 
 - [ ] **Salt peat** (history): an event in chapter 2 or 4. Cutting peat for salt made people rich and lowered the land, which made the flood of 1362 worse: cut it (many thalers, but the enemies of the next fights start at flood and stronger), fill the pit (costs driftwood, Coast +1) or leave it to the water (Sea +1). Open: effects that last for several fights do not exist yet.
-- [ ] **The tide-gate harbour** (find of 2023): an event in chapter 5 at the sea dyke with its gate. Open the gate (Sea +1, choose a rare card) or keep it shut (Coast +1, driftwood), and whoever has built the sluice on the terp gets both rewards.
-- [ ] **The Hamburg contract** (history): on 1 May 1361, months before the flood, Rungholt made a trade agreement with merchants from Hamburg. As a relic: thalers after every fight, but the debt falls due at the boss of the chapter, and whoever cannot pay gets Old Debt.
 
 ### Finds in the mudflats
 
-- [ ] **The great church** (find of 2023): a place in chapter 5 after the foundations near Hallig Südfall, about 40 by 15 metres. Under the floor lie three things, and you may take one: church silver (relic), a name in the floor (remove 2 cards) or a piece of bronze (a bell shard, for a loss of maximum life). Open: a fifth bell shard would make the fourth ending easier to reach.
 - [ ] **Fifty terps** (find of 2023): researchers mapped 54 terps around Südfall. A long-term goal in the chronicle: every building raised in any campaign puts one more terp on a map of old Rungholt, with a small text or reward at certain numbers.
 
 ## Done and discarded
 
 - [x] **The sow in the sickbed** (legend): an event in chapter 5 → pull request 19
 - [x] **Golden weathercocks in the deep** (Storm, “Eine Halligfahrt”): an event in chapter 3 → pull request 19
+- [x] **The tide-gate harbour**, **the great church** and **the Hamburg contract** (finds and history): as the monster and an event at the sluice gate, the last mass and the merchants of the last night, no longer as places in chapter 5 or as a relic → Phase 006
