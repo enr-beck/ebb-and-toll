@@ -49,6 +49,13 @@ const RELIC_ART: Record<RelicId, string> = {
     l('M20 6V26Q20 35 31 35', STEEL, 3) +
     l('M32 36V58', STEEL_DARK, 7) +
     l('M12 10q-5 8 0 16M52 10q5 8 0 16', GOLD, 2.6),
+  soundingPole:
+    l('M18 58L42 6', '#a8452f', 7) +
+    l('M21 51L25 43M29 34L33 26M37 17L41 9', '#f3ecd8', 7) +
+    l('M17 56L40 7', '#fff', 1.4, 'opacity=".5"') +
+    p('M13 54L23 59 18 64 12 61z', STEEL_DARK) +
+    l('M6 50q5 -5 10 0t10 0 10 0 10 0 10 0', '#3f8f92', 4) +
+    l('M40 32l10 4M46 44l8 -3', GOLD, 2.6),
   amber:
     p('M14 40Q8 22 24 12Q44 6 53 24Q58 44 40 54Q20 58 14 40z', '#e39a2e') +
     p('M53 24Q58 44 40 54Q28 56 20 50Q46 46 53 24z', '#b56a17') +

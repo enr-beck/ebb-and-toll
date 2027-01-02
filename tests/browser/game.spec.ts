@@ -329,6 +329,40 @@ test('whoever knows Rungholt can walk into its last night', async ({ page }) => 
   await expectToFit(page);
 });
 
+test('the pilot is unlocked by the Bell Founder and lives from the tide', async ({ page }) => {
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, '{"hints":99,"lessons":["cards","relic"]}'),
+    KEY + 'chronicle',
+  );
+  const pilot = page.locator('.heroes button').filter({ hasText: de.heroes.pilot.name });
+  await page.goto('./');
+  await page.locator('#play').click();
+  await expect(pilot).toBeDisabled();
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, '{"hints":99,"achievements":["bellFounder"]}'),
+    KEY + 'chronicle',
+  );
+  await page.reload();
+  await page.locator('#play').click();
+  await pilot.click();
+  await expectToFit(page);
+
+  rules.newRun('pilot', 0, 'denseFog', 10, 3);
+  rules.startFight(['drownedOx'], 'fight');
+  rules.fight.status.mistressOfTheTide = 1;
+  rules.fight.hand = [rules.newCard('castOff')];
+  await openRun(page);
+  const resource = page.locator('.resources');
+  await expect(resource).toHaveText(`${de.terms.undertow.name} 4`);
+  const cost = page.locator('[data-card="castOff"] .cost');
+  await expect(cost).toHaveText('1');
+  await action(page, 'sluice').click();
+  await expect(resource).toHaveText(`${de.terms.undertow.name} ${4 + rules.UNDERTOW}`);
+  await expect(cost).toHaveText('0');
+  await expect(action(page, 'sluice')).toHaveCount(0);
+  await expectToFit(page);
+});
+
 test('a large window shows everything larger, but still without scrolling', async ({ page }) => {
   test.skip(isPhone(), 'Only for large windows');
   await page.addInitScript(

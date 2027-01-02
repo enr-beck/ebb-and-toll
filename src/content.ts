@@ -30,6 +30,7 @@ import {
   gainEnergy,
   gainLoot,
   gainThalers,
+  gainUndertow,
   heal,
   healInFight,
   holdTide,
@@ -39,12 +40,14 @@ import {
   living,
   offerCards,
   pick,
+  pilotTide,
   random,
   retrieve,
   run,
   shiftWater,
   spendAllLoot,
   spendLoot,
+  spendUndertow,
   swapHand,
   swapCard,
   turnTide,
@@ -58,6 +61,33 @@ import {
 /* ---------- Names of everything ---------- */
 export type CardId =
   | 'strike'
+  | 'oarStroke'
+  | 'turnOfTheStream'
+  | 'rapids'
+  | 'risingWater'
+  | 'fallingWater'
+  | 'soundingLine'
+  | 'withyStrike'
+  | 'heaveTo'
+  | 'wake'
+  | 'castOff'
+  | 'makeFast'
+  | 'slackWater'
+  | 'undercurrent'
+  | 'crossSea'
+  | 'pentUpWater'
+  | 'shoal'
+  | 'pilotage'
+  | 'counterCurrent'
+  | 'localWaters'
+  | 'secondStream'
+  | 'breakers'
+  | 'maelstrom'
+  | 'neapTide'
+  | 'moonTurn'
+  | 'throughTheStorm'
+  | 'mistressOfTheTide'
+  | 'homePort'
   | 'guard'
   | 'spadeThrust'
   | 'laySod'
@@ -202,11 +232,18 @@ export type StatusId =
   | 'lunarPull'
   | 'compass'
   | 'flatsWalker'
-  | 'seaLegs';
+  | 'seaLegs'
+  | 'localWaters'
+  | 'secondStream'
+  | 'breakers'
+  | 'neapTide'
+  | 'mistressOfTheTide'
+  | 'homePort';
 export type RelicId =
   | 'heirloomSpade'
   | 'wreckersLamp'
   | 'tuningFork'
+  | 'soundingPole'
   | 'amber'
   | 'horseshoe'
   | 'whalebone'
@@ -364,6 +401,7 @@ export const ACHIEVEMENT_IDS = [
   'winWarden',
   'winWrecker',
   'winRinger',
+  'winPilot',
   'allEndings',
   'allLanterns',
   'smallDeck',
@@ -429,7 +467,7 @@ export type OriginalId = (typeof ORIGINAL_IDS)[number];
 export type EndingId = 'dyke' | 'sea' | 'watch' | 'voice';
 
 /* ---------- Heroes ---------- */
-export type HeroId = 'warden' | 'wrecker' | 'ringer';
+export type HeroId = 'warden' | 'wrecker' | 'ringer' | 'pilot';
 interface Hero {
   life: number;
   relic: RelicId;
@@ -487,6 +525,23 @@ export const HEROES: Record<HeroId, Hero> = {
       'hum',
     ],
   },
+  pilot: {
+    life: 76,
+    relic: 'soundingPole',
+    unlockedBy: 'bellFounder',
+    deck: [
+      'strike',
+      'strike',
+      'strike',
+      'strike',
+      'guard',
+      'guard',
+      'guard',
+      'guard',
+      'oarStroke',
+      'turnOfTheStream',
+    ],
+  },
 };
 
 /* ---------- Cards ---------- */
@@ -504,6 +559,10 @@ interface CardBase {
   upgradedCost?: number;
   /* Is gone for the rest of the fight after it was played */
   fades?: boolean;
+  /* How much less it costs in the fight right now */
+  discount?: () => number;
+  /* What its first value grows to in the fight right now */
+  scales?: (values: readonly number[]) => number;
   /* Statuses that it gives, shown as icons on the card */
   gives?: readonly StatusId[];
 }
@@ -1543,6 +1602,340 @@ export const CARDS: Record<CardId, Card> = {
     play: (v) => gainChime(v[0]),
   }),
 
+  /* Pilot */
+  oarStroke: aimed({
+    class: 'pilot',
+    type: 'attack',
+    rarity: 0,
+    cost: 1,
+    values: [7, 3],
+    upgraded: [9, 5],
+    play: (v, enemy) => {
+      attack(enemy, v[0] + (isEbb() ? v[1] : 0));
+    },
+  }),
+  turnOfTheStream: card({
+    class: 'pilot',
+    type: 'skill',
+    rarity: 0,
+    cost: 1,
+    values: [7],
+    upgraded: [10],
+    play: (v) => {
+      block(v[0]);
+      pilotTide();
+    },
+  }),
+  rapids: aimed({
+    class: 'pilot',
+    type: 'attack',
+    rarity: 1,
+    scales: ([base = 0, each = 0]) => base + fight.undertow * each,
+    cost: 1,
+    values: [6, 3],
+    upgraded: [8, 4],
+    play: (v, enemy) => {
+      attack(enemy, v[0] + spendUndertow() * v[1]);
+    },
+  }),
+  risingWater: card({
+    class: 'pilot',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    values: [9],
+    upgraded: [12],
+    play: (v) => {
+      block(v[0]);
+      if (isFlood()) draw(1);
+    },
+  }),
+  fallingWater: aimed({
+    class: 'pilot',
+    type: 'attack',
+    rarity: 1,
+    gives: ['breach'],
+    cost: 1,
+    values: [9, 1],
+    upgraded: [11, 2],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+      if (isEbb()) affect(enemy, 'breach', v[1]);
+    },
+  }),
+  soundingLine: card({
+    class: 'pilot',
+    type: 'skill',
+    rarity: 1,
+    cost: 0,
+    values: [1, 1],
+    upgraded: [1, 3],
+    play: (v) => {
+      draw(v[0]);
+      gainUndertow(v[1]);
+    },
+  }),
+  withyStrike: aimed({
+    class: 'pilot',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    values: [5],
+    upgraded: [6],
+    play: (v, enemy) => {
+      attack(enemy, v[0], isEbb() ? 3 : 2);
+    },
+  }),
+  heaveTo: card({
+    class: 'pilot',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    values: [7, 1],
+    upgraded: [9, 2],
+    play: (v) => {
+      block(v[0]);
+      gainUndertow(v[1]);
+    },
+  }),
+  wake: card({
+    class: 'pilot',
+    type: 'attack',
+    rarity: 1,
+    cost: 1,
+    values: [7, 2],
+    upgraded: [9, 3],
+    play: (v) => {
+      attackAll(v[0]);
+      if (isFlood()) block(living().length * v[1]);
+    },
+  }),
+  castOff: aimed({
+    class: 'pilot',
+    type: 'attack',
+    rarity: 1,
+    discount: () => (fight.turnsNow ? 1 : 0),
+    cost: 1,
+    values: [10],
+    upgraded: [13],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+    },
+  }),
+  makeFast: card({
+    class: 'pilot',
+    type: 'skill',
+    rarity: 1,
+    cost: 1,
+    values: [10],
+    upgraded: [13],
+    play: (v) => {
+      block(v[0]);
+      holdTide(1);
+    },
+  }),
+  slackWater: card({
+    class: 'pilot',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    values: [2],
+    upgraded: [3],
+    play: (v) => {
+      pilotTide();
+      draw(v[0]);
+    },
+  }),
+  undercurrent: card({
+    class: 'pilot',
+    type: 'skill',
+    rarity: 2,
+    scales: ([base = 0, each = 0]) => base + fight.undertow * each,
+    cost: 1,
+    values: [6, 3],
+    upgraded: [8, 4],
+    play: (v) => {
+      block(v[0] + spendUndertow() * v[1]);
+    },
+  }),
+  crossSea: card({
+    class: 'pilot',
+    type: 'attack',
+    rarity: 2,
+    cost: 2,
+    values: [16],
+    upgraded: [21],
+    play: (v) => {
+      const flood = isFlood();
+      attackAll(v[0]);
+      if (flood) pilotTide();
+    },
+  }),
+  pentUpWater: card({
+    class: 'pilot',
+    type: 'skill',
+    rarity: 2,
+    cost: 1,
+    values: [3, 2],
+    upgraded: [5, 2],
+    play: (v) => {
+      gainUndertow(v[0]);
+      holdTide(v[1]);
+    },
+  }),
+  shoal: aimed({
+    class: 'pilot',
+    type: 'skill',
+    rarity: 2,
+    gives: ['breach', 'numb'],
+    cost: 1,
+    values: [2, 2],
+    upgraded: [3, 3],
+    play: (v, enemy) => {
+      affect(enemy, 'breach', v[0]);
+      if (isEbb()) affect(enemy, 'numb', v[1]);
+    },
+  }),
+  pilotage: card({
+    class: 'pilot',
+    type: 'skill',
+    rarity: 2,
+    cost: 0,
+    values: [4],
+    upgraded: [6],
+    play: (v) =>
+      gainEnergy(spendUndertow(Math.min(v[0], fight.undertow - (fight.undertow % 2))) / 2),
+  }),
+  counterCurrent: aimed({
+    class: 'pilot',
+    type: 'attack',
+    rarity: 2,
+    scales: ([base = 0, each = 0]) => base + fight.tideTurns * each,
+    cost: 2,
+    values: [14, 4],
+    upgraded: [18, 5],
+    play: (v, enemy) => {
+      attack(enemy, v[0] + fight.tideTurns * v[1]);
+    },
+  }),
+  localWaters: card({
+    class: 'pilot',
+    type: 'power',
+    rarity: 2,
+    gives: ['localWaters'],
+    cost: 1,
+    values: [6],
+    upgraded: [8],
+    play: (v) => {
+      gain('localWaters', v[0]);
+    },
+  }),
+  secondStream: card({
+    class: 'pilot',
+    type: 'power',
+    rarity: 2,
+    gives: ['secondStream'],
+    cost: 2,
+    values: [1],
+    upgraded: [2],
+    play: (v) => {
+      gain('secondStream', v[0]);
+    },
+  }),
+  breakers: card({
+    class: 'pilot',
+    type: 'power',
+    rarity: 2,
+    gives: ['breakers'],
+    cost: 1,
+    values: [6],
+    upgraded: [9],
+    play: (v) => {
+      gain('breakers', v[0]);
+    },
+  }),
+  maelstrom: card({
+    class: 'pilot',
+    type: 'attack',
+    rarity: 3,
+    scales: ([base = 0, each = 0]) => base + fight.undertow * each,
+    cost: 2,
+    values: [8, 3],
+    upgraded: [10, 4],
+    play: (v) => {
+      attackAll(v[0] + spendUndertow() * v[1]);
+    },
+  }),
+  neapTide: card({
+    class: 'pilot',
+    type: 'skill',
+    rarity: 3,
+    level: 2,
+    upgradedCost: 0,
+    fades: true,
+    gives: ['neapTide'],
+    cost: 1,
+    values: [],
+    upgraded: [],
+    play: () => {
+      gain('neapTide', 1);
+    },
+  }),
+  moonTurn: card({
+    class: 'pilot',
+    type: 'skill',
+    rarity: 3,
+    upgradedCost: 0,
+    fades: true,
+    cost: 1,
+    values: [2],
+    upgraded: [3],
+    play: (v) => {
+      pilotTide();
+      pilotTide();
+      draw(v[0]);
+    },
+  }),
+  throughTheStorm: aimed({
+    class: 'pilot',
+    type: 'attack',
+    rarity: 3,
+    level: 5,
+    discount: () => fight.tideTurns,
+    cost: 3,
+    values: [30],
+    upgraded: [40],
+    play: (v, enemy) => {
+      attack(enemy, v[0]);
+    },
+  }),
+  mistressOfTheTide: card({
+    class: 'pilot',
+    type: 'power',
+    rarity: 3,
+    upgradedCost: 2,
+    gives: ['mistressOfTheTide'],
+    cost: 3,
+    values: [],
+    upgraded: [],
+    play: () => {
+      gain('mistressOfTheTide', 1);
+    },
+  }),
+  homePort: card({
+    class: 'pilot',
+    type: 'power',
+    rarity: 3,
+    level: 8,
+    gives: ['homePort'],
+    cost: 2,
+    values: [3],
+    upgraded: [4],
+    play: (v) => {
+      gain('homePort', v[0]);
+    },
+  }),
+
   /* For everybody */
   lanternLight: card({
     class: 'any',
@@ -1662,7 +2055,7 @@ export const CARDS: Record<CardId, Card> = {
     upgraded: [19],
     play: (v) => {
       attackAll(v[0]);
-      if (isEbb()) turnTide();
+      if (!fight.flood) turnTide();
       fight.tideLeft = 3;
     },
   }),
@@ -1880,6 +2273,13 @@ export const RELICS: Record<RelicId, Relic> = {
     fightStart: () => {
       gainChime(3);
       gainBlock(8);
+    },
+  },
+  soundingPole: {
+    rarity: 0,
+    fightStart: () => {
+      gainUndertow(4);
+      gainBlock(10);
     },
   },
   amber: { rarity: 1, won: () => heal(4) },

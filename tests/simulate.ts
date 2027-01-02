@@ -31,7 +31,12 @@ function score() {
   for (const [id, value] of Object.entries(fight.status))
     if (value && !(rules.HARMFUL as string[]).includes(id)) score += Math.min(12, value * 3) + 5;
   return (
-    score + fight.chime * 1.6 + fight.loot * 1.5 + fight.hand.length * 1.2 + fight.energy * 1.5
+    score +
+    fight.undertow * 1.5 +
+    fight.chime * 1.6 +
+    fight.loot * 1.5 +
+    fight.hand.length * 1.2 +
+    fight.energy * 1.5
   );
 }
 
@@ -70,6 +75,16 @@ function playTurn() {
           best = result;
           move = [index, target];
         }
+      }
+    }
+    /* Turning the tide by hand counts as a move, too */
+    if (rules.canCallTide()) {
+      rules.openSluice();
+      const result = score();
+      restore();
+      if (result > best + 0.01) {
+        rules.openSluice();
+        continue;
       }
     }
     if (!move) return;

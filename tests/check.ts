@@ -604,6 +604,79 @@ for (const [id, { at }] of Object.entries(TRUTHS)) {
   assert.equal(readChronicle({}).rungholt, false);
 }
 
+/* ---------- The pilot: every change of the tide gives her undertow ---------- */
+{
+  const start = (...hand: CardId[]) => {
+    rules.newRun('pilot', 0, 'denseFog', 10, 5);
+    rules.run.relics = [];
+    rules.startFight(['drownedOx'], 'fight');
+    const { fight } = rules;
+    Object.assign(fight, { energy: 9, flood: false, tideLeft: 2 });
+    fight.hand = hand.map((id) => rules.newCard(id));
+    Object.assign(fight.enemies[0]!, { life: 200, maxLife: 200, block: 0 });
+    return fight;
+  };
+  const dealt = () => 200 - rules.fight.enemies[0]!.life;
+
+  let fight = start('turnOfTheStream', 'rapids');
+  rules.play(0);
+  assert.deepEqual([fight.flood, fight.undertow, fight.block], [true, rules.UNDERTOW, 7]);
+  rules.play(0);
+  assert.deepEqual([fight.undertow, dealt()], [0, 6 + rules.UNDERTOW * 3]);
+
+  /* Nobody else gathers it */
+  rules.newRun('warden', 0, 'denseFog', 10, 5);
+  rules.startFight(['drownedOx'], 'fight');
+  rules.turnTide();
+  assert.equal(rules.fight.undertow, 0);
+
+  /* Her cards turn the tide only so often in a turn, or the moonstone would give energy without end */
+  fight = start('turnOfTheStream', 'turnOfTheStream', 'turnOfTheStream');
+  rules.run.relics = ['moonstone'];
+  for (let i = 0; i < 3; i++) rules.play(0);
+  assert.deepEqual([fight.ownTurns, fight.flood, fight.energy], [rules.MAX_OWN_TURNS, false, 10]);
+  assert.equal(fight.block, 21, 'the rest of the card still works');
+
+  /* At neap tide, cards work as at ebb and at flood */
+  fight = start('neapTide', 'oarStroke', 'risingWater');
+  rules.play(0);
+  rules.play(0);
+  assert.equal(dealt(), 10);
+  const { length } = fight.hand;
+  rules.play(0);
+  assert.equal(fight.hand.length, length, 'draws a card as at flood');
+
+  /* Two cards get cheaper when the tide turns, but never below nothing */
+  fight = start('castOff', 'throughTheStorm');
+  const costs = () => fight.hand.map(rules.costNow);
+  assert.deepEqual(costs(), [1, 3]);
+  rules.turnTide();
+  assert.deepEqual(costs(), [0, 2]);
+  for (let i = 0; i < 4; i++) rules.turnTide();
+  assert.deepEqual(costs(), [0, 0]);
+
+  /* The Mistress of the Tide turns it once per turn, and the sluice waits for its own use */
+  fight = start('mistressOfTheTide');
+  rules.openSluice();
+  assert.equal(fight.tideTurns, 0);
+  rules.play(0);
+  rules.openSluice();
+  rules.openSluice();
+  assert.equal(fight.tideTurns, 1);
+  rules.run.buildings = ['sluice'];
+  rules.openSluice();
+  rules.openSluice();
+  assert.equal(fight.tideTurns, 2);
+
+  /* A fight saved before there was a pilot goes on */
+  rules.newRun('ringer', 0, 'denseFog', 10, 5);
+  rules.startFight(['drownedOx'], 'fight');
+  const old = JSON.parse(JSON.stringify(rules.run)) as { fight: object };
+  const added = Object.keys(rules.NO_TIDES);
+  old.fight = Object.fromEntries(Object.entries(old.fight).filter(([key]) => !added.includes(key)));
+  assert.equal(readRun(old)?.fight?.undertow, 0);
+}
+
 /* ---------- Styles: the build merges `translate` and the like into `transform`, in the wrong order ---------- */
 {
   const css = read('src/style.css').replace(/\/\*[^]*?\*\//g, '');

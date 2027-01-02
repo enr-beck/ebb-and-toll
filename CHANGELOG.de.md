@@ -2,6 +2,14 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.39] - 2027-01-02 01:55 UTC - Die Lotsin
+
+### Neu
+
+- Eine vierte Klasse: Die Lotsin lässt die Gezeit selbst kippen, und jeder Wechsel gibt ihr Sog für große Schläge oder dicken Block
+- 27 Karten, ein Relikt und ein Erfolg nur für sie
+- Der Glockengießer in der letzten Nacht von Rungholt schaltet sie frei
+
 ## [0.1.38] - 2027-01-02 01:46 UTC - Die letzte Nacht von Rungholt
 
 ### Neu

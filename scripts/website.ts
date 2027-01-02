@@ -16,7 +16,7 @@ import * as rules from '../src/rules.ts';
 import { texts } from './website-texts.ts';
 
 const OUT = 'dist/website';
-const HEROES = ['warden', 'wrecker', 'ringer'] as const satisfies HeroId[];
+const HEROES = ['warden', 'wrecker', 'ringer', 'pilot'] as const satisfies HeroId[];
 /* Cards that work differently at ebb and at flood */
 const TIDE_CARDS = ['laySod', 'offshoreWind', 'floodWall'] as const satisfies CardId[];
 const WIDE = { width: 1600, height: 900 };
@@ -102,6 +102,7 @@ const heroes = {
   warden: await save('warden', await draw(heroPicture('warden'), { width: 400, height: 200 })),
   wrecker: await save('wrecker', await draw(heroPicture('wrecker'), { width: 400, height: 200 })),
   ringer: await save('ringer', await draw(heroPicture('ringer'), { width: 400, height: 200 })),
+  pilot: await save('pilot', await draw(heroPicture('pilot'), { width: 400, height: 200 })),
 };
 const features = {
   terp: await save('terp', await place(terpPicture(['smithy', 'chapel', 'beacon', 'sluice']), 225)),

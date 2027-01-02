@@ -153,6 +153,12 @@ const STATUS_ICONS: Record<StatusId, IconId> = {
   compass: 'compass',
   flatsWalker: 'steps',
   seaLegs: 'anchor',
+  localWaters: 'turf',
+  secondStream: 'undertow',
+  breakers: 'storm',
+  neapTide: 'level',
+  mistressOfTheTide: 'moon',
+  homePort: 'house',
 };
 /* Statuses that the rulebook explains. All others come from a single card each. */
 const COMMON: readonly StatusId[] = [
@@ -324,6 +330,7 @@ function cardText(copy: Offer, live: boolean) {
   const tide = (name: string, isNow: boolean, classes: string) => (_: string, text: string) =>
     `<span class="${classes} ${live && isNow ? 'on' : ''}">${name}: ${text}</span>`;
   const flood = live && rules.isFlood();
+  const ebb = live && rules.isEbb();
   let text = escape(texts.cards[copy.id].text)
     .replace(/\{([db]?)(\d)\}/g, (_, kind: string, index: string) => {
       const value = at(values, Number(index));
@@ -334,23 +341,32 @@ function cardText(copy: Offer, live: boolean) {
           : rules.blockValue(value);
       return now(value, result);
     })
-    .replace(/\[E:(.*?)\]/g, tide(texts.card.ebb, !flood, 'at-ebb'))
+    .replace(/\[E:(.*?)\]/g, tide(texts.card.ebb, ebb, 'at-ebb'))
     .replace(/\[F:(.*?)\]/g, tide(texts.card.flood, flood, 'at-flood'));
   if (live && copy.id === 'dykeBreach') text += ` (${rules.attackValue(fight.block, onlyEnemy())})`;
   if (live && copy.id === 'driftwoodClub')
     text += ` (${rules.attackValue(at(values, 0) + Math.min(10, run.wood), onlyEnemy())})`;
+  if (live && card.scales) {
+    const value = card.scales(values);
+    const result =
+      card.type === 'attack'
+        ? rules.attackValue(value, card.aimed ? onlyEnemy() : null)
+        : rules.blockValue(value);
+    text += ` (${result})`;
+  }
   return text + (card.fades ? ` ${texts.card.fades}` : '');
 }
 /* Explains the words that the text of the card uses */
 function cardTerms({ id }: Offer): Named[] {
   const { text } = texts.cards[id];
-  const { block, loot, chime, fades, ebb, flood } = texts.terms;
+  const { block, loot, chime, undertow, fades, ebb, flood } = texts.terms;
   const uses = (word: string) => new RegExp(`\\b${word}\\b(?!-)`, 'i').test(text);
   return [
     ...[
       { ...block, sign: token('shield') },
       { ...loot, sign: token('coin') },
       { ...chime, sign: token('bell') },
+      { ...undertow, sign: token('undertow') },
     ].filter(({ name }) => uses(name)),
     ...(CARDS[id].fades || uses(fades.name) ? [{ ...fades, sign: token('fades') }] : []),
     ...(text.includes('[E:') ? [ebb] : []),
@@ -395,7 +411,7 @@ const cardPicture = (id: CardId) =>
   `<svg viewBox="0 0 160 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${CARD_ART[id]}</svg>`;
 function cardHtml(copy: Offer & { free?: boolean }, options: CardOptions = {}) {
   const card = CARDS[copy.id];
-  const cost = rules.costOf(copy);
+  const cost = options.live ? rules.costNow({ key: 0, ...copy }) : rules.costOf(copy);
   const tag = options.do ? 'button' : 'div';
   const action = options.do
     ? `type="button" data-do="${options.do}" data-value="${options.value ?? ''}"`
@@ -554,7 +570,7 @@ function enemyHtml(enemy: rules.Enemy) {
     ${lifeHtml(enemy.life, enemy.maxLife, enemy.block)}<div class="figure-name">${escape(name)}</div><div class="status">${statusHtml(enemy.status)}</div></div>`;
 }
 function playerHtml() {
-  const { loot, chime } = texts.terms;
+  const { loot, chime, undertow } = texts.terms;
   const chimes = Array.from(
     { length: rules.MAX_CHIME },
     (_, i) => `<i class="${i < fight.chime ? 'on' : ''}"></i>`,
@@ -565,6 +581,9 @@ function playerHtml() {
       : '') +
     (run.hero === 'wrecker' || fight.loot
       ? `<span ${tipFor(loot)}>${loot.name} ${fight.loot}</span>`
+      : '') +
+    (run.hero === 'pilot' || fight.undertow
+      ? `<span ${tipFor(undertow)}>${undertow.name} ${fight.undertow}</span>`
       : '');
   const companions = each(run.companions, (id) => {
     const { name, text } = texts.companions[id];
@@ -617,7 +636,7 @@ function fightHtml() {
       ? `<div class="hint"><span>${isTouch() && chronicle.hints === 1 ? texts.touch.playing : at(hints, chronicle.hints)}</span>${mainButton('hint', chronicle.hints < hints.length - 1 ? texts.common.next : texts.understood)}</div>`
       : lessonHtml('call');
   return `<div class="battle">
-    <div class="tide-bar" ${tipFor(t.tide)}>${icon('wave')}<b>${rules.isFlood() ? texts.card.flood : texts.card.ebb}</b><span class="dots">${'<i></i>'.repeat(Math.max(0, fight.tideLeft))}</span>${rules.canOpenSluice() ? plainButton('sluice', t.sluice) : ''}</div>
+    <div class="tide-bar" ${tipFor(t.tide)}>${icon('wave')}<b>${fight.flood ? texts.card.flood : texts.card.ebb}</b><span class="dots">${'<i></i>'.repeat(Math.max(0, fight.tideLeft))}</span>${rules.canCallTide() ? plainButton('sluice', t.turnTide) : rules.canOpenSluice() ? plainButton('sluice', t.sluice) : ''}</div>
     ${hint}
     <div class="field">${playerHtml()}<div class="enemies">${each(rules.living(), enemyHtml)}</div></div>
     <div class="bottom">
@@ -1159,6 +1178,7 @@ function rulebookHtml() {
     relicPicture('conch'),
     lootPicture('loot'),
     lootPicture('bell'),
+    token('undertow', 'lasting'),
   ];
   return wideSheet(
     `<div class="between top"><h2>${t.title}</h2>${close}</div><p class="prose">${t.goal}</p>
@@ -1166,7 +1186,7 @@ function rulebookHtml() {
     ${section(t.cards, rarities + classes + entry(t.forAll, swatch('cost-only')) + types + list([terms.fades, t.upgraded], [token('fades'), token('upgrade', 'help')]), (isTouch() ? texts.touch : t).cardsIntro)}
     ${section(t.companions, list(companionRules, [companionPicture('nisPuk'), token('hand', 'lasting'), token('moon')]))}
     ${section(t.places, places + entry(t.terp, token('house', 'help')))}
-    ${section(t.supplies, list([bar.life, bar.lanterns, bar.thalers, bar.wood, t.relics, terms.loot, terms.chime], supplySigns))}
+    ${section(t.supplies, list([bar.life, bar.lanterns, bar.thalers, bar.wood, t.relics, terms.loot, terms.chime, terms.undertow], supplySigns))}
     ${section(
       t.statuses,
       each(COMMON, (id) => entry(texts.status[id], statusSign(id))),
