@@ -1674,6 +1674,36 @@ const de = {
       text: 'So heißt ein Stein mit einem natürlichen Loch. Wer einen findet, hat Glück, sagt man an der Küste. In Russland hängte man solche Steine auf den Hof, damit der Hausgeist Kikimora den Hühnern nichts tat.',
       more: 'Steine mit Loch galten in vielen Ländern als Schutz. In Großbritannien heißen sie Hexensteine. An einer Schnur über dem Bett oder über dem Pferd sollten sie Albträume fernhalten.\nWoher das Loch kam, erklärte man sich mit Schlangen, die den Stein mit ihrem Speichel oder ihren Zungen durchbohrt haben sollten. In Wahrheit war es das Wasser.',
     },
+    mejerMap: {
+      name: 'Mejers Karte',
+      text: 'Kein Bild zeigt Rungholt, wie es war. Die bekannteste Karte zeichnete Johannes Mejer aus Husum im 17. Jahrhundert, rund dreihundert Jahre nach der Flut. Sie soll Nordfriesland im Jahr 1240 zeigen, mit allem Land, das später unterging.',
+      more: 'Woher Mejer das wissen wollte, ist unklar. Angeblich hatte er eine alte Vorlage, aber niemand kennt sie. Die Küsten seiner eigenen Zeit vermaß er wirklich, für die alten Zeiten verließ er sich auf Schätzungen und darauf, was man ihm erzählte.\n1652 erschienen seine Karten in einer großen Landesbeschreibung. Der Verlag Blaeu in Amsterdam übernahm sie in seinen Atlas, und so wanderte Rungholt auf Karten in aller Welt. Genau ist seine Karte nicht: Rungholt liegt darauf weiter nördlich, als Andreas Busch es später im Watt fand.',
+    },
+    busch: {
+      name: 'Der Bauer, der Rungholt suchte',
+      text: 'Andreas Busch war Landwirt auf Nordstrand. 1921 stieß er im Watt bei der Hallig Südfall auf Spuren von Rungholt: Warften, Brunnen, Wege, Gräben und sogar Pflugfurchen. Er suchte weiter bis zu seinem Tod im Jahr 1972.',
+      more: 'Die Strömung hatte freigelegt, was jahrhundertelang unter dem Schlick lag, und nahm es oft bald wieder mit. Busch vermaß und kartierte darum, was er sah. Aus den Resten von rund hundert Brunnen schätzte er, dass dort mindestens 1.500 Menschen gelebt hatten.\nSein wichtigster Fund waren 1922 die Balken von zwei hölzernen Sielen, durch die das Wasser bei Ebbe aus dem Land ablief. Schätze fand er nie.',
+    },
+    finds: {
+      name: 'Funde aus dem Watt',
+      text: 'Im Museum in Husum liegt, was das Watt bei Rungholt hergegeben hat: einfache Krüge, aber auch ein vergoldeter Dolch aus Spanien, eine maurische Vase und eine Pilgerrassel aus Zinn. Rund ein Drittel der gefundenen Keramik kam von weit her.',
+      more: 'Sogar einen Schädel gab das Watt frei, und nach Funden aus Rungholt hat man den Kopf eines Mannes nachgebildet.\nZu einer Flöte aus Ton erzählt man eine eigene Geschichte: Im Zweiten Weltkrieg soll ein abgeschossener englischer Pilot auf ihr gespielt haben, bis die Gräfin, die allein mit ihren Leuten auf Südfall lebte, ihn hörte und versteckte.\nSelbst suchen darf man dort nicht. Das Gebiet ist seit 1973 geschützt, und wer zufällig etwas findet, muss es melden.',
+    },
+    church: {
+      name: 'Die Kirche im Watt',
+      text: '2023 fanden Forscher bei der Hallig Südfall eine Kirche, ohne einen Stein davon zu sehen. Sie zogen Messgeräte über den Schlick, und auf dem Bildschirm erschien ein Grundriss: etwa 40 mal 15 Meter, mit einer runden Apsis.',
+      more: 'Danach gruben sie nach. Viel Zeit bleibt dafür nicht, denn das geht nur bei Ebbe, in einem Metallrahmen von einem Meter Seitenlänge. In sieben solchen Löchern kamen geformte Ziegel, Metall und mittelalterliche Keramik zutage.\nDie Kirche stand auf einer Warft, die zu einer zwei Kilometer langen Kette gehört. Wahrscheinlich war sie eine der Hauptkirchen der Edomsharde, des Bezirks, zu dem Rungholt gehörte. In der Nähe fand man noch zwei kleinere.',
+    },
+    will: {
+      name: 'Das Testament von 1345',
+      text: 'Auf der Rückseite eines Hamburger Testaments von 1345 steht eine Adresse: „Edomsharde, Kirchspiel Rungholt, Richter, Ratsleute, Geschworene, Thedo Bonisson samt Erben“. Eine ältere Erwähnung von Rungholt kennt man nicht.',
+      more: 'Jahrhundertelang wusste niemand davon. Der Historiker Albert Panten entdeckte die Zeilen im Hamburger Staatsarchiv, wo das Testament noch heute liegt.\nSie verraten mehr, als man denkt: Rungholt hatte eine eigene Kirche, denn es war ein Kirchspiel. Es gab Richter und Ratsleute, und es gab mindestens eine Familie mit Verbindungen nach Hamburg. Siebzehn Jahre später war alles fort.',
+    },
+    ballad: {
+      name: 'Trutz, blanke Hans',
+      text: '„Heut bin ich über Rungholt gefahren“, beginnt die Ballade, die Rungholt berühmt machte. Detlev von Liliencron schrieb sie 1882, als er auf Pellworm in der Verwaltung arbeitete. Ihr Titel ist ein Spottruf an die Nordsee.',
+      more: 'Bei Liliencron liegt ein Ungeheuer auf dem Grund des Ozeans. Sechs Stunden atmet es ein und sechs Stunden aus, so entstehen Ebbe und Flut. Einmal in jedem Jahrhundert holt es tief Luft:\n„Ein einziger Schrei – die Stadt ist versunken, und Hunderttausende sind ertrunken.“\nDas ist Dichtung. In Rungholt lebten eher tausend Menschen, und so reich wie das alte Rom war es nie. Selbst das Alter der Ruinen wechselt: In manchen Ausgaben ging die Stadt vor fünfhundert Jahren unter, in anderen vor sechshundert.',
+    },
   },
   floods: {
     1362: {
@@ -1702,6 +1732,9 @@ const de = {
     rungholt: 'Nach der Karte von Joan Blaeu, 1662',
     strand: 'Nach dem alten Kupferstich „Die erschreckliche Wasser-Fluth“',
     klabautermann: 'Nach dem Bild von Anton von Werner in „Zur See“, 1885',
+    mejerMap: 'Ausschnitt nach Johannes Mejers „Landtcarte Von dem Alten Nortfrieslande Anno 1240“',
+    will: 'Nach der Rückseite des Testaments von 1345',
+    busch: 'Hier liegen die versunkenen Warften, rund um die Hallig Südfall',
   },
   turningPoints: [
     {

@@ -1,5 +1,5 @@
-/* Pictures for what is true behind the game, as SVG of 320 x 176: old originals, drawn again in the style of
-   the game. Their titles are in src/lang/, where they come from is in planning/phase-004-grain-of-truth.md. */
+/* Pictures for what is true behind the game, as SVG of 320 x 176: originals, drawn again in the style of the
+   game. Their titles are in src/lang/, where they come from is in planning/phase-004 and phase-005. */
 import type { OriginalId } from './content.ts';
 import { darker, dots, l, lighter, o, p, scatter } from './draw.ts';
 import { bell, EARTH_DARK, FOAM, GLOW, house, SEA, SEA_DARK, WOOD, WOOD_DARK } from './things.ts';
@@ -401,10 +401,222 @@ const FLOOD =
     'opacity=".7"',
   );
 
+/* ---------- Johannes Mejer's map of the old North Frisia, around Rungholt ---------- */
+
+const OLD_LAND = [
+  'M75 10L110 -9H664L668 40Q640 90 596 140 560 140 520 130 330 108 290 122 190 124 130 95 80 95 45 82 50 40 75 10z',
+  'M50 112Q110 102 150 108 190 160 190 192 120 204 80 222 20 228 -10 240V150Q20 130 50 112z',
+  'M290 137Q420 120 520 144 552 165 544 215 562 290 552 340 566 390 538 430 490 490 470 470 440 520 400 494 350 534 280 510 190 544 90 555 40 520 20 480 L-10 440V256Q80 238 150 226 210 222 258 210 262 160 290 137z',
+  'M604 228Q680 206 740 217 800 250 785 290 770 330 748 366 700 384 680 404 620 380 582 378 570 330 578 290 590 250 604 228z',
+  'M672 10Q720 0 770 10 820 60 808 100 790 170 740 192 680 210 634 200 606 170 604 148 646 90 672 50z',
+  'M806 -9H1000Q1010 40 960 58 890 90 834 74z',
+  'M884 96Q960 58 1040 66 1108 54 1112 130 1060 174 1000 170 950 190 900 210 870 246 824 260 788 215 804 162 820 138 884 96z',
+  'M986 190Q1060 184 1130 138 1190 150 1246 245 1200 288 1130 300 1000 280 978 240z',
+  'M838 274Q870 246 930 260 1000 274 1004 304 1012 360 1002 450L1000 526Q900 536 840 512 780 518 722 480 726 450 708 418 754 388 766 352 800 356 838 274z',
+  'M1034 334Q1150 326 1190 310 1250 314 1290 370V470Q1230 480 1190 518 1130 542 1046 508 1018 440 1032 390z',
+  'M1110 -9H1290V84Q1200 104 1122 84z',
+  'M1262 165H1290V286L1258 240z',
+  'M-10 650Q60 612 150 626 190 670 182 720H-10z',
+  'M208 720Q230 652 290 632 390 645 414 720z',
+  'M430 666Q480 634 520 592 570 632 650 607 710 622 712 720H440z',
+  'M752 602Q800 562 850 572 930 590 940 640 958 680 942 720H756z',
+  'M958 602Q1000 552 1060 562 1108 600 1102 720H966z',
+  'M1118 612Q1180 582 1250 622L1290 640V720H1118z',
+];
+/* The one that everybody looks for */
+const RUNGHOLT =
+  'M584 388Q630 390 684 416 708 450 704 484 650 482 612 532 560 528 514 522 540 470 562 430z';
+const spire = (x: number, y: number) =>
+  p(`M${x - 5} ${y}V${y - 26}L${x} ${y - 52} ${x + 5} ${y - 26}V${y}z`, INK) +
+  p(`M${x + 4} ${y}V${y - 14}L${x + 12} ${y - 22} ${x + 24} ${y - 14}V${y}z`, INK) +
+  o(x - 8, y - 2, 9, 9, '#f5ead0', `stroke="${INK}" stroke-width="4"`);
+const tree = (x: number, y: number) =>
+  l(`M${x - 10} ${y}H${x + 14}M${x} ${y}V${y - 12}`, INK, 3) +
+  p(
+    `M${x} ${y - 34}Q${x + 13} ${y - 20} ${x} ${y - 8} ${x - 13} ${y - 20} ${x} ${y - 34}z`,
+    '#7d9468',
+  ) +
+  l(`M${x} ${y - 34}Q${x + 13} ${y - 20} ${x} ${y - 8}`, INK, 3);
+const coast = (d: string, fill: string) =>
+  p(d, '#5d7f84', 'transform="translate(4 9)"') + p(d, fill) + l(d, INK, 6);
+const OLD_MAP =
+  `<g transform="scale(.25)">${
+    p('M0 0H1280V704H0z', '#a9c4bf') +
+    /* Water is hatched here, and the land is left empty */
+    scatter(520, 11, (random) => {
+      const [x, y, length] = [random() * 1260, random() * 704, 20 + random() * 60];
+      return l(`M${x.toFixed(0)} ${y.toFixed(0)}h${length.toFixed(0)}`, '#5d7f84', 3);
+    }) +
+    OLD_LAND.map((d) => coast(d, '#f1e6c8')).join('') +
+    coast(RUNGHOLT, '#ffd98a') +
+    l('M250 300Q262 360 292 402L350 368M292 402Q262 440 270 470M706 420L758 378', INK, 6) +
+    /* The dotted line is the way for ships */
+    l('M30 590Q300 556 520 570 700 530 980 545L1290 560', INK, 6, 'stroke-dasharray=".1 15"') +
+    [
+      [140, 42],
+      [300, 124],
+      [556, 128],
+      [256, 268],
+      [94, 318],
+      [176, 448],
+      [20, 470],
+      [784, 134],
+      [854, 322],
+      [1118, 288],
+      [1064, 468],
+      [1188, 84],
+      [604, 424],
+      [468, 660],
+      [996, 650],
+    ]
+      .map(([x = 0, y = 0]) => spire(x, y))
+      .join('') +
+    [
+      [256, 92],
+      [420, 60],
+      [700, 50],
+      [640, 160],
+      [350, 200],
+      [430, 340],
+      [516, 300],
+      [190, 400],
+      [90, 530],
+      [350, 480],
+      [470, 440],
+      [676, 368],
+      [650, 250],
+      [960, 350],
+      [930, 490],
+      [850, 236],
+      [1170, 470],
+      [1230, 420],
+      [850, 640],
+      [100, 690],
+      [320, 690],
+      [660, 680],
+      [1190, 660],
+      [676, 466],
+    ]
+      .map(([x = 0, y = 0]) => tree(x, y))
+      .join('') +
+    name(36, 180, 46, 'Hoge') +
+    name(304, 272, 50, 'Pelworm') +
+    name(588, 318, 46, 'EDOM', 'textLength="172" font-style="normal"') +
+    name(772, 424, 46, 'HERDE', 'textLength="216" font-style="normal"') +
+    name(1000, 236, 42, 'HERDE', 'textLength="186" font-style="normal"') +
+    name(858, 148, 40, 'BELTRING', 'textLength="222" font-style="normal"') +
+    /* Set into the water below it, because its island is too small for larger letters */
+    `<g stroke="#f5ead0" stroke-width="12" paint-order="stroke" stroke-linejoin="round">${name(470, 590, 62, 'Rungholt')}</g>`
+  }</g>` +
+  p('M0 0H320V176H0zM5 5V171H315V5z', INK, 'fill-rule="evenodd" opacity=".85"') +
+  l('M9 9H311V167H9z', INK, 1);
+
+/* ---------- The back of a will from 1345, with Rungholt in its address ---------- */
+
+const written = (x: number, y: number, text: string, more = '') =>
+  `<text x="${x}" y="${y}" font-size="27" fill="#2a1c14" font-family="var(--title-font)" ${more}>${text}</text>`;
+const WILL =
+  p('M0 0H320V176H0z', '#2b1d14') +
+  p(
+    'M6 8L40 5 92 9 150 5 214 8 262 4 314 9 311 50 315 92 310 132 314 170 268 167 206 172 150 167 84 171 38 167 7 171 10 120 5 74z',
+    '#d9a866',
+  ) +
+  p('M30 14Q120 8 214 14 226 60 214 130 120 150 34 150 22 80 30 14z', '#e6bd7e') +
+  /* Stains, darkest at the right as in the original */
+  scatter(420, 5, (random) => {
+    const [x, y, size] = [222 + random() * 84, 12 + random() * 150, 0.6 + random() * 2.6];
+    return o(
+      +x.toFixed(0),
+      +y.toFixed(0),
+      +size.toFixed(1),
+      +(size * 0.8).toFixed(1),
+      '#7a4e2c',
+      'opacity=".4"',
+    );
+  }) +
+  scatter(170, 9, (random) => {
+    const [x, y, size] = [10 + random() * 24, 12 + random() * 150, 0.5 + random() * 2.2];
+    return o(
+      +x.toFixed(0),
+      +y.toFixed(0),
+      +size.toFixed(1),
+      +(size * 0.8).toFixed(1),
+      '#8a5a34',
+      'opacity=".35"',
+    );
+  }) +
+  p('M228 88Q236 82 246 88 250 104 242 112 230 114 226 104z', '#3a2418', 'opacity=".6"') +
+  p('M262 116Q272 110 280 120 280 134 268 136 258 130 262 116z', '#3a2418', 'opacity=".55"') +
+  l('M216 8Q219 90 215 170M8 92Q160 96 312 91', '#a87640', 1.2, 'opacity=".7"') +
+  o(176, 64, 70, 17, GLOW, 'opacity=".6"') +
+  `<g transform="rotate(-1.5 160 88)">${
+    written(28, 42, 'Edemisherde') +
+    written(28, 73, 'parrochia Rungheholte') +
+    written(28, 104, 'judices consiliarij iurati') +
+    written(18, 135, 'Thedo bonisß') +
+    written(28, 162, 'cum heredibus')
+  }</g>`;
+
+/* ---------- Where the terps of Rungholt lie today, around Hallig Südfall ---------- */
+
+const TODAY = [
+  'M140 160Q170 152 200 148 205 130 215 128 245 125 262 108L287 106 284 128 288 142 270 170 265 200 250 235Q220 248 185 248 160 235 145 205 135 190 140 160z',
+  'M455 205Q475 180 490 168 540 165 585 160L610 165V225L590 235 580 270Q545 295 520 302 490 305 428 290L426 280 440 250 425 222z',
+  'M392 102L420 98 440 102 545 64 548 68 465 104 445 124 410 118z',
+  'M500 40L545 65Q565 100 610 115V40z',
+  'M30 62Q50 75 85 60 95 65 92 80 112 95 100 106L82 104 60 82 32 76z',
+  'M27 176Q36 164 49 172 46 182 32 182z',
+  'M296 292Q314 281 332 290 324 302 310 304z',
+  'M-4 335Q20 345 22 375L30 400H-4z',
+  'M530 400Q560 360 610 350V400z',
+];
+const sunkenTerps = (x: number, y: number) =>
+  [
+    [0, -7],
+    [-9, 6],
+    [9, 6],
+  ]
+    .map(([dx = 0, dy = 0]) =>
+      o(x + dx, y + dy, 5.4, 4.4, GLOW, 'stroke="#7a3a2a" stroke-width="2"'),
+    )
+    .join('');
+const place = (x: number, y: number, text: string, size = 23) =>
+  `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="#f4f8f2" stroke="#1b4a53" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${text}</text>`;
+const SITE =
+  p('M0 0H320V176H0z', '#37858a') +
+  `<g transform="translate(0 -30) scale(.5334)">${
+    /* The mudflats, and the deeper water between them */
+    p('M0 56H600V390H0z', '#a09874') +
+    l('M-10 280Q90 250 130 300 200 345 260 356 340 372 400 345 470 340 610 340', '#37858a', 34) +
+    l(
+      'M-10 130Q70 140 110 190 130 240 150 310M350 340Q330 250 360 190 380 140 340 50',
+      '#37858a',
+      22,
+    ) +
+    l('M260 270Q280 240 340 230M400 320Q410 220 380 180', '#4f9a9c', 8) +
+    TODAY.map(
+      (d) => p(d, '#4f6b38', 'transform="translate(2 5)"') + p(d, '#8fa356') + l(d, '#c9cf8f', 2.5),
+    ).join('') +
+    o(304, 292, 56, 38, GLOW, 'opacity=".28"') +
+    sunkenTerps(284, 272) +
+    sunkenTerps(280, 308) +
+    sunkenTerps(326, 316) +
+    place(156, 204, 'Pellworm', 25) +
+    place(456, 240, 'Nordstrand', 25) +
+    place(34, 134, 'Hooge') +
+    place(342, 290, 'Südfall') +
+    place(96, 276, 'Grote Rungholt') +
+    place(92, 320, 'Lütke Rungholt') +
+    place(346, 330, 'Niedam')
+  }</g>`;
+
 const PICTURES: Record<OriginalId, string> = {
   rungholt: MAP,
   strand: FLOOD,
   klabautermann: KLABAUTERMANN,
+  mejerMap: OLD_MAP,
+  will: WILL,
+  busch: SITE,
 };
 export const truthPicture = (id: OriginalId) =>
   `<svg viewBox="0 0 320 176" aria-hidden="true">${PICTURES[id]}</svg>`;

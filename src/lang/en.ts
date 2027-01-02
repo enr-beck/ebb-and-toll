@@ -1596,6 +1596,36 @@ const en: Texts = {
       text: 'This is a stone with a natural hole. Finding one brings luck, people say on the coast. In German it is called “Hühnergott”, chicken god: in Russia such stones were hung up in the yard so that the house spirit Kikimora would not harm the chickens.',
       more: 'Stones with a hole were thought to protect people in many countries. In Britain they are also called witch stones. On a string above the bed or above a horse, they were meant to keep nightmares away.\nPeople explained the hole with snakes that were said to have pierced the stone with their saliva or their tongues. In truth it was the water.',
     },
+    mejerMap: {
+      name: 'Mejer’s Map',
+      text: 'No picture shows Rungholt as it was. The best-known map was drawn by Johannes Mejer from Husum in the 17th century, some three hundred years after the flood. It is meant to show North Frisia in the year 1240, with all the land that was lost later.',
+      more: 'How Mejer could know this is unclear. He is said to have had an old original, but nobody knows it. He really did survey the coasts of his own time, but for the old days he relied on estimates and on what people told him.\nIn 1652 his maps appeared in a large description of the country. The publisher Blaeu in Amsterdam took them over into his atlas, and so Rungholt travelled the world on maps. His map is not exact: it has Rungholt further north than where Andreas Busch later found it in the mudflats.',
+    },
+    busch: {
+      name: 'The Farmer Who Searched for Rungholt',
+      text: 'Andreas Busch was a farmer on Nordstrand. In 1921 he came across traces of Rungholt in the mudflats near Hallig Südfall: terps, wells, paths, ditches and even plough furrows. He went on searching until his death in 1972.',
+      more: 'The currents had laid bare what had been under the mud for centuries, and often soon carried it off again. So Busch measured and mapped what he saw. From the remains of about a hundred wells he estimated that at least 1,500 people had lived there.\nHis most important find, in 1922, were the beams of two wooden sluices through which the water ran off the land at low tide. He never found any treasure.',
+    },
+    finds: {
+      name: 'Finds from the Mudflats',
+      text: 'The museum in Husum keeps what the mudflats near Rungholt have given back: simple jugs, but also a gilded dagger from Spain, a Moorish vase and a pilgrim’s rattle made of tin. About a third of the pottery found there came from far away.',
+      more: 'The mudflats even gave up a skull, and the head of a man from Rungholt has been reconstructed.\nA clay flute has a story of its own: in the Second World War, an English pilot who had been shot down is said to have played it until the countess, who lived on Südfall with only her household, heard him and hid him.\nYou may not search there yourself. The area has been protected since 1973, and whoever finds something by chance has to report it.',
+    },
+    church: {
+      name: 'The Church in the Mudflats',
+      text: 'In 2023 researchers found a church near Hallig Südfall without seeing a single stone of it. They pulled instruments across the mud, and a ground plan appeared on the screen: about 40 by 15 metres, with a round apse.',
+      more: 'After that they dug. There is not much time for it, because it only works at low tide, inside a metal frame one metre wide. Seven such holes brought up shaped bricks, metal and medieval pottery.\nThe church stood on a terp that belongs to a chain two kilometres long. It was probably one of the main churches of the Edomsharde, the district that Rungholt belonged to. Two smaller ones were found nearby.',
+    },
+    will: {
+      name: 'The Will of 1345',
+      text: 'On the back of a Hamburg will from 1345 there is an address: “Edomsharde, parish of Rungholt, judges, councillors, jurors, Thedo Bonisson and heirs”. No older mention of Rungholt is known.',
+      more: 'For centuries nobody knew about it. The historian Albert Panten discovered the lines in the state archive in Hamburg, where the will is still kept.\nThey tell more than one might think: Rungholt had a church of its own, because it was a parish. There were judges and councillors, and there was at least one family with ties to Hamburg. Seventeen years later all of it was gone.',
+    },
+    ballad: {
+      name: 'Trutz, blanke Hans',
+      text: '“Today I travelled over Rungholt” is how the ballad begins that made Rungholt famous. Detlev von Liliencron wrote it in 1882, when he worked in the administration of the island of Pellworm. Its title is a taunt at the North Sea: defy us, blanke Hans.',
+      more: 'In Liliencron’s poem, a monster lies at the bottom of the ocean. It breathes in for six hours and out for six hours, and that makes the tides. Once in every century it takes a deep breath:\n“A single scream – the city has sunk, and hundreds of thousands have drowned.”\nThis is poetry. Rungholt had more like a thousand people, and it was never as rich as ancient Rome. Even the age of the ruins varies: in some editions the city went down five hundred years ago, in others six hundred.',
+    },
   },
   floods: {
     1362: {
@@ -1624,6 +1654,9 @@ const en: Texts = {
     rungholt: 'After the map by Joan Blaeu, 1662',
     strand: 'After the old engraving “Die erschreckliche Wasser-Fluth”',
     klabautermann: 'After the picture by Anton von Werner in “Zur See”, 1885',
+    mejerMap: 'Detail after Johannes Mejer’s “Landtcarte Von dem Alten Nortfrieslande Anno 1240”',
+    will: 'After the back of the will from 1345',
+    busch: 'This is where the sunken terps lie, around Hallig Südfall',
   },
   turningPoints: [
     {

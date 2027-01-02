@@ -2,6 +2,13 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.36] - 2027-01-02 00:44 UTC - Mehr über Rungholt
+
+### Neu
+
+- Sechs neue wahre Kerne über Rungholt: die alte Karte, ein Testament von 1345, der Bauer, der es suchte, die Funde aus dem Watt, die Kirche und die Ballade
+- Drei davon haben ein Bild nach einem Original: Mejers alte Karte, die Adresse auf dem Testament und eine Karte der versunkenen Warften
+
 ## [0.1.35] - 2027-01-02 00:08 UTC - Mehr Möwen
 
 ### Geändert

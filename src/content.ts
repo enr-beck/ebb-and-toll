@@ -386,9 +386,22 @@ export type TruthId =
   | 'harkOlufs'
   | 'stormGlass'
   | 'mermaid'
-  | 'hagStone';
-/* Those with a picture drawn after an old original */
-export const ORIGINAL_IDS = ['rungholt', 'strand', 'klabautermann'] as const satisfies TruthId[];
+  | 'hagStone'
+  | 'mejerMap'
+  | 'busch'
+  | 'finds'
+  | 'church'
+  | 'will'
+  | 'ballad';
+/* Those with a picture drawn after an original */
+export const ORIGINAL_IDS = [
+  'rungholt',
+  'strand',
+  'klabautermann',
+  'mejerMap',
+  'will',
+  'busch',
+] as const satisfies TruthId[];
 export type OriginalId = (typeof ORIGINAL_IDS)[number];
 export type EndingId = 'dyke' | 'sea' | 'watch' | 'voice';
 
@@ -2620,6 +2633,12 @@ export const TRUTHS: Record<TruthId, Truth> = {
   stormGlass: { kind: 'history', at: ['relic:stormGlass'] },
   mermaid: { kind: 'legend', at: ['turningPoint:1'] },
   hagStone: { kind: 'legend', at: ['relic:hagStone'] },
+  mejerMap: { kind: 'history', at: ['event:pilot'] },
+  busch: { kind: 'history', at: ['event:footprints'] },
+  finds: { kind: 'history', at: ['event:sealedChest'] },
+  church: { kind: 'history', at: ['event:register'] },
+  will: { kind: 'history', at: ['relic:sealOfEdomsharde'] },
+  ballad: { kind: 'legend', at: ['event:sunkenTowers'] },
 };
 /* Where it can be read up. The page shows them below the longer text. */
 export const SOURCES: Record<TruthId, readonly string[]> = {
@@ -2689,6 +2708,38 @@ export const SOURCES: Record<TruthId, readonly string[]> = {
     'https://www.laagholland.com/en/edam/legends-of-edam',
   ],
   hagStone: ['https://en.wikipedia.org/wiki/Adder_stone'],
+  mejerMap: [
+    'https://www.deutsche-biographie.de/sfz59910.html',
+    'https://mass.cultureelerfgoed.nl/rungholt-1362',
+    'https://www.planet-wissen.de/kultur/nordsee/halligen_welten_zwischen_den_wassern/untergang-von-rungholt-100.html',
+    'https://de.wikipedia.org/wiki/Rungholt',
+    'https://www.scinexx.de/dossierartikel/wo-lag-rungholt/',
+  ],
+  busch: [
+    'https://www.nationalpark-wattenmeer.de/wp-content/uploads/2022/03/FB-Suedfall-web.pdf',
+    'https://www.planet-wissen.de/kultur/nordsee/halligen_welten_zwischen_den_wassern/untergang-von-rungholt-100.html',
+    'https://de.wikipedia.org/wiki/Rungholt',
+  ],
+  finds: [
+    'https://www.nordseetourismus.de/fileadmin/nts/Bilder/Presse/PM_Erstaunliches_aus_den_Museen_der_Nordsee_SH.pdf',
+    'https://www.nationalpark-wattenmeer.de/wp-content/uploads/2022/03/FB-Suedfall-web.pdf',
+    'https://mass.cultureelerfgoed.nl/rungholt-1362',
+    'https://www.spektrum.de/news/kirche-der-versunkenen-stadt-rungholt-gefunden/2147895',
+  ],
+  church: [
+    'https://press.uni-mainz.de/lost-since-1362-researchers-discover-the-church-of-a-sunken-medieval-trading-place',
+    'https://www.archaeologie-online.de/nachrichten/weiterer-ortsteil-von-rungholt-nachgewiesen-5948/',
+    'https://link.springer.com/article/10.1038/s41598-024-66245-0',
+  ],
+  will: [
+    'https://www.westkuestenet.de/nordstr5.htm',
+    'https://www.scinexx.de/dossierartikel/wo-lag-rungholt/',
+    'https://www.nordfriesland-datenbank.de/orte/rungholdt.html',
+  ],
+  ballad: [
+    'https://projekt-gutenberg.org/authors/detlev-freiherr-von-liliencron/books/gedichte/chapter/71',
+    'https://www.goethe.de/lrn/prj/mlg/mad/mit/de8560339.htm',
+  ],
 };
 /* The great storm floods for the timeline. Each shows up with the first truth that leads to it. */
 export const FLOODS = [
