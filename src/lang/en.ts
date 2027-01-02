@@ -1566,6 +1566,36 @@ const en: Texts = {
       text: 'People took lights over the bog for the souls of the dead, or for goblins that lure wanderers to their doom. Today they are mostly thought to be marsh gas that rises in bubbles and catches fire.',
       more: 'How the gas catches fire was a riddle for a long time. In 2025, researchers around Richard Zare of Stanford University filmed tiny flashes between gas bubbles rising in water. They make the methane glow with a cool, blue and violet light, without any spark from outside.\nSome will-o’-the-wisps may also just have been a glow-worm or a shining mushroom.',
     },
+    shoreLaw: {
+      name: 'The Law of the Shore',
+      text: 'Who owns what the sea washes up? People on the coast argued about that for centuries. In 1238 Hamburg came to terms with the Land of Wursten at the mouth of the Weser: finders could only keep what was washed ashore if nobody had survived the shipwreck.',
+      more: 'It is easy to imagine how dangerous such a rule was for survivors. In 1874 the German Empire got a law on strandings: beach bailiffs led the salvage, and the owners got their goods back if they paid the costs. It was in force until 1990.\nThat wreckers lured ships aground with false lights is a story told on many coasts. There is no clear evidence for it, and a lantern on the beach can hardly be seen from the sea.',
+    },
+    gravestones: {
+      name: 'Talking Gravestones',
+      text: 'In the churchyard of Nebel on Amrum stand 152 old gravestones that tell whole lives: origins, marriage, children, trade and what happened at sea. If there was not enough room, the story goes on at the back.',
+      more: 'The stones date from 1678 to 1858. The largest are about two metres tall and weigh 800 kilograms. Many show ships, often as an image for the voyage through life.\nThis was not cheap: every letter cost money, and so the longest texts tell of captains who had grown rich from whaling. Poorer people got a plain slab or a wooden cross.',
+    },
+    harkOlufs: {
+      name: 'Hark Olufs',
+      text: 'The captain is made up, the danger was real. In 1724 pirates from Algiers seized a ship on its way from Nantes to Hamburg. On board was Hark Olufs from Amrum, not yet sixteen. He was sold in Algiers as a slave.',
+      more: 'His family could not raise the ransom, and the Danish fund for such cases refused: the ship had sailed under the flag of Hamburg.\nHark Olufs came to the Bey of Constantine, became his treasurer and later even commanded the cavalry. In 1735 he was set free as thanks for his service. He returned to Amrum, wrote down his life and died in 1754. His gravestone still stands in Nebel.',
+    },
+    stormGlass: {
+      name: 'The Storm Glass',
+      text: 'A glass tube with camphor, alcohol, water and salts: when crystals grow, a storm is coming. In the 19th century the British admiral Robert FitzRoy made the storm glass popular. Today we know that it hardly responds to anything but temperature.',
+      more: 'FitzRoy did not invent it. Even he no longer knew who had, as such glasses had been made in England for more than a hundred years. After severe storms in 1859, many small fishing villages in Britain were given a storm glass to look at before setting sail.\nAs early as 1863, a researcher called it a poor thermometer. In 2008 a study from Japan confirmed it: only warmth and cold make the crystals grow.',
+    },
+    mermaid: {
+      name: 'The Mermaid of Edam',
+      text: 'In 1403 a flood broke the dyke in Holland, and afterwards, people say, girls from Edam found a strange woman in the water. She spoke, but nobody understood her. They took her along and dressed her in clothes.',
+      more: 'Later she is said to have come to Haarlem. She lived there for many years, and because she showed respect for the cross, she was buried in the churchyard.\nThis was written down at the end of the 15th century, and there was no mention of a fish’s tail. She only got that in 1645, in a book that shows her spinning. A plaque on the city gate of Edam recalled her until the gate was pulled down in 1836.',
+    },
+    hagStone: {
+      name: 'The Hag Stone',
+      text: 'This is a stone with a natural hole. Finding one brings luck, people say on the coast. In German it is called “Hühnergott”, chicken god: in Russia such stones were hung up in the yard so that the house spirit Kikimora would not harm the chickens.',
+      more: 'Stones with a hole were thought to protect people in many countries. In Britain they are also called witch stones. On a string above the bed or above a horse, they were meant to keep nightmares away.\nPeople explained the hole with snakes that were said to have pierced the stone with their saliva or their tongues. In truth it was the water.',
+    },
   },
   floods: {
     1362: {
