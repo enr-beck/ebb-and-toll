@@ -1596,6 +1596,26 @@ const en: Texts = {
       text: 'This is a stone with a natural hole. Finding one brings luck, people say on the coast. In German it is called “Hühnergott”, chicken god: in Russia such stones were hung up in the yard so that the house spirit Kikimora would not harm the chickens.',
       more: 'Stones with a hole were thought to protect people in many countries. In Britain they are also called witch stones. On a string above the bed or above a horse, they were meant to keep nightmares away.\nPeople explained the hole with snakes that were said to have pierced the stone with their saliva or their tongues. In truth it was the water.',
     },
+    mejerMap: {
+      name: 'Mejer’s Map',
+      text: 'No picture shows Rungholt as it was. The best-known map was drawn by Johannes Mejer from Husum in the 17th century, some three hundred years after the flood. It is meant to show North Frisia in the year 1240, with all the land that was lost later.',
+      more: 'How Mejer could know this is unclear. He is said to have had an old original, but nobody knows it. He really did survey the coasts of his own time, but for the old days he relied on estimates and on what people told him.\nIn 1652 his maps appeared in a large description of the country. The publisher Blaeu in Amsterdam took them over into his atlas, and so Rungholt travelled the world on maps. Mejer was not all wrong: later researchers found terps in places that fit his map.',
+    },
+    busch: {
+      name: 'The Farmer Who Searched for Rungholt',
+      text: 'Andreas Busch was a farmer on Nordstrand. In 1921 he came across traces of Rungholt in the mudflats near Hallig Südfall: terps, wells, paths, ditches and even plough furrows. He went on searching until his death in 1972.',
+      more: 'The currents had laid bare what had been under the mud for centuries, and often soon carried it off again. So Busch measured and mapped what he saw. From the remains of about a hundred wells he estimated that at least 1,500 people had lived there.\nHis most important find, in 1922, were the beams of two wooden sluices through which the water ran off the land at low tide. He never found any treasure.',
+    },
+    finds: {
+      name: 'Finds from the Mudflats',
+      text: 'The museum in Husum keeps what the mudflats near Rungholt have given back: simple jugs, but also a gilded dagger from Spain, a Moorish vase and a pilgrim’s rattle made of tin. About a third of the pottery found there came from far away.',
+      more: 'The mudflats even gave up a skull, and the head of a man from Rungholt has been reconstructed.\nA clay flute has a story of its own: in the Second World War, an English pilot who had been shot down is said to have played it until the countess, who lived on Südfall with only her household, heard him and hid him.\nYou may not search there yourself. The area has been protected since 1973, and whoever finds something by chance has to report it.',
+    },
+    church: {
+      name: 'The Church in the Mudflats',
+      text: 'In 2023 researchers found a church near Hallig Südfall without seeing a single stone of it. They pulled instruments across the mud, and a ground plan appeared on the screen: about 40 by 15 metres, with a round apse.',
+      more: 'After that they dug. There is not much time for it, because it only works at low tide, inside a metal frame one metre wide. Seven such holes brought up shaped bricks, metal and medieval pottery.\nThe church stood on a terp that belongs to a chain two kilometres long. It was probably one of the main churches of the Edomsharde, the district that Rungholt belonged to. Two smaller ones were found nearby.',
+    },
   },
   floods: {
     1362: {

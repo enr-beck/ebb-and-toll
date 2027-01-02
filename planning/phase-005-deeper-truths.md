@@ -38,7 +38,10 @@ The links in `SOURCES` were read for the longer texts on 2027-01-02, most of the
 
 - 2027-01-02: Phase created, longer texts and timeline built. `npm test` and the browser tests pass.
 - 2027-01-02: Six new topics: law of the shore, gravestones of Amrum, Hark Olufs, storm glass, mermaid of Edam, hag stone. In decisions the button moved beside the title, because the first turning point no longer fitted at 953 px.
+- 2027-01-02: Enrico sent a collection of facts about Rungholt, which became four topics: Mejer's map, Andreas Busch, the finds and the church. Everything was checked against the pages in `SOURCES`.
 
 ## Open items
 
 - Left out: amber, because the page read only covers the Baltic coast, and the prayer for a “blessed shore”, because no source for it was found.
+- Left out from Enrico's collection, because no page that could be read confirms it: Mejer used church registers, Busch took photographs, bone skates were found.
+- A picture after Mejer's map would fit `mejerMap`. Enrico has to provide the original. Whether photographs by Busch (died 1972) may be used is not known.
