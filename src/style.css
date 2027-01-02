@@ -1513,7 +1513,18 @@ body.flood .drop {
   justify-content: center;
   margin: 0;
 }
-/* Beside the title, because the terp has to fit without scrolling */
+/* Beside the title, so that decisions fit without scrolling */
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+.heading .truths {
+  margin: 0 0 12px;
+}
+/* Here too, because the terp has to fit without scrolling */
 .town .between:has(.truths) {
   flex-wrap: wrap;
   gap: 4px 16px;

@@ -2,6 +2,16 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.34] - 2027-01-02 00:01 UTC - Sechs neue wahre Kerne
+
+### Neu
+
+- Sechs neue wahre Kerne, darunter das Strandrecht, die sprechenden Grabsteine von Amrum und ein Seemann, der als Sklave verkauft wurde
+
+### Geändert
+
+- Bei Ereignissen steht der wahre Kern neben dem Titel und lässt den Entscheidungen mehr Platz
+
 ## [0.1.33] - 2027-01-01 23:56 UTC - Mehr zum wahren Kern
 
 ### Neu

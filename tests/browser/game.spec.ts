@@ -310,6 +310,11 @@ test('a large window shows everything larger, but still without scrolling', asyn
     },
     campfire: () => (rules.run.screen = 'campfire'),
     turningPoint: () => (rules.run.screen = 'turningPoint'),
+    /* The one with the most truths */
+    secondTurningPoint: () => {
+      rules.run.screen = 'turningPoint';
+      rules.run.chapter = 2;
+    },
     terp: () => {
       rules.goToTerp();
     },

@@ -2,6 +2,16 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.34] - 2027-01-02 00:01 UTC - Six more grains of truth
+
+### Added
+
+- Six more grains of truth, among them the law of the shore, the talking gravestones of Amrum and a sailor sold as a slave ([#41](https://github.com/enr-beck/ebb-and-toll/pull/41))
+
+### Changed
+
+- In events, the grain of truth stands beside the title and leaves more room for the decisions ([#41](https://github.com/enr-beck/ebb-and-toll/pull/41))
+
 ## [0.1.33] - 2027-01-01 23:56 UTC - More behind the truth
 
 ### Added

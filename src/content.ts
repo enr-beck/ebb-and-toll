@@ -380,7 +380,13 @@ export type TruthId =
   | 'nisPuk'
   | 'ekke'
   | 'klabautermann'
-  | 'willOTheWisp';
+  | 'willOTheWisp'
+  | 'shoreLaw'
+  | 'gravestones'
+  | 'harkOlufs'
+  | 'stormGlass'
+  | 'mermaid'
+  | 'hagStone';
 /* Those with a picture drawn after an old original */
 export const ORIGINAL_IDS = ['rungholt', 'strand', 'klabautermann'] as const satisfies TruthId[];
 export type OriginalId = (typeof ORIGINAL_IDS)[number];
@@ -2608,6 +2614,12 @@ export const TRUTHS: Record<TruthId, Truth> = {
   ekke: { kind: 'legend', at: ['turningPoint:2'] },
   klabautermann: { kind: 'legend', at: ['relic:klabautermann'] },
   willOTheWisp: { kind: 'legend', at: ['enemy:willOTheWisp', 'event:twoLights'] },
+  shoreLaw: { kind: 'history', at: ['enemy:plunderer'] },
+  gravestones: { kind: 'history', at: ['event:ownGrave'] },
+  harkOlufs: { kind: 'history', at: ['enemy:privateerCaptain'] },
+  stormGlass: { kind: 'history', at: ['relic:stormGlass'] },
+  mermaid: { kind: 'legend', at: ['turningPoint:1'] },
+  hagStone: { kind: 'legend', at: ['relic:hagStone'] },
 };
 /* Where it can be read up. The page shows them below the longer text. */
 export const SOURCES: Record<TruthId, readonly string[]> = {
@@ -2658,6 +2670,25 @@ export const SOURCES: Record<TruthId, readonly string[]> = {
   willOTheWisp: [
     'https://www.stuttgarter-zeitung.de/wissen/jahrhundertealtes-mysterium-so-entstehen-irrlichter-79045943.html',
   ],
+  shoreLaw: [
+    'https://www.wremer-chronik.de/wp-content/uploads/2019/01/Strandrecht-Text-1.pdf',
+    'https://www.lto.de/recht/feuilleton/f/rechtsgeschichte-strandungsordnung-schiffbruch-seenot',
+    'https://en.wikipedia.org/wiki/Wrecking_(shipwreck)',
+  ],
+  gravestones: ['https://en.wikipedia.org/wiki/Talking_Gravestones_of_Amrum'],
+  harkOlufs: [
+    'https://en.wikipedia.org/wiki/Hark_Olufs',
+    'https://en.wikipedia.org/wiki/Talking_Gravestones_of_Amrum',
+  ],
+  stormGlass: [
+    'https://en.wikipedia.org/wiki/Storm_glass',
+    'https://www.mhs.ox.ac.uk/from-stormglass-to-weatherglass/index.html',
+  ],
+  mermaid: [
+    'https://edamsmuseum.nl/?p=2120',
+    'https://www.laagholland.com/en/edam/legends-of-edam',
+  ],
+  hagStone: ['https://en.wikipedia.org/wiki/Adder_stone'],
 };
 /* The great storm floods for the timeline. Each shows up with the first truth that leads to it. */
 export const FLOODS = [

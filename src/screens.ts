@@ -750,8 +750,8 @@ function mapHtml() {
 const banner = (drawing: string, size = '320 80') =>
   drawing &&
   `<svg class="banner" viewBox="0 0 ${size}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${drawing}</svg>`;
-const sheet = (title: string, text: string, more = '', picture = '', above = '') =>
-  `<div class="center"><div class="sheet">${banner(picture)}${above}<h2>${escape(title)}</h2><div class="prose">${escape(text)}</div>${more}</div></div>`;
+const sheet = (title: string, text: string, more = '', picture = '', above = '', beside = '') =>
+  `<div class="center"><div class="sheet">${banner(picture)}${above}<div class="heading"><h2>${escape(title)}</h2>${beside}</div><div class="prose">${escape(text)}</div>${more}</div></div>`;
 const wideSheet = (content: string, kind = '') =>
   `<div class="center"><div class="sheet wide ${kind}">${content}</div></div>`;
 const next = (action: string) =>
@@ -823,15 +823,17 @@ function decisionHtml(
       signs: choice.signs,
       possible: !choice.can || choice.can(),
     }));
-    return sheet(title, text, truthButtons(truths) + choicesHtml('choose', list), picture);
+    return sheet(title, text, choicesHtml('choose', list), picture, '', truthButtons(truths));
   }
   const names = run.swapped.map((id) => texts.cards[id].name);
   const told = at(at(choices, outcome.choice).outcomes, outcome.text);
   return sheet(
     title,
     told.replace(/\{(\d)\}/g, (_, i: string) => at(names, Number(i))),
-    truthButtons(truths) + next(continueWith),
+    next(continueWith),
     picture,
+    '',
+    truthButtons(truths),
   );
 }
 function campfireHtml() {
