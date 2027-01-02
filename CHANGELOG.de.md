@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.37] - 2027-01-02 01:03 UTC - Leben in Rungholt
+
+### Neu
+
+- Drei neue wahre Kerne über Rungholt: der Alltag, der Deich mit seinem Hafen sowie Häuser und Brunnen aus Gras
+
 ## [0.1.36] - 2027-01-02 00:44 UTC - Mehr über Rungholt
 
 ### Neu

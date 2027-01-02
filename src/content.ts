@@ -392,7 +392,10 @@ export type TruthId =
   | 'finds'
   | 'church'
   | 'will'
-  | 'ballad';
+  | 'ballad'
+  | 'daily'
+  | 'seaDyke'
+  | 'sodHouses';
 /* Those with a picture drawn after an original */
 export const ORIGINAL_IDS = [
   'rungholt',
@@ -2639,6 +2642,9 @@ export const TRUTHS: Record<TruthId, Truth> = {
   church: { kind: 'history', at: ['event:register'] },
   will: { kind: 'history', at: ['relic:sealOfEdomsharde'] },
   ballad: { kind: 'legend', at: ['event:sunkenTowers'] },
+  daily: { kind: 'history', at: ['event:refugees'] },
+  seaDyke: { kind: 'history', at: ['event:children'] },
+  sodHouses: { kind: 'history', at: ['event:stillPool'] },
 };
 /* Where it can be read up. The page shows them below the longer text. */
 export const SOURCES: Record<TruthId, readonly string[]> = {
@@ -2739,6 +2745,21 @@ export const SOURCES: Record<TruthId, readonly string[]> = {
   ballad: [
     'https://projekt-gutenberg.org/authors/detlev-freiherr-von-liliencron/books/gedichte/chapter/71',
     'https://www.goethe.de/lrn/prj/mlg/mad/mit/de8560339.htm',
+  ],
+  daily: [
+    'https://taz.de/Kirchenfundamente-im-Watt-gefunden/!5946970/',
+    'https://museum-fuer-archaeologie.de/de/auf-den-spuren-versunkener-siedlungen-im-wattenmeer',
+    'https://de.wikipedia.org/wiki/Rungholt',
+    'https://link.springer.com/article/10.1038/s41598-024-66245-0',
+  ],
+  seaDyke: [
+    'https://de.wikipedia.org/wiki/Rungholt',
+    'https://www.leiza.de/aktuelles/nachricht/weiterer-ortsteil-von-rungholt-nachgewiesen',
+    'https://www.scinexx.de/dossierartikel/entdeckungen-im-watt/',
+  ],
+  sodHouses: [
+    'https://de.wikipedia.org/wiki/Rungholt',
+    'https://www.westkuestenet.de/nordstr5.php',
   ],
 };
 /* The great storm floods for the timeline. Each shows up with the first truth that leads to it. */
