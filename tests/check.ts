@@ -15,6 +15,7 @@ import {
   type IsleId,
   ISLES,
   RELICS,
+  SOURCES,
   TRUTHS,
   TURNING_POINTS,
 } from '../src/content.ts';
@@ -307,6 +308,11 @@ for (const [id, { at }] of Object.entries(TRUTHS)) {
   }
   for (const [language, { truths }] of Object.entries(LANGUAGES))
     assert.ok(truths[id as keyof typeof TRUTHS].text.length < 330, `${language}: ${id} is long`);
+  const sources = SOURCES[id as keyof typeof TRUTHS];
+  assert.ok(
+    sources.length && sources.every((url) => url.startsWith('https://')),
+    `source of ${id}`,
+  );
 }
 
 /* ---------- Languages ---------- */

@@ -2584,7 +2584,7 @@ interface Truth {
   kind: 'history' | 'legend';
   at: readonly TruthPlace[];
 }
-/* The sources are in planning/phase-004-grain-of-truth.md. What is true about the hidden halligen is in
+/* What is true about the hidden halligen is in
    their own texts. */
 export const TRUTHS: Record<TruthId, Truth> = {
   flood1362: { kind: 'history', at: ['prologue', 'relic:parishBookOf1362'] },
@@ -2609,6 +2609,65 @@ export const TRUTHS: Record<TruthId, Truth> = {
   klabautermann: { kind: 'legend', at: ['relic:klabautermann'] },
   willOTheWisp: { kind: 'legend', at: ['enemy:willOTheWisp', 'event:twoLights'] },
 };
+/* Where it can be read up. The page shows them below the longer text. */
+export const SOURCES: Record<TruthId, readonly string[]> = {
+  flood1362: ['https://dewiki.de/Lexikon/Zweite_Marcellusflut'],
+  rungholt: [
+    'https://link.springer.com/article/10.1038/s41598-024-66245-0',
+    'https://press.uni-mainz.de/lost-since-1362-researchers-discover-the-church-of-a-sunken-medieval-trading-place',
+    'https://de.wikipedia.org/wiki/Rungholt',
+  ],
+  terps: [
+    'https://www.deutschland.de/de/topic/kultur/stadt-land/entdecke-de-die-halligen',
+    'https://www.bpb.de/shop/zeitschriften/apuz/273591/klimawandel-auf-hallig-hooge/',
+    'https://halligen.de/application/files/6217/6339/5258/BiosphaereHalligen_Image_A4_20_4_2025.11.17_Ansicht.pdf',
+  ],
+  freshWater: [
+    'https://www.haustechnikdialog.de/SHKwissen/2169/Wasserversorgung-im-nordfriesischen-Marschenland',
+    'https://izw.baw.de/publikationen/die-kueste/0/KFKI_DieKueste_k095001_Die_Halligflut_1825_Meier.pdf',
+  ],
+  spadeLaw: ['https://deichverband.de/wp-content/uploads/2022/05/wasser_buten_wasser_binnen.pdf'],
+  saltPeat: [
+    'https://link.springer.com/article/10.1038/s41598-024-66245-0',
+    'https://www.planet-schule.de/schwerpunkt/geologie-geo-tour/unterricht-nordfriesische-geschichten-116.pdf',
+  ],
+  bogBodies: [
+    'https://www.planet-wissen.de/natur/landschaften/lebensraum_moor/pwiemoorleichen100.html',
+    'https://en.wikipedia.org/wiki/Windeby_I',
+  ],
+  strand: ['https://en.wikipedia.org/wiki/Burchardi_flood'],
+  whaling: [
+    'https://en.wikipedia.org/wiki/Matthias_Petersen',
+    'https://borkum-stiftung.de/wp-content/uploads/2016/10/3563_Schautafel_Wal-Lehrpfad-Knochen.pdf',
+  ],
+  bells: [
+    'https://de.wikipedia.org/wiki/Rungholt',
+    'https://projekt-gutenberg.org/authors/theodor-storm/books/eine-halligfahrt/chapter/1',
+    'https://link.springer.com/article/10.1038/s41598-024-66245-0',
+  ],
+  sow: [
+    'https://de.wikipedia.org/wiki/Rungholt',
+    'https://www.planet-wissen.de/kultur/nordsee/halligen_welten_zwischen_den_wassern/untergang-von-rungholt-100.html',
+  ],
+  blankeHans: ['https://dewiki.de/Lexikon/Blanker_Hans'],
+  whiteHorse: ['https://www.uni-goettingen.de/de/701743.html'],
+  gonger: ['https://de.wikipedia.org/wiki/Gonger'],
+  nisPuk: ['https://en.wikipedia.org/wiki/Nis_Puk'],
+  ekke: ['https://en.wikipedia.org/wiki/Ekke_Nekkepenn'],
+  klabautermann: ['https://en.wikipedia.org/wiki/Klabautermann'],
+  willOTheWisp: [
+    'https://www.stuttgarter-zeitung.de/wissen/jahrhundertealtes-mysterium-so-entstehen-irrlichter-79045943.html',
+  ],
+};
+/* The great storm floods for the timeline. Each shows up with the first truth that leads to it. */
+export const FLOODS = [
+  { year: 1362, by: ['flood1362', 'rungholt'] },
+  { year: 1634, by: ['strand', 'blankeHans'] },
+  { year: 1717, by: ['spadeLaw'] },
+  { year: 1825, by: ['freshWater'] },
+  { year: 1962, by: ['terps'] },
+] as const satisfies { year: number; by: readonly TruthId[] }[];
+export type FloodYear = (typeof FLOODS)[number]['year'];
 
 /* ---------- Chapters ---------- */
 interface Chapter {

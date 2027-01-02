@@ -262,6 +262,11 @@ test('what is true behind something can be read there and later in the chronicle
   await action(page, 'truth').click();
   await expect(dialog.locator('.prose')).toHaveText(truths.sow.text);
   await expect(dialog.locator('.truth-kind')).toContainText(truth.legend);
+  const more = dialog.locator('.more');
+  await expect(more.locator('p').first()).toBeHidden();
+  await more.locator('summary').click();
+  await expect(more.locator('p').first()).toBeVisible();
+  await expect(more.locator('a').first()).toHaveAttribute('href', /^https:/);
   await expectToFit(page);
   await action(page, 'close').click();
   await expect(page.locator('.choices')).toBeVisible();
@@ -287,6 +292,8 @@ test('what is true behind something can be read there and later in the chronicle
   await expect(dialog).toContainText(chronicle.truths(2, Object.keys(truths).length));
   await expect(dialog).toContainText(truths.gonger.text);
   await expect(dialog).not.toContainText(truths.bogBodies.name);
+  await expect(dialog.locator('.timeline li')).toHaveCount(5);
+  await expect(dialog.locator('.timeline li:not(.missing)')).toHaveText([/^1634/]);
   await expectToFit(page);
 });
 
