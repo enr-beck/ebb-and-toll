@@ -2,7 +2,7 @@
 
 What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
-## [0.1.37] - 2027-01-02 01:39 UTC - The last night of Rungholt
+## [0.1.38] - 2027-01-02 01:46 UTC - The last night of Rungholt
 
 <!-- highlight -->
 
@@ -13,6 +13,12 @@ What players notice in Ebb & Toll: The Bells of Rungholt, newest version first. 
 - Five new enemies, two monsters and the Bell Founder wait in the alleys ([#44](https://github.com/enr-beck/ebb-and-toll/pull/44))
 - Six new events, in which Gesche the merchant and Jelle with the flute may come with you ([#44](https://github.com/enr-beck/ebb-and-toll/pull/44))
 - A new achievement, and a grain of truth about the harbour of Rungholt ([#44](https://github.com/enr-beck/ebb-and-toll/pull/44))
+
+## [0.1.37] - 2027-01-02 01:03 UTC - Life in Rungholt
+
+### Added
+
+- Three more grains of truth about Rungholt: everyday life, the dyke with its harbour, and houses and wells made of grass ([#43](https://github.com/enr-beck/ebb-and-toll/pull/43))
 
 ## [0.1.36] - 2027-01-02 00:44 UTC - More about Rungholt
 

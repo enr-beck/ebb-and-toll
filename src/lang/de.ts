@@ -1889,12 +1889,27 @@ const de = {
     harbour: {
       name: 'Das Siel von Rungholt',
       text: 'Um 1880 sah ein Fischer große Balken im Watt und hielt sie für ein Wrack. Erst 1922 wurde klar: Es waren zwei hölzerne Siele, mit denen Rungholt sein Land entwässerte. Auch ein Hafen ist nachgewiesen.',
-      more: 'Andreas Busch vermaß beide zwischen 1922 und 1929 und hielt sie für Schleusen. Das ältere Siel war gut 20 Meter lang und entstand wohl um 1200. Irgendwann wurde es undicht, und man flickte es.\nDer Deich ringsum war nur etwa zwei Meter hoch. An einigen Stellen fanden sich noch Spuren von Ausbesserungen und Pfähle, die das neue Material hielten.',
+      more: 'Andreas Busch vermaß beide zwischen 1922 und 1929 und hielt sie für Schleusen. Das ältere Siel war gut 20 Meter lang und entstand wohl um 1200. Irgendwann wurde es undicht, und man flickte es.',
     },
     ballad: {
       name: 'Trutz, blanke Hans',
       text: '„Heut bin ich über Rungholt gefahren“, beginnt die Ballade, die Rungholt berühmt machte. Detlev von Liliencron schrieb sie 1882, als er auf Pellworm in der Verwaltung arbeitete. Ihr Titel ist ein Spottruf an die Nordsee.',
       more: 'Bei Liliencron liegt ein Ungeheuer auf dem Grund des Ozeans. Sechs Stunden atmet es ein und sechs Stunden aus, so entstehen Ebbe und Flut. Einmal in jedem Jahrhundert holt es tief Luft:\n„Ein einziger Schrei – die Stadt ist versunken, und Hunderttausende sind ertrunken.“\nDas ist Dichtung. In Rungholt lebten eher tausend Menschen, und so reich wie das alte Rom war es nie. Selbst das Alter der Ruinen wechselt: In manchen Ausgaben ging die Stadt vor fünfhundert Jahren unter, in anderen vor sechshundert.',
+    },
+    daily: {
+      name: 'Alltag in Rungholt',
+      text: 'Im Winter lief man Schlittschuh, auf Kufen aus Knochen. Gekocht wurde in bronzenen Töpfen mit drei Beinen, den Grapen. Und wer es sich leisten konnte, trank aus einem Horn mit Beschlägen aus Metall. All das hat das Watt wieder freigegeben.',
+      more: 'Auch eine kleine Waage kam zutage, dazu Gewandspangen, große Kessel und Schwerter. Ein reines Bauerndorf war Rungholt also nicht. Mit Salz wurde gehandelt, vermutlich auch mit Wolle und Bernstein.\nZwei Pilgerzeichen aus Aachen zeigen, dass jemand von der Küste die weite Reise dorthin gemacht hat.\nVier Pferdeschädel erzählen vom Ende: Die Tiere sind wahrscheinlich 1362 ertrunken.',
+    },
+    seaDyke: {
+      name: 'Der Deich von Rungholt',
+      text: 'Nur etwa zwei Meter hoch war der Deich, der Rungholt vor der Nordsee schützte. Seine Spuren sieht man noch im Watt. An manchen Stellen stecken Pfähle im Boden: Dort war er gebrochen, und man hatte ihn geflickt.',
+      more: 'Hinter dem Deich lag das Land wie in einer Schüssel. Gräben durchzogen es und sammelten das Regenwasser, und durch Siele lief es bei Ebbe ins Meer. Stieg die Flut, mussten sie geschlossen sein.\nAm Deich lag auch der Hafen, den Forscher 2017 südlich der Hallig Südfall nachwiesen. Er war das Tor für Waren aus dem Rheinland und sogar aus Spanien.',
+    },
+    sodHouses: {
+      name: 'Häuser und Brunnen aus Gras',
+      text: 'Steine gibt es in der Marsch nicht. In Rungholt baute man darum mit Grassoden: dicke Wände für die Häuser und runde Brunnen, innen etwa einen Meter weit. Rund hundert dieser Brunnen hat man im Watt gezählt.',
+      more: 'Ein Brunnen reichte wohl für zwei bis drei Haushalte. Wenn die Strömung den Schlick wegspült, taucht so ein Ring aus Soden manchmal wieder auf, mitten im Meeresboden.\nVon den Häusern bleibt weniger. Ein Grundriss war innen nicht einmal vier Meter breit, seine Wände aber waren 75 Zentimeter dick. Aus gebrannten Ziegeln baute man nur das Wichtigste, zum Beispiel die große Kirche.',
     },
   },
   floods: {

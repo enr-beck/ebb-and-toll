@@ -1808,12 +1808,27 @@ const en: Texts = {
     harbour: {
       name: 'The tide gates of Rungholt',
       text: 'Around 1880, a fisherman saw large beams in the mudflats and took them for a wreck. Only in 1922 did it become clear that they were two wooden sluices with which Rungholt drained its land. A harbour has been found as well.',
-      more: 'Andreas Busch measured both between 1922 and 1929 and took them for locks. The older one was a good 20 metres long and was probably built around 1200. At some point it began to leak and was patched up.\nThe dyke around it was only about two metres high. In some places there were still traces of repairs, and stakes that held the new material.',
+      more: 'Andreas Busch measured both between 1922 and 1929 and took them for locks. The older one was a good 20 metres long and was probably built around 1200. At some point it began to leak and was patched up.',
     },
     ballad: {
       name: 'Trutz, blanke Hans',
       text: '“Today I travelled over Rungholt” is how the ballad begins that made Rungholt famous. Detlev von Liliencron wrote it in 1882, when he worked in the administration of the island of Pellworm. Its title is a taunt at the North Sea: defy us, blanke Hans.',
       more: 'In Liliencron’s poem, a monster lies at the bottom of the ocean. It breathes in for six hours and out for six hours, and that makes the tides. Once in every century it takes a deep breath:\n“A single scream – the city has sunk, and hundreds of thousands have drowned.”\nThis is poetry. Rungholt had more like a thousand people, and it was never as rich as ancient Rome. Even the age of the ruins varies: in some editions the city went down five hundred years ago, in others six hundred.',
+    },
+    daily: {
+      name: 'Everyday Life in Rungholt',
+      text: 'In winter people went skating on runners made of bone. They cooked in bronze pots with three legs, called Grapen. And those who could afford it drank from a horn with metal fittings. The mudflats have given all of this back.',
+      more: 'A small pair of scales came to light too, along with brooches, large cauldrons and swords. So Rungholt was not just a farming village. Salt was traded there, and probably wool and amber as well.\nTwo pilgrim badges from Aachen show that somebody from the coast made the long journey there.\nFour horse skulls tell of the end: the animals probably drowned in 1362.',
+    },
+    seaDyke: {
+      name: 'The Dyke of Rungholt',
+      text: 'The dyke that protected Rungholt from the North Sea was only about two metres high. Its traces can still be seen in the mudflats. In some places there are stakes in the ground: there it had broken, and people had mended it.',
+      more: 'Behind the dyke the land lay as if in a bowl. Ditches ran through it and gathered the rainwater, which flowed into the sea through sluices at low tide. When the tide rose, they had to be closed.\nThe harbour lay at the dyke too. Researchers found evidence of it south of Hallig Südfall in 2017. It was the gate for goods from the Rhineland and even from Spain.',
+    },
+    sodHouses: {
+      name: 'Houses and Wells Made of Grass',
+      text: 'There is no stone in the marshes. So in Rungholt people built with sods of turf: thick walls for the houses, and round wells about one metre wide inside. Around a hundred of these wells have been counted in the mudflats.',
+      more: 'One well was probably enough for two or three households. When the currents wash the mud away, such a ring of turf sometimes appears again, in the middle of the sea floor.\nLess is left of the houses. One ground plan was not even four metres wide inside, but its walls were 75 centimetres thick. Only the most important buildings were made of fired brick, such as the large church.',
     },
   },
   floods: {

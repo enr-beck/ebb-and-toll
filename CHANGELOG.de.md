@@ -2,7 +2,7 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
-## [0.1.37] - 2027-01-02 01:39 UTC - Die letzte Nacht von Rungholt
+## [0.1.38] - 2027-01-02 01:46 UTC - Die letzte Nacht von Rungholt
 
 ### Neu
 
@@ -11,6 +11,12 @@ Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neues
 - Fünf neue Gegner, zwei Ungeheuer und der Glockengießer warten in den Gassen
 - Sechs neue Ereignisse, in denen die Kauffrau Gesche und Jelle mit der Flöte mitkommen können
 - Ein neuer Erfolg und ein wahrer Kern über den Hafen von Rungholt
+
+## [0.1.37] - 2027-01-02 01:03 UTC - Leben in Rungholt
+
+### Neu
+
+- Drei neue wahre Kerne über Rungholt: der Alltag, der Deich mit seinem Hafen sowie Häuser und Brunnen aus Gras
 
 ## [0.1.36] - 2027-01-02 00:44 UTC - Mehr über Rungholt
 
