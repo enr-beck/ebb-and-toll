@@ -744,15 +744,22 @@ const craters = (x: number, y: number) =>
   ) + p(`M${x + 10} ${y - 32}q8 -2 10 6q-4 6 -10 2z`, '#d9cfae', 'opacity=".4"');
 /* Gabled houses, narrow and tall as in an old trading town, whose feet are hidden behind the edge of the ground */
 const TOWN_HOUSES = ['#264d5a', '#2c5866', '#214552'] as const;
-const townHouse = (x: number, width: number, high: number, i: number) => {
+/* The same houses while people still lived in them: brick in the last light, and somebody at home everywhere */
+const BRICK_HOUSES = ['#6b4a48', '#7a5650', '#5c444a'] as const;
+const townHouse = (x: number, width: number, high: number, i: number, awake = false) => {
+  const wall = (awake ? BRICK_HOUSES : TOWN_HOUSES)[i % 3] ?? '#264d5a';
+  const edge = awake ? '#c08c78' : '#5d8f96';
   const top = 520 - high;
   const middle = x + width / 2;
   const windows = Array.from({ length: Math.max(1, Math.floor((high - 30) / 34)) }, (_, row) =>
     [0.3, 0.7]
       .map((share, side) => {
-        const lit = (i * 3 + row * 2 + side) % 4 === 0;
+        const lit = (i * 3 + row * 2 + side) % 4 === 0 || (awake && (i + row + side) % 5 > 0);
         const at = Math.round(x + width * share - 5);
-        return p(`M${at} ${top + 16 + row * 34}h10v15h-10z`, lit ? '#ffe1a0' : '#15323d');
+        return p(
+          `M${at} ${top + 16 + row * 34}h10v15h-10z`,
+          lit ? '#ffe1a0' : awake ? '#33272d' : '#15323d',
+        );
       })
       .join(''),
   ).join('');
@@ -763,21 +770,27 @@ const townHouse = (x: number, width: number, high: number, i: number) => {
       ? `M${x} ${top}v-14h${step}v-14h${step}v-14h${step}v-12h${step * 2}v12h${step}v14h${step}v14h${step}v14z`
       : `M${x - 4} ${top}L${middle} ${top - width * 0.72}L${x + width + 4} ${top}z`;
   return (
-    p(`M${x} 545V${top}H${x + width}V545z`, TOWN_HOUSES[i % 3] ?? '#264d5a') +
-    p(gable, i % 2 ? (TOWN_HOUSES[i % 3] ?? '#264d5a') : '#1a3a46') +
+    p(`M${x} 545V${top}H${x + width}V545z`, wall) +
+    p(gable, i % 2 ? wall : awake ? '#3d2f38' : '#1a3a46') +
     l(
       i % 2 ? `M${x} ${top - 14}V545` : `M${x - 4} ${top}L${middle} ${top - width * 0.72}`,
-      '#5d8f96',
+      edge,
       2,
       'opacity=".7"',
     ) +
-    p(`M${x + width * 0.72} 545V${top}H${x + width}V545z`, '#122b35', 'opacity=".4"') +
+    p(
+      `M${x + width * 0.72} 545V${top}H${x + width}V545z`,
+      awake ? '#2b2029' : '#122b35',
+      'opacity=".4"',
+    ) +
     windows +
     o(middle, top - 14, 4, 4, i % 3 ? '#15323d' : '#ffe1a0')
   );
 };
-const town = (houses: readonly (readonly [x: number, width: number, high: number])[]) =>
-  houses.map(([x, width, high], i) => townHouse(x, width, high, i)).join('');
+const town = (
+  houses: readonly (readonly [x: number, width: number, high: number])[],
+  awake = false,
+) => houses.map(([x, width, high], i) => townHouse(x, width, high, i, awake)).join('');
 /* The bell tower with its stones, its clock and the bell */
 const tower = (c: Colours) =>
   belfry(c) +
@@ -986,6 +999,222 @@ const startGround = (c: Colours) =>
     SHELL,
   );
 
+/* Rungholt in its last night, when it still stood on dry land. The water is at the dyke (0), in the alleys (1) or at
+   the church (2). */
+type Level = 0 | 1 | 2;
+const gusts = (count: number, seed: number) =>
+  l(
+    scatter(count, seed, (random) => {
+      const x = Math.round(random() * 1680);
+      const y = Math.round(random() * 860);
+      return `M${x} ${y}l-${Math.round(9 + random() * 8)} ${Math.round(34 + random() * 26)}`;
+    }),
+    '#dfe8ea',
+    1.8,
+    'opacity=".28"',
+  );
+const nightSky = (level: Level) => () =>
+  cloudColours('#a58d8c', '#3a3f50') +
+  cloud([200, 130, 1.5], 0.75, '#2b3040') +
+  cloud([640, 90, 1.3], 0.7, '#2b3040') +
+  cloud([1160, 120, 1.6], 0.75, '#2b3040') +
+  cloud([1500, 250, 1.2], 0.6, '#2b3040') +
+  cloud([520, 265, 1], 0.92, '#2b3040') +
+  (level === 2 ? p('M1290 60L1254 150H1276L1240 262L1306 136H1282L1318 60z', '#fff3cf') : '') +
+  gusts(40 + level * 50, 91);
+/* The nave of the great church, with tall windows and a round apse */
+const NAVE =
+  p('M808 545V404H936Q976 404 976 452V545z', '#6b4a48') +
+  p('M896 545V404H936Q976 404 976 452V545z', '#4a363c') +
+  p('M800 408L826 332H920L940 408z', '#3d2f38') +
+  p('M900 408V332H920L940 408z', '#2b2029') +
+  p('M932 408Q940 366 952 366Q980 380 984 420z', '#33272f') +
+  l('M802 407H938M826 333H918', '#a07a70', 2.4, 'opacity=".7"') +
+  [826, 858, 890]
+    .map(
+      (x) =>
+        p(`M${x - 11} 500V446Q${x} 420 ${x + 11} 446V500z`, '#2b2029') +
+        p(`M${x - 8} 497V447Q${x} 427 ${x + 8} 447V497z`, '#ffd98a') +
+        l(`M${x} 434V497M${x - 8} 462H${x + 8}M${x - 8} 480H${x + 8}`, '#6b4a48', 1.8),
+    )
+    .join('') +
+  p('M944 496V456Q952 442 960 456V496z', '#ffd98a') +
+  l('M842 408V545M874 408V545', '#4a363c', 6) +
+  l('M932 404V384M926 391H938', '#d8a850', 3);
+/* The dyke at the edge of the town, and the sea behind it, higher than it should be */
+const brink = (level: Level) =>
+  p(
+    level === 2
+      ? 'M1340 545V438Q1380 396 1420 420T1500 404 1600 380V545z'
+      : 'M1380 545V462Q1420 436 1460 452T1540 440 1600 428V545z',
+    '#3f6a70',
+  ) +
+  l(
+    level === 2
+      ? 'M1340 438Q1380 396 1420 420T1500 404 1600 380'
+      : 'M1380 462Q1420 436 1460 452T1540 440 1600 428',
+    '#eef7f2',
+    6,
+  ) +
+  p(
+    level === 2
+      ? 'M1300 545L1356 482H1420L1440 520L1478 524L1500 480H1600V545z'
+      : 'M1300 545L1356 476H1600V545z',
+    '#55613f',
+  ) +
+  l(level === 2 ? 'M1356 482H1420M1500 480H1600' : 'M1356 476H1600', '#93a06a', 4) +
+  (level
+    ? p('M1424 484Q1450 470 1496 482L1486 545H1434z', '#5f8f94') +
+      l('M1440 486Q1436 516 1444 545M1462 482V545M1480 486Q1486 516 1478 545', '#eef7f2', 4)
+    : '');
+const nightHorizon = (level: Level) => (c: Colours) =>
+  p(
+    'M0 545V410l40-34 40 34v-26l50-40 46 40v40l60-44 50 44v-30l56-44 60 44v40l60-40 56 40v117zM980 545v-121l50-40 50 40v-36l60-46 54 46v36l60-42 60 42V545z',
+    c[2],
+    'opacity=".6"',
+  ) +
+  brink(level) +
+  town(
+    [
+      [6, 62, 108],
+      [74, 54, 132],
+      [134, 66, 96],
+      [206, 56, 146],
+      [268, 64, 112],
+      [338, 54, 128],
+      [398, 68, 92],
+      [472, 52, 118],
+      [536, 60, 100],
+      [604, 64, 124],
+    ],
+    true,
+  ) +
+  town(
+    [
+      [1004, 58, 104],
+      [1068, 66, 134],
+      [1140, 54, 98],
+      [1200, 64, 128],
+      [1270, 58, 96],
+    ],
+    true,
+  ) +
+  NAVE +
+  tower(c);
+const TAVERN_SIGN =
+  l('M0 0V-92M0 -84H34', '#2b2029', 5) +
+  p('M10 -78H38V-52H10z', '#7a5650') +
+  p('M17 -72H29L28 -58H18z', '#ffd98a') +
+  l('M29 -70Q35 -68 29 -61M14 -84V-78M34 -84V-78', '#2b2029', 2);
+const STALL =
+  o(0, 1, 48, 6, '#1a1a20', 'opacity=".4"') +
+  l('M-40 0V-62M40 0V-62', '#3a2a24', 5) +
+  p('M-44 -26H44V-16H-44z', '#7d5738') +
+  p('M-40 -16H40V-2H-40z', '#4f3628') +
+  [0, 1, 2, 3, 4, 5]
+    .map((i) =>
+      p(`M${-50 + i * 17} -74h13l4 20q-8 9 -17 0z`, ['#a8452f', '#dccfa8'][i % 2] ?? '#a8452f'),
+    )
+    .join('') +
+  o(-24, -31, 9, 6, '#c98a4a') +
+  o(-8, -31, 9, 6, '#b8773a') +
+  p('M8 -26V-38H20V-26z', '#5f7f86') +
+  o(30, -31, 5, 5, '#a8452f');
+const CASK =
+  o(0, 1, 18, 4, '#1a1a20', 'opacity=".4"') +
+  p('M-13 0Q-18 -16 -13 -32H13Q18 -16 13 0z', '#7d5738') +
+  p('M5 0Q10 -16 5 -32H13Q18 -16 13 0z', '#4f3628') +
+  l('M-15 -9H15M-15 -23H15', '#2b2029', 3);
+/* Water over the cobbles, with lights in it and what floats on it */
+const flooded = (level: Level) => {
+  if (!level) return puddle('M110 742Q200 728 300 736Q330 748 260 758Q150 764 110 742z');
+  const low = level === 2 ? 720 : 618;
+  return (
+    p(
+      `M0 ${low + 10}Q190 ${low - 4} 380 ${low - 4}T760 ${low + 6} 1180 ${low} 1600 ${low - 14}V518Q1220 542 820 522T0 530z`,
+      '#3f6a70',
+      'opacity=".82"',
+    ) +
+    l(
+      `M0 ${low + 10}Q190 ${low - 4} 380 ${low - 4}T760 ${low + 6} 1180 ${low} 1600 ${low - 14}`,
+      '#eef7f2',
+      3.4,
+      'opacity=".7"',
+    ) +
+    l(
+      scatter(level === 2 ? 70 : 34, 57, (random) => {
+        const y = Math.round(534 + random() * (low - 552));
+        const size = 8 + (y - 530) * 0.12;
+        const x = Math.round(random() * 1540);
+        return `M${x} ${y}q${Math.round(size)} ${Math.round(-size * 0.5)} ${Math.round(size * 2)} 0t${Math.round(size * 2)} 0`;
+      }),
+      '#cfe2e0',
+      2,
+      'opacity=".45"',
+    ) +
+    l(
+      scatter(30, 63, (random) => {
+        const x = Math.round(20 + random() * 1300);
+        const y = Math.round(534 + random() * 40);
+        return `M${x} ${y}h${Math.round(8 + random() * 16)}`;
+      }),
+      '#ffd98a',
+      2.6,
+      'opacity=".6"',
+    )
+  );
+};
+const nightGround = (level: Level) => () =>
+  cobbles(level ? 40 : 90, 83) +
+  flooded(level) +
+  at([1060, level ? 566 : 556, 1.05], TAVERN_SIGN) +
+  all(
+    [
+      [330, 556, 0.8],
+      [1180, 560, 0.85],
+      [90, 590, 1.1],
+    ],
+    LAMP_POST,
+  ) +
+  (level < 2
+    ? at([210, 604, 1.05], STALL) + at([1330, 606, 1.1], STALL) + at([1420, 612, 1], CASK)
+    : at([250, 634, 1.1], `<g transform="rotate(64)">${CASK}</g>`) +
+      at([1350, 640, 1.2], PLANKED_BOAT) +
+      at([1180, 606, 0.9], `<g transform="rotate(-70)">${CASK}</g>`)) +
+  (level === 1 ? at([470, 592, 0.9], `<g transform="rotate(72)">${CASK}</g>`) : '');
+/* Barrels and bollards of the quay, dark and close by */
+const nightFront = (level: Level) => () =>
+  p(
+    'M0 900V806Q70 794 130 812T250 838 330 900zM1600 900V798Q1520 786 1470 806T1340 842 1262 900z',
+    '#1f1a22',
+  ) +
+  at([54, 812, 2.5], CASK) +
+  at([122, 828, 2], CASK) +
+  at([1548, 806, 2.5], CASK) +
+  p('M1462 820V754Q1462 744 1476 744T1490 754V820z', '#2b2029') +
+  p('M1452 760H1500V770H1452z', '#3d2f38') +
+  l('M1476 772Q1420 800 1384 838', '#8d7557', 5) +
+  gusts(24 + level * 26, 97) +
+  (level === 2
+    ? p(
+        'M0 900V850q40 -26 80 0t80 0 80 0Q300 838 360 900zM1600 900V846q-40 -26 -80 0t-80 0 -80 0Q1300 840 1240 900z',
+        '#2f555c',
+      ) +
+      l(
+        'M0 850q40 -26 80 0t80 0 80 0Q300 838 360 900M1600 846q-40 -26 -80 0t-80 0 -80 0Q1300 840 1240 900',
+        '#cfe2e0',
+        4,
+        'opacity=".7"',
+      )
+    : '');
+const lastNight = (level: Level): Landscape => ({
+  colours: ['#262d3f', '#b58a78', '#5f5f6c', '#433f4e', '#5a524c', '#3a3536'],
+  horizon: nightHorizon(level),
+  sky: nightSky(level),
+  ground: nightGround(level),
+  front: nightFront(level),
+});
+
 /* Beams of another wreck, close by */
 const wreckFront = () =>
   p('M0 900V780Q120 760 220 812T380 900zM1600 900V772Q1480 756 1390 806T1220 900z', '#221b1d') +
@@ -1041,6 +1270,9 @@ const LANDSCAPES: Landscape[] = [
     ground: startGround,
     front: rungholtFront,
   },
+  lastNight(0),
+  lastNight(1),
+  lastNight(2),
 ];
 /* Where the sun or the moon stands, on a picture of 1600 x 900 */
 const LIGHTS: readonly (readonly [x: number, y: number, r: number])[] = [
@@ -1050,8 +1282,13 @@ const LIGHTS: readonly (readonly [x: number, y: number, r: number])[] = [
   [1010, 210, 54],
   [420, 210, 54],
   [620, 190, 54],
+  [420, 210, 54],
+  [420, 210, 54],
+  [420, 210, 54],
 ];
-export const START_SCENE = LANDSCAPES.length;
+export const START_SCENE = 6;
+/* The first of the last night, which has one for each level of the water */
+export const NIGHT_SCENE = 7;
 /* A creek in the mud: a wet, shining band with a dark bank and a light edge */
 const creek = (d: string) =>
   p(d, '#0d1f22', 'opacity=".38" transform="translate(0 -5)"') +

@@ -2716,6 +2716,13 @@ body:has(#game:not([hidden])) #update {
   .sheet.town .banner {
     height: min(190px, 20vh);
   }
+  /* The choice between two ways needs the room */
+  .sheet.town:has(.fork) .banner {
+    height: min(140px, 14.5vh);
+  }
+  .fork {
+    margin-top: 14px;
+  }
   .town .buildings .view {
     height: 74px;
   }
@@ -3003,6 +3010,11 @@ body:has(#game:not([hidden])) #update {
   }
   header .lanterns {
     gap: 0;
+  }
+  /* In the last night, the level of the water has to fit in, too */
+  header:has(.chapter + .stat + .stat + .stat + .stat + .stat.lanterns) .stat {
+    gap: 2px;
+    font-size: 14px;
   }
   .relics {
     flex-wrap: nowrap;

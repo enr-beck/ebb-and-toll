@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { ADDRESS, SERVER } from '../src/address.ts';
-import { scene, START_SCENE } from '../src/landscapes.ts';
+import { NIGHT_SCENE, scene, START_SCENE } from '../src/landscapes.ts';
 import {
   type Card,
   CARDS,
@@ -10,10 +10,12 @@ import {
   type Choice,
   ENEMIES,
   EVENTS,
+  type EventId,
   type HeroId,
   HEROES,
   type IsleId,
   ISLES,
+  NIGHT_CHAPTER,
   RELICS,
   SOURCES,
   TRUTHS,
@@ -510,6 +512,96 @@ for (const [id, { at }] of Object.entries(TRUTHS)) {
   const halo = (svg: string) => /<ellipse[^>]*#halo[^>]*>/.exec(svg)?.[0] ?? '';
   assert.match(halo(scene(START_SCENE)), /cx="620"/);
   assert.match(halo(scene(START_SCENE, 820)), /cx="820"/);
+  for (const level of [0, 1, 2]) assert.ok(scene(NIGHT_SCENE + level), 'the night has a landscape');
+}
+
+/* ---------- The last night: a second way through the fourth chapter, in which the water rises ---------- */
+{
+  const walk = (row: number) => (rules.run.position = [row, 0]);
+  const night = (omen: rules.Run['omen'] = 'denseFog') => {
+    rules.newRun('warden', 0, omen, 10, 5);
+    rules.startChapter(NIGHT_CHAPTER, 'night');
+  };
+  rules.newRun('warden', 0, 'denseFog', 10, 5);
+  rules.startChapter(NIGHT_CHAPTER);
+  assert.ok(!rules.isNight(), 'without a choice, the way leads through the forest');
+  walk(10);
+  assert.equal(rules.waterLevel(), 0);
+
+  night();
+  assert.equal(rules.bossOfChapter(), 'bellFounder');
+  const levels = [0, 3, 4, 7, 8, 11].map((row) => (walk(row), rules.waterLevel()));
+  assert.deepEqual(levels, [0, 0, 1, 1, 2, 2]);
+  walk(8);
+  rules.shiftWater(-1);
+  assert.equal(rules.waterLevel(), 1);
+  rules.shiftWater(5);
+  assert.equal(rules.waterLevel(), 2);
+
+  /* Length of ebb and flood: at the church, flood takes longer and ebb is short */
+  const tides = (row: number) => {
+    walk(row);
+    rules.startFight(['townGuard'], 'fight');
+    const { flood } = rules.fight;
+    rules.turnTide();
+    const first = rules.fight.tideLeft;
+    rules.turnTide();
+    return [flood, first, rules.fight.tideLeft];
+  };
+  night();
+  assert.deepEqual(tides(0), [false, 2, 2]);
+  assert.deepEqual(tides(5), [true, 2, 2]);
+  assert.deepEqual(tides(9), [true, 1, 3]);
+
+  /* What the two new companions do */
+  night();
+  rules.startFight(['townGuard'], 'fight');
+  const { tideLeft } = rules.fight;
+  rules.holdTide(2);
+  assert.equal(rules.fight.tideLeft, tideLeft + 2);
+  const before = [...rules.fight.hand];
+  rules.swapHand();
+  assert.equal(rules.fight.hand.length, before.length);
+  assert.ok(rules.fight.hand.every((card) => !before.includes(card)));
+
+  /* Events of the night stay there, and those of the mudflats outside */
+  const seen = (way: 'forest' | 'night') => {
+    rules.newRun('warden', 0, 'denseFog', 10, 5);
+    rules.startChapter(NIGHT_CHAPTER, way);
+    const ids = new Set<EventId>();
+    for (let i = 0; i < 400; i++) {
+      const row = rules.run.map.findIndex((places) => places.some((p) => p?.kind === 'event'));
+      if (row < 0) {
+        rules.startChapter(NIGHT_CHAPTER, way);
+        continue;
+      }
+      const column = rules.run.map[row]!.findIndex((place) => place?.kind === 'event');
+      rules.run.position = null;
+      rules.run.screen = 'map';
+      rules.run.map[0]![column] = rules.run.map[row]![column]!;
+      rules.goTo(column);
+      if (rules.run.event) ids.add(rules.run.event);
+    }
+    return [...ids];
+  };
+  assert.ok(seen('night').every((id) => EVENTS[id].atNight));
+  assert.ok(seen('night').includes('heiress'));
+  assert.ok(seen('forest').every((id) => EVENTS[id].atNight !== 'only'));
+
+  /* A campaign saved before there was a second way goes on through the forest */
+  rules.newRun('warden', 0, 'denseFog', 10, 5);
+  const old = Object.fromEntries(
+    Object.entries(JSON.parse(JSON.stringify(rules.run)) as object).filter(
+      ([key]) => !['way', 'waterShift'].includes(key),
+    ),
+  );
+  const goesOn = readRun(old);
+  assert.equal(goesOn?.way, 'forest');
+  assert.equal(goesOn.waterShift, 0);
+  assert.equal(readRun({ ...old, way: 'sea' }), null);
+
+  /* Whoever already knows an ending has been to Rungholt */
+  assert.equal(readChronicle({}).rungholt, false);
 }
 
 /* ---------- Styles: the build merges `translate` and the like into `transform`, in the wrong order ---------- */

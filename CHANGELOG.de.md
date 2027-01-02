@@ -2,6 +2,16 @@
 
 Was sich für Spieler in Ebb & Toll: Die Glocken von Rungholt ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.38] - 2027-01-02 01:46 UTC - Die letzte Nacht von Rungholt
+
+### Neu
+
+- Rungholt, bevor es unterging: Wer die Stadt einmal erreicht hat, kann das vierte Kapitel statt im versunkenen Wald in ihrer letzten Nacht verbringen, am 16. Januar 1362
+- Dort steigt das Wasser, je weiter du gehst: Erst steht es am Deich, dann in den Gassen, zuletzt an der Kirche, und die Flut dauert immer länger
+- Fünf neue Gegner, zwei Ungeheuer und der Glockengießer warten in den Gassen
+- Sechs neue Ereignisse, in denen die Kauffrau Gesche und Jelle mit der Flöte mitkommen können
+- Ein neuer Erfolg und ein wahrer Kern über den Hafen von Rungholt
+
 ## [0.1.37] - 2027-01-02 01:03 UTC - Leben in Rungholt
 
 ### Neu

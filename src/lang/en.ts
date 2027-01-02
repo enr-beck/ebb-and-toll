@@ -760,6 +760,16 @@ const en: Texts = {
       text: 'Fetches 1 random card from your discard pile. 1 energy.',
       about: 'An oystercatcher. Brings everything back, just not always the right thing.',
     },
+    gesche: {
+      name: 'Gesche Thedsen, merchant',
+      text: 'Discard your hand and draw as many cards.',
+      about: 'Trades in everything. Most recently in seats on a boat.',
+    },
+    jelle: {
+      name: 'Jelle with the flute',
+      text: 'The tide stays as it is for 2 more turns.',
+      about: 'Plays against the wind. So far it is a draw.',
+    },
   },
   buildings: {
     smithy: { name: 'Smithy', text: 'At every stop on the terp: upgrade 2 cards.' },
@@ -933,6 +943,32 @@ const en: Texts = {
         'Memory',
       ],
     },
+    townGuard: { name: 'Town Guard', moves: ['Halberd', 'Shield wall', 'Thrust'] },
+    merchantOfRungholt: { name: 'Merchant', moves: ['Promissory note', 'Greed', 'Settlement'] },
+    cantor: { name: 'Cantor', moves: ['Kyrie', 'Crescendo', 'Amen'] },
+    reveller: { name: 'Reveller', moves: ['Throw a jug', 'One more', 'Stagger'] },
+    leapingWave: { name: 'Leaping Wave', moves: ['Break', 'Backwash', 'Swell'] },
+    sowInNightcap: {
+      name: 'The Sow in the Nightcap',
+      moves: ['Root about', 'Back to bed', 'Run through the room', 'Grunt'],
+    },
+    tideGate: {
+      name: 'The Tide Gate',
+      moves: ['Give way', 'Let in the sea', 'Slam', 'Creak'],
+    },
+    bellFounder: {
+      name: 'The Bell Founder',
+      moves: [
+        'Stoke the fire',
+        'Hot bronze',
+        'Hammering',
+        'The great hammer',
+        'Sound the alarm',
+        'Close the mould',
+        'Glowing slag',
+        'The last stroke',
+      ],
+    },
   },
   chapters: [
     'The Tidal Flats',
@@ -941,6 +977,27 @@ const en: Texts = {
     'The Sunken Forest',
     'Rungholt',
   ],
+  lastNight: {
+    name: 'The Last Night',
+    fork: 'A bell strikes thirteen. On the way to the forest stands a gate that was not there yesterday. Behind it there is a smell of beer and fresh bread, and someone is laughing. It is the 16th of January 1362.',
+    morning:
+      'The water closes over the town, and over you. When it lets go of you, six hundred years have passed. Before you lie the same gables, the same alleys, the same tower. At the town gate waits a man in gold, soaked to the bone.\n\n“I am the Dyke Lord,” he says. “Help me strike the bell one last time. Then the sea will obey for ever.” Behind you, very far away, a roar begins.',
+    water: [
+      {
+        name: 'Water: at the dyke',
+        text: 'It still holds. The water rises on your way through the town.',
+      },
+      { name: 'Water: in the alleys', text: 'Fights begin at flood.' },
+      {
+        name: 'Water: at the church door',
+        text: 'Fights begin at flood. It lasts one turn longer, and ebb only a single one.',
+      },
+    ],
+    traces: {
+      gesche: 'One stall is empty. The sign still says “Thedsen”.',
+      jelle: 'A clay flute is stuck between two stones. The wind still knows three notes.',
+    },
+  },
   prologue:
     'In January 1362 the great flood took the town of Rungholt. Ever since, people on the Halligen say, you can hear its bells when the sea is calm.\n\nTonight the sea has gone. Not as it does at every ebb. It is gone as far as the horizon, and the bells are ringing louder than ever before. Everyone here knows what that means: whatever draws back so far comes back higher.\n\nYou take three lanterns and walk out. Somewhere out there, Rungholt lies dry. And somebody is ringing.',
   events: {
@@ -1369,6 +1426,133 @@ const en: Texts = {
         },
       ],
     },
+    lastShip: {
+      title: 'The last ship',
+      text: 'A cog lies in the harbour, half loaded. A merchant from Hamburg waves a contract from May. “Tonight, and not a day later!” At the rail stands the pilot, and she is not looking at him but at the water. “It has been rising since noon,” she says. “It should have turned long ago.”',
+      choices: [
+        {
+          label: 'Load the goods',
+          hint: '150 thalers, Old Debt joins your deck',
+          outcomes: [
+            'Salt, wool, barrels. The merchant pays at once and has you sign something. The small print is very small.',
+          ],
+        },
+        {
+          label: 'Bring people on board',
+          hint: 'Sea +1, lose 10 life, remove 1 card',
+          outcomes: [
+            'The merchant shouts until the first barrel hits the water. Then he moves over. You throw something overboard too.',
+          ],
+        },
+        {
+          label: 'Ask the pilot about the water',
+          hint: 'Upgrade 2 cards',
+          outcomes: [
+            '“You need not be stronger than the sea,” she says. “Only more punctual.” She shows you what she watches for.',
+          ],
+        },
+      ],
+    },
+    sluiceGate: {
+      title: 'The tide gate',
+      text: 'Two wings of oak, and behind them the whole weight of the North Sea. The gatekeeper has stopped his ears with wax. “She is knocking,” he says, far too loudly. “For hours. Very politely.”',
+      choices: [
+        {
+          label: 'Wedge the gate shut',
+          hint: 'Coast +1, lose 4 driftwood, the water sinks by one level',
+          outcomes: ['The beams groan, but they hold. Outside, the knocking goes on, only softer.'],
+        },
+        {
+          label: 'Open the gate',
+          hint: 'Sea +1, choose a rare card, the water rises by one level',
+          outcomes: [
+            'The sea comes in like a guest who has waited a long time. She has brought something.',
+          ],
+        },
+        {
+          label: 'Take some loose beams',
+          hint: '3 driftwood',
+          outcomes: ['“We still need those!” shouts the gatekeeper. He is right.'],
+        },
+      ],
+    },
+    lastMass: {
+      title: 'The last mass',
+      text: 'The great church is fuller than ever. Candles, incense, wet coats. Everyone sings a little too loudly, so as not to hear the other sound. The silver stands on the altar, and nobody is watching it.',
+      choices: [
+        {
+          label: 'Pocket the silver',
+          hint: 'Gain a relic, Regret joins your deck',
+          outcomes: [
+            'In a few hours it will belong to the sea anyway. That is what you tell yourself, at least.',
+          ],
+        },
+        {
+          label: 'Join the prayer',
+          hint: 'Remove 2 cards',
+          outcomes: ['You kneel among strangers. When you get up, you have left something behind.'],
+        },
+        {
+          label: 'Send the people to the terps',
+          hint: '12 maximum life',
+          outcomes: [
+            'Most of them stay seated. One pew gets up, then another. A child squeezes your hand in passing.',
+          ],
+        },
+      ],
+    },
+    dreamer: {
+      title: 'The priest who had a dream',
+      text: 'A priest runs barefoot down the alley, his coat inside out. “They called me to a sow,” he says. “To a sow! I prayed, and then I dreamed. It was very wet.” Behind the windows, someone laughs.',
+      choices: [
+        {
+          label: 'Warn the town with him',
+          hint: 'Coast +1, lose 8 life, gain a relic',
+          outcomes: [
+            'You knock at every door. Out of some flies a jug, out of one something useful.',
+          ],
+        },
+        {
+          label: 'Go up to the high terp with him',
+          hint: 'Heal 30, Homesickness joins your deck',
+          outcomes: ['It is dry up there, and he shares his bread. He does not look back. You do.'],
+        },
+      ],
+    },
+    heiress: {
+      title: 'Thedo’s heiress',
+      text: 'A counting house full of crates. Among them a woman who reckons faster than she talks. “Gesche Thedsen. My father stands in a will in Hamburg, I stand in the water.” She shuts the book. “I trade in everything. Today in seats on a boat. All I need is the boat.”',
+      choices: [
+        {
+          label: 'Give her a place at your side',
+          hint: 'Gesche comes with you',
+          outcomes: [
+            '“Done.” She spits in her hand and shakes on it. She does not look at the counting house again.',
+          ],
+        },
+        {
+          label: 'Buy something from her',
+          hint: 'Lose 80 thalers, gain a relic',
+          outcomes: ['She bites every thaler. “A good deal,” she says. “The last one.”'],
+        },
+      ],
+    },
+    flute: {
+      title: 'A flute in the wind',
+      text: 'On the highest terp sits a boy, playing a clay flute against the storm. Whenever he plays, the water stands still. Whenever he takes a breath, it comes a little closer.',
+      choices: [
+        {
+          label: 'Take him along',
+          hint: 'Jelle comes with you',
+          outcomes: ['“Can I go on playing on the way?” You ask him to.'],
+        },
+        {
+          label: 'Listen',
+          hint: 'Heal 20',
+          outcomes: ['It is a song without an end. You leave before he gets tired.'],
+        },
+      ],
+    },
   },
   isles: {
     birds: {
@@ -1621,6 +1805,11 @@ const en: Texts = {
       text: 'On the back of a Hamburg will from 1345 there is an address: “Edomsharde, parish of Rungholt, judges, councillors, jurors, Thedo Bonisson and heirs”. No older mention of Rungholt is known.',
       more: 'For centuries nobody knew about it. The historian Albert Panten discovered the lines in the state archive in Hamburg, where the will is still kept.\nThey tell more than one might think: Rungholt had a church of its own, because it was a parish. There were judges and councillors, and there was at least one family with ties to Hamburg. Seventeen years later all of it was gone.',
     },
+    harbour: {
+      name: 'The tide gates of Rungholt',
+      text: 'Around 1880, a fisherman saw large beams in the mudflats and took them for a wreck. Only in 1922 did it become clear that they were two wooden sluices with which Rungholt drained its land. A harbour has been found as well.',
+      more: 'Andreas Busch measured both between 1922 and 1929 and took them for locks. The older one was a good 20 metres long and was probably built around 1200. At some point it began to leak and was patched up.',
+    },
     ballad: {
       name: 'Trutz, blanke Hans',
       text: '“Today I travelled over Rungholt” is how the ballad begins that made Rungholt famous. Detlev von Liliencron wrote it in 1882, when he worked in the administration of the island of Pellworm. Its title is a taunt at the North Sea: defy us, blanke Hans.',
@@ -1817,6 +2006,7 @@ const en: Texts = {
     village: { name: 'Founding a Village', text: 'Put up 6 buildings in one campaign' },
     storm4: { name: 'Force Nine', text: 'Win at storm level 4 or higher' },
     storm8: { name: 'Defiance, Blanke Hans', text: 'Win at storm level 8' },
+    bellFounder: { name: 'Thirteen Strokes', text: 'Defeat the Bell Founder' },
     allIsles: { name: 'On No Chart', text: 'Set foot on all hidden halligen' },
   },
 };

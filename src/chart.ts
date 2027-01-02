@@ -135,7 +135,15 @@ const CHARTS: readonly [Chart, ...Chart[]] = [
     bank: '#c3c6b0',
     marks: ['roofs', 'church', 'waves', 'serpent', 'roofs', 'ship', 'anchor'],
   },
+  /* Rungholt in its last night, still on dry land */
+  {
+    sea: '#8b9fa8',
+    deep: '#71868f',
+    bank: '#b4bd8c',
+    marks: ['terp', 'sheep', 'church', 'waves', 'ship', 'terp', 'barrel'],
+  },
 ];
+export const NIGHT_CHART = CHARTS.length;
 const chartOf = (chapter: number) => CHARTS[chapter - 1] ?? CHARTS[0];
 const mark = (id: Mark, x: number, y: number) =>
   `<svg class="mark" viewBox="0 0 100 80" style="left:${x}%;top:${y}%" aria-hidden="true">${MARKS[id]}</svg>`;

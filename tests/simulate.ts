@@ -129,7 +129,7 @@ function playFight() {
     fight.result = 'lost';
   }
   const lost = fight.result === 'lost';
-  const name = `${run.chapter} ${run.isle?.state === 'guarded' ? 'isle' : kind}`;
+  const name = `${run.chapter}${rules.isNight() ? ' night' : ''} ${run.isle?.state === 'guarded' ? 'isle' : kind}`;
   const record = { life: lost ? before : before - run.life, turns, lost };
   fights.set(name, [...(fights.get(name) ?? []), record]);
   if (lost) rules.afterDefeat();
@@ -193,7 +193,7 @@ const SCREENS: Record<rules.Screen, (seed: number) => void> = {
     rules.choose(seed % 5 === 0 ? 2 : rules.between(0, 2));
     rules.goToTerp();
   },
-  terp: () => {
+  terp: (seed) => {
     for (const id of [
       'smokehouse',
       'beacon',
@@ -206,7 +206,7 @@ const SCREENS: Record<rules.Screen, (seed: number) => void> = {
     ] as const)
       rules.build(id);
     doTasks();
-    rules.startChapter(run.chapter + 1);
+    rules.startChapter(run.chapter + 1, run.chapter === 3 && seed % 2 ? 'night' : undefined);
   },
   end: () => {},
 };
@@ -249,7 +249,7 @@ if (process.argv[1] === import.meta.filename) {
   console.log('\nFights by chapter: life lost, turns, defeats in %');
   for (const [name, list] of [...fights].sort(([a], [b]) => a.localeCompare(b)))
     console.log(
-      `  ${name.padEnd(10)} ${list.length} ×:`,
+      `  ${name.padEnd(15)} ${list.length} ×:`,
       `${mean(list, (r) => r.life)}, ${mean(list, (r) => r.turns)},`,
       mean(list, (r) => (r.lost ? 100 : 0)),
     );

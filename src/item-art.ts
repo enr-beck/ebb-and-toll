@@ -1,5 +1,6 @@
 /* Pictures of relics, brews, loot and companions, 64 x 64 */
 import { l, o, p } from './art.ts';
+import { dots } from './draw.ts';
 import { type BrewId, BREWS, type CompanionId, type RelicId } from './content.ts';
 import {
   barrel,
@@ -460,6 +461,57 @@ const PORTRAITS: Record<CompanionId, string> = {
       o(112, 57, 2.8, 3.4, INK) +
       o(98, 57, 2.8, 3.4, INK) +
       l('M92 49l9 2M118 49l-9 2M98 70H110', '#8a5a44', 2.6),
+  ),
+  gesche: bust(
+    '#8a5a4c',
+    woman('#7a3f52', '#4f2634', '#8a4a24') +
+      // A white kerchief, as married to her business, and the quill behind her ear
+      p('M72 92Q64 18 104 14Q140 18 134 92L124 84Q130 44 106 34Q84 36 82 84z', '#f0e8d4') +
+      p('M112 15Q140 22 134 92L124 84Q130 48 112 15z', '#c3b89c') +
+      l('M78 76Q76 42 96 24', '#fff', 2.4) +
+      l('M130 62L158 20', '#f4f7f4', 3) +
+      p('M144 42Q146 22 164 10Q166 30 150 44z', '#f4f7f4'),
+  ),
+  jelle: bust(
+    '#4f6a78',
+    p('M54 190Q52 104 100 96Q148 104 146 190z', '#a8773a') +
+      p('M146 190Q148 104 100 96Q126 124 118 190z', '#74502a') +
+      p('M78 98L100 122L122 98z', '#efe3c6') +
+      p('M88 80H112V100H88z', '#c9946e') +
+      o(100, 58, 24, 26, '#e3b590') +
+      p('M112 34Q126 42 124 62Q120 78 106 84Q120 58 112 34z', '#c9946e', 'opacity=".8"') +
+      dots(
+        [
+          [86, 66, 4.5],
+          [115, 66, 4.5],
+        ],
+        '#e0806a',
+        'opacity=".5"',
+      ) +
+      p('M72 62Q66 20 102 22Q138 24 128 62Q122 42 110 42Q104 50 96 42Q84 42 72 62z', '#e0b860') +
+      p('M112 23Q138 30 128 62Q122 42 110 42z', '#b3873a') +
+      l('M80 38Q86 28 98 28', '#f6dc9a', 2.6) +
+      o(92, 57, 3, 3.8, INK) +
+      o(110, 57, 3, 3.8, INK) +
+      dots(
+        [
+          [91, 55.6, 1],
+          [109, 55.6, 1],
+        ],
+        '#fff',
+      ) +
+      // The flute of clay, and both hands on it
+      `<g transform="rotate(24 102 76)">${p('M98 72H170V82H98z', '#b8694a')}${p('M98 78H170V82H98z', '#7f4330')}${dots(
+        [
+          [120, 76, 2],
+          [132, 76, 2],
+          [144, 76, 2],
+          [156, 76, 2],
+        ],
+        '#4a2418',
+      )}</g>` +
+      o(122, 90, 8, 7, '#e3b590') +
+      o(144, 101, 8, 7, '#c9946e'),
   ),
   piet: medal('#9fc2c0', `<g transform="translate(-74 -28) scale(.7)">${OYSTERCATCHER}</g>`),
 };

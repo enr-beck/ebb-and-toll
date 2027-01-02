@@ -820,6 +820,16 @@ const de = {
       text: 'Holt 1 zufällige Karte aus deiner Ablage. 1 Energie.',
       about: 'Ein Austernfischer. Bringt alles zurück, nur nicht immer das Richtige.',
     },
+    gesche: {
+      name: 'Gesche Thedsen, Kauffrau',
+      text: 'Lege deine Hand ab und ziehe ebenso viele Karten.',
+      about: 'Handelt mit allem. Zuletzt mit Plätzen im Boot.',
+    },
+    jelle: {
+      name: 'Jelle mit der Flöte',
+      text: 'Die Gezeit bleibt 2 Runden länger, wie sie ist.',
+      about: 'Spielt gegen den Wind an. Bisher steht es unentschieden.',
+    },
   },
   buildings: {
     smithy: { name: 'Schmiede', text: 'Bei jedem Halt auf der Warft: verbessere 2 Karten.' },
@@ -1017,8 +1027,58 @@ const de = {
         'Erinnerung',
       ],
     },
+    townGuard: { name: 'Stadtwächter', moves: ['Hellebarde', 'Schildwall', 'Stoß'] },
+    merchantOfRungholt: { name: 'Kaufherr', moves: ['Schuldschein', 'Goldgier', 'Abrechnung'] },
+    cantor: { name: 'Vorsänger', moves: ['Kyrie', 'Crescendo', 'Amen'] },
+    reveller: { name: 'Zecher', moves: ['Krug werfen', 'Noch einen', 'Torkeln'] },
+    leapingWave: { name: 'Springwelle', moves: ['Überschlagen', 'Nachspülen', 'Auflaufen'] },
+    sowInNightcap: {
+      name: 'Die Sau mit der Nachthaube',
+      moves: ['Wühlen', 'Ins Bett zurück', 'Durchs Zimmer rennen', 'Grunzen'],
+    },
+    tideGate: {
+      name: 'Das Sieltor',
+      moves: ['Nachgeben', 'Die See hereinlassen', 'Zuschlagen', 'Knarren'],
+    },
+    bellFounder: {
+      name: 'Der Glockengießer',
+      moves: [
+        'Feuer schüren',
+        'Heißer Guss',
+        'Hämmern',
+        'Der große Hammer',
+        'Sturmläuten',
+        'Die Form schließen',
+        'Glühende Schlacke',
+        'Der letzte Schlag',
+      ],
+    },
   },
   chapters: ['Das Watt', 'Die Halligen', 'Das Wrackfeld', 'Der versunkene Wald', 'Rungholt'],
+  /* The second way through the fourth chapter: Rungholt on the evening before it drowned */
+  lastNight: {
+    name: 'Die letzte Nacht',
+    fork: 'Eine Glocke schlägt dreizehn. Auf dem Weg zum Wald steht ein Tor, das gestern nicht da war. Dahinter riecht es nach Bier und frischem Brot, und jemand lacht. Es ist der 16. Januar 1362.',
+    /* After the boss, before the decision at the gate */
+    morning:
+      'Das Wasser geht über die Stadt, und du mit ihm. Als es dich wieder loslässt, sind sechshundert Jahre vergangen. Vor dir liegen dieselben Giebel, dieselben Gassen, derselbe Turm. Am Stadttor wartet ein Mann in Gold, nass bis auf die Knochen.\n\n„Ich bin der Deichherr“, sagt er. „Hilf mir, die Glocke ein letztes Mal zu schlagen. Dann gehorcht die See für immer.“ Hinter dir, sehr weit weg, beginnt es zu rauschen.',
+    water: [
+      {
+        name: 'Wasserstand: am Deich',
+        text: 'Noch hält er. Auf dem Weg durch die Stadt steigt das Wasser.',
+      },
+      { name: 'Wasserstand: in den Gassen', text: 'Kämpfe beginnen bei Flut.' },
+      {
+        name: 'Wasserstand: an der Kirchentür',
+        text: 'Kämpfe beginnen bei Flut. Sie dauert eine Runde länger, die Ebbe nur eine einzige.',
+      },
+    ],
+    /* On the market in the last chapter, about those who were left behind */
+    traces: {
+      gesche: 'Ein Stand ist leer. Auf dem Schild steht noch „Thedsen“.',
+      jelle: 'Zwischen zwei Steinen steckt eine Flöte aus Ton. Der Wind kennt noch drei Töne.',
+    },
+  },
   prologue:
     'Im Januar 1362 nahm die große Flut die Stadt Rungholt. Seither, sagen die Leute auf den Halligen, hört man bei stiller See ihre Glocken.\n\nHeute Nacht ist das Meer gegangen. Nicht wie bei jeder Ebbe. Es ist fort bis zum Horizont, und die Glocken läuten lauter als je zuvor. Jeder hier weiß, was das heißt: Was so weit zurückweicht, kommt höher wieder.\n\nDu nimmst drei Laternen und gehst hinaus. Irgendwo dort draußen liegt Rungholt trocken. Und irgendjemand läutet.',
   /* {0} and {1} are the names of the swapped cards */
@@ -1446,6 +1506,133 @@ const de = {
         },
       ],
     },
+    lastShip: {
+      title: 'Das letzte Schiff',
+      text: 'Im Hafen liegt eine Kogge, halb beladen. Ein Kaufmann aus Hamburg wedelt mit einem Vertrag vom Mai. „Heute Nacht, und keinen Tag später!“ An der Reling steht die Lotsin und sieht nicht ihn an, sondern das Wasser. „Es läuft seit Mittag auf“, sagt sie. „Es hätte längst kippen müssen.“',
+      choices: [
+        {
+          label: 'Die Waren verladen',
+          hint: '150 Taler, Alte Schulden kommen in dein Deck',
+          outcomes: [
+            'Salz, Wolle, Fässer. Der Hamburger zahlt sofort und lässt dich etwas unterschreiben. Das Kleingedruckte ist sehr klein.',
+          ],
+        },
+        {
+          label: 'Menschen an Bord bringen',
+          hint: 'See +1, verliere 10 Leben, entferne 1 Karte',
+          outcomes: [
+            'Der Hamburger schreit, bis das erste Fass ins Wasser fällt. Dann rückt er zusammen. Du wirfst auch etwas über Bord.',
+          ],
+        },
+        {
+          label: 'Die Lotsin nach dem Wasser fragen',
+          hint: 'Verbessere 2 Karten',
+          outcomes: [
+            '„Man muss nicht stärker sein als die See“, sagt sie. „Nur pünktlicher.“ Sie zeigt dir, worauf sie achtet.',
+          ],
+        },
+      ],
+    },
+    sluiceGate: {
+      title: 'Das Siel',
+      text: 'Zwei Torflügel aus Eiche, dahinter der ganze Druck der Nordsee. Der Sielwärter hat sich die Ohren mit Wachs verstopft. „Sie klopft“, sagt er viel zu laut. „Seit Stunden. Sehr höflich.“',
+      choices: [
+        {
+          label: 'Das Tor verkeilen',
+          hint: 'Küste +1, verliere 4 Treibholz, das Wasser sinkt um eine Stufe',
+          outcomes: ['Die Balken ächzen, aber sie halten. Draußen klopft es weiter, nur leiser.'],
+        },
+        {
+          label: 'Das Tor öffnen',
+          hint: 'See +1, wähle eine seltene Karte, das Wasser steigt um eine Stufe',
+          outcomes: [
+            'Die See kommt herein wie ein Gast, der lange gewartet hat. Sie hat etwas mitgebracht.',
+          ],
+        },
+        {
+          label: 'Lose Balken mitnehmen',
+          hint: '3 Treibholz',
+          outcomes: ['„Die brauchen wir noch!“, ruft der Sielwärter. Er hat recht.'],
+        },
+      ],
+    },
+    lastMass: {
+      title: 'Die letzte Messe',
+      text: 'Die große Kirche ist voll wie nie. Kerzen, Weihrauch, nasse Mäntel. Alle singen ein wenig zu laut, um das andere Geräusch nicht zu hören. Auf dem Altar steht das Silber, und niemand passt darauf auf.',
+      choices: [
+        {
+          label: 'Das Silber einstecken',
+          hint: 'Erhalte ein Relikt, Reue kommt in dein Deck',
+          outcomes: ['In ein paar Stunden gehört es sowieso der See. Das sagst du dir jedenfalls.'],
+        },
+        {
+          label: 'Mitbeten',
+          hint: 'Entferne 2 Karten',
+          outcomes: ['Du kniest zwischen Fremden. Als du aufstehst, hast du etwas dagelassen.'],
+        },
+        {
+          label: 'Die Leute auf die Warften schicken',
+          hint: '12 maximales Leben',
+          outcomes: [
+            'Die meisten bleiben sitzen. Eine Bank steht auf, dann noch eine. Ein Kind drückt dir im Vorbeigehen die Hand.',
+          ],
+        },
+      ],
+    },
+    dreamer: {
+      title: 'Der Priester, der geträumt hat',
+      text: 'Ein Priester läuft barfuß durch die Gasse, den Mantel verkehrt herum. „Sie haben mich zu einer Sau gerufen“, sagt er. „Zu einer Sau! Ich habe gebetet, und dann habe ich geträumt. Es war sehr nass.“ Hinter den Fenstern lacht jemand.',
+      choices: [
+        {
+          label: 'Mit ihm die Stadt warnen',
+          hint: 'Küste +1, verliere 8 Leben, erhalte ein Relikt',
+          outcomes: [
+            'Ihr klopft an jede Tür. Aus manchen fliegt ein Krug, aus einer etwas Nützliches.',
+          ],
+        },
+        {
+          label: 'Mit ihm auf die hohe Warft gehen',
+          hint: 'Heile 30, Heimweh kommt in dein Deck',
+          outcomes: [
+            'Oben ist es trocken, und er teilt sein Brot. Er sieht sich nicht um. Du schon.',
+          ],
+        },
+      ],
+    },
+    heiress: {
+      title: 'Thedos Erbin',
+      text: 'Ein Kontor voller Kisten. Dazwischen eine Frau, die schneller rechnet, als sie spricht. „Gesche Thedsen. Mein Vater steht in einem Hamburger Testament, ich stehe im Wasser.“ Sie klappt das Buch zu. „Ich handle mit allem. Heute mit Plätzen im Boot. Mir fehlt nur noch das Boot.“',
+      choices: [
+        {
+          label: 'Ihr einen Platz an deiner Seite geben',
+          hint: 'Gesche begleitet dich',
+          outcomes: [
+            '„Abgemacht.“ Sie spuckt in die Hand und schlägt ein. Das Kontor sieht sie nicht noch einmal an.',
+          ],
+        },
+        {
+          label: 'Ihr etwas abkaufen',
+          hint: 'Verliere 80 Taler, erhalte ein Relikt',
+          outcomes: ['Sie beißt in jeden Taler. „Ein guter Abschluss“, sagt sie. „Der letzte.“'],
+        },
+      ],
+    },
+    flute: {
+      title: 'Eine Flöte im Wind',
+      text: 'Auf der höchsten Warft sitzt ein Junge und spielt auf einer Flöte aus Ton, gegen den Sturm. Immer wenn er spielt, steht das Wasser still. Immer wenn er Luft holt, kommt es ein Stück näher.',
+      choices: [
+        {
+          label: 'Ihn mitnehmen',
+          hint: 'Jelle begleitet dich',
+          outcomes: ['„Kann ich unterwegs weiterspielen?“ Du bittest ihn darum.'],
+        },
+        {
+          label: 'Zuhören',
+          hint: 'Heile 20',
+          outcomes: ['Es ist ein Lied ohne Ende. Du gehst, bevor er müde wird.'],
+        },
+      ],
+    },
   },
   /* Hidden halligen. lore is true and appears in the chronicle. */
   isles: {
@@ -1699,6 +1886,11 @@ const de = {
       text: 'Auf der Rückseite eines Hamburger Testaments von 1345 steht eine Adresse: „Edomsharde, Kirchspiel Rungholt, Richter, Ratsleute, Geschworene, Thedo Bonisson samt Erben“. Eine ältere Erwähnung von Rungholt kennt man nicht.',
       more: 'Jahrhundertelang wusste niemand davon. Der Historiker Albert Panten entdeckte die Zeilen im Hamburger Staatsarchiv, wo das Testament noch heute liegt.\nSie verraten mehr, als man denkt: Rungholt hatte eine eigene Kirche, denn es war ein Kirchspiel. Es gab Richter und Ratsleute, und es gab mindestens eine Familie mit Verbindungen nach Hamburg. Siebzehn Jahre später war alles fort.',
     },
+    harbour: {
+      name: 'Das Siel von Rungholt',
+      text: 'Um 1880 sah ein Fischer große Balken im Watt und hielt sie für ein Wrack. Erst 1922 wurde klar: Es waren zwei hölzerne Siele, mit denen Rungholt sein Land entwässerte. Auch ein Hafen ist nachgewiesen.',
+      more: 'Andreas Busch vermaß beide zwischen 1922 und 1929 und hielt sie für Schleusen. Das ältere Siel war gut 20 Meter lang und entstand wohl um 1200. Irgendwann wurde es undicht, und man flickte es.',
+    },
     ballad: {
       name: 'Trutz, blanke Hans',
       text: '„Heut bin ich über Rungholt gefahren“, beginnt die Ballade, die Rungholt berühmt machte. Detlev von Liliencron schrieb sie 1882, als er auf Pellworm in der Verwaltung arbeitete. Ihr Titel ist ein Spottruf an die Nordsee.',
@@ -1898,6 +2090,7 @@ const de = {
     village: { name: 'Dorfgründung', text: 'Errichte 6 Bauten in einer Kampagne' },
     storm4: { name: 'Windstärke neun', text: 'Gewinne auf Sturmstufe 4 oder höher' },
     storm8: { name: 'Trutz, Blanke Hans', text: 'Gewinne auf Sturmstufe 8' },
+    bellFounder: { name: 'Dreizehn Schläge', text: 'Besiege den Glockengießer' },
     allIsles: { name: 'Auf keiner Karte', text: 'Betritt alle versteckten Halligen' },
   },
 } satisfies Record<string, unknown> & {

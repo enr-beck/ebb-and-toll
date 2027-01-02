@@ -1,7 +1,9 @@
 /* The enemies, on 200 x 202 from -8 on. a is their light colour and b the dark one. They look to the left. */
 import { DARK, darker, dots, eye, glow, l, lighter, o, p, SHINE } from './draw.ts';
+import { NIGHT_SPRITES } from './sprites-night.ts';
 
 export const SPRITES = {
+  ...NIGHT_SPRITES,
   crab: (a: string, b: string) => {
     const hi = lighter(a, 0.3);
     const lo = darker(b, 0.35);
@@ -2141,4 +2143,12 @@ export const TOPS: Record<SpriteId, number> = {
   monk: 10,
   organ: 1,
   bell: 18,
+  guard: 5,
+  trader: 8,
+  singer: 20,
+  drinker: 14,
+  surge: 36,
+  sow: 40,
+  gate: 2,
+  founder: -4,
 };
